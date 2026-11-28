@@ -30,6 +30,12 @@ jobs:
       - name: Install
         uses: ./.github/common-actions/install
 
+      - name: Setup Node.js with npm for publishing
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
       - name: Lint
         run: pnpm lint
 
@@ -45,7 +51,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ env.ImageOS }}-${{ steps.playwright-version.outputs.version }}
 
       - name: Install Playwright Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
