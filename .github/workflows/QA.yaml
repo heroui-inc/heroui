@@ -45,11 +45,8 @@ jobs:
       - name: Install
         uses: ./.github/common-actions/install
 
-      - name: Run ESLint
-        run: pnpm lint
-
-      - name: Run typecheck
-        run: pnpm typecheck
+      - name: Run lint and typecheck
+        run: pnpm exec turbo run lint typecheck
 
   test:
     name: Test
@@ -115,6 +112,9 @@ jobs:
 
       - name: Install
         uses: ./.github/common-actions/install
+        with:
+          save-cache: false
+          turbo-cache-scope: build
 
       # Turbo cache from the Build job should make this a near no-op when the
       # inputs haven't changed; we still need dist/ in this job's workspace.
