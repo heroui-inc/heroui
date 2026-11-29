@@ -61,16 +61,18 @@ jobs:
       - name: Install
         uses: ./.github/common-actions/install
 
-      - name: Get Playwright version
+      - name: Get Playwright cache key inputs
         id: playwright-version
-        run: echo "version=$(node -p "require('./packages/testing/package.json').dependencies.playwright")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require('./packages/testing/package.json').dependencies.playwright")" >> "$GITHUB_OUTPUT"
+          echo "os=$(. /etc/os-release && echo "${ID}-${VERSION_ID}")" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ env.ImageOS }}-${{ steps.playwright-version.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.os }}-${{ steps.playwright-version.outputs.version }}
 
       - name: Install Playwright Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
