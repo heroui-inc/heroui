@@ -49,7 +49,13 @@
 
 /* Similar to select popover styles */
 .dropdown__popover {
-  @apply origin-(--trigger-anchor-point) scroll-py-1 scrollbar overflow-y-auto overscroll-contain bg-overlay p-0 text-sm;
+  /*
+   * The menu scrolls, not the popover (see below). Chromium does not clip an element's own
+   * scrollbar to its border-radius, so a scrolling rounded popover shows the scrollbar past
+   * its corners with classic (non-overlay) scrollbars. A descendant's scrollbar is clipped
+   * by this rounded box. Overflow stays scrollable for custom non-menu content.
+   */
+  @apply flex origin-(--trigger-anchor-point) scrollbar flex-col overflow-y-auto overscroll-contain bg-overlay p-0 text-sm;
   /*
    * Same floor as min-w-55 on every viewport, capped to the screen minus a 2rem
    * inset. 48svw was narrower than that floor on a phone and collapsed row icons.
@@ -133,9 +139,9 @@
     rotate: 90deg;
   }
 
-  /* Menu styles */
+  /* Menu styles. It shrinks to the popover's max height and scrolls inside the rounded corners. */
   [data-slot="dropdown-menu"] {
-    @apply p-1.5 outline-none;
+    @apply min-h-0 scroll-py-1 scrollbar overflow-y-auto overscroll-contain p-1.5 outline-none;
   }
 
   [data-slot="menu-item"] {
