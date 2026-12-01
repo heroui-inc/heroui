@@ -11,7 +11,8 @@ import {mergeRefs, useResizeObserver} from "@react-aria/utils";
 import React, {createContext, use, useCallback, useRef, useState} from "react";
 import {useIsHidden} from "react-aria/private/collections/Hidden";
 import {Autocomplete as AutocompletePrimitive} from "react-aria-components/Autocomplete";
-import {Button as ButtonPrimitive} from "react-aria-components/Button";
+import {ButtonContext, Button as ButtonPrimitive} from "react-aria-components/Button";
+import {useSlottedContext} from "react-aria-components/slots";
 import {Group as GroupPrimitive} from "react-aria-components/Group";
 import {Popover as PopoverPrimitive} from "react-aria-components/Popover";
 import {
@@ -36,12 +37,14 @@ type AutocompleteContext = {
   onClear?: () => void;
   triggerRef: RefObject<HTMLElement | null>;
   clearButtonRef: RefObject<HTMLButtonElement | null>;
+  indicatorButtonRef: RefObject<HTMLButtonElement | null>;
   isDisabled?: boolean;
 };
 
 const AutocompleteContext = createContext<AutocompleteContext>({
   triggerRef: {current: null} as RefObject<HTMLElement | null>,
   clearButtonRef: {current: null} as RefObject<HTMLButtonElement | null>,
+  indicatorButtonRef: {current: null} as RefObject<HTMLButtonElement | null>,
   isDisabled: false,
 });
 
@@ -70,9 +73,10 @@ const AutocompleteRoot = <T extends object = object, M extends "single" | "multi
   );
   const triggerRef = useRef<HTMLElement | null>(null);
   const clearButtonRef = useRef<HTMLButtonElement | null>(null);
+  const indicatorButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const context = React.useMemo<AutocompleteContext>(
-    () => ({slots, triggerRef, clearButtonRef, onClear, isDisabled}),
+    () => ({slots, triggerRef, clearButtonRef, indicatorButtonRef, onClear, isDisabled}),
     [slots, onClear, isDisabled],
   );
 
@@ -107,7 +111,13 @@ const AutocompleteTrigger = ({
   ref,
   ...props
 }: AutocompleteTriggerProps) => {
-  const {clearButtonRef, isDisabled: rootDisabled, slots, triggerRef} = use(AutocompleteContext);
+  const {
+    clearButtonRef,
+    indicatorButtonRef,
+    isDisabled: rootDisabled,
+    slots,
+    triggerRef,
+  } = use(AutocompleteContext);
   const state = use(SelectStateContext);
   const isDisabled = isDisabledProp ?? rootDisabled ?? false;
   const isHidden = useIsHidden();
@@ -128,8 +138,12 @@ const AutocompleteTrigger = ({
   const resolvedClassName = useResolvedClassName(className, slots?.trigger());
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Don't toggle if clicking the clear button
-    if (clearButtonRef.current?.contains(e.target as Node)) {
+    // Don't toggle if clicking the clear button or the indicator button itself
+    // (ButtonPrimitive already toggles SelectPrimitive state on press)
+    if (
+      clearButtonRef.current?.contains(e.target as Node) ||
+      indicatorButtonRef.current?.contains(e.target as Node)
+    ) {
       return;
     }
     onClick?.(e);
@@ -193,8 +207,9 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
   ...props
 }: AutocompleteIndicatorProps<E> &
   Omit<React.JSX.IntrinsicElements[E], keyof AutocompleteIndicatorProps<E>>) => {
-  const {slots} = use(AutocompleteContext);
+  const {indicatorButtonRef, slots} = use(AutocompleteContext);
   const state = use(SelectStateContext);
+  const buttonContext = useSlottedContext(ButtonContext);
 
   const indicator =
     children && React.isValidElement(children) ? (
@@ -220,7 +235,16 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
       />
     );
 
-  return <ButtonPrimitive>{indicator}</ButtonPrimitive>;
+  return (
+    <ButtonPrimitive
+      ref={indicatorButtonRef}
+      aria-label={buttonContext?.["aria-label"] ?? "Show suggestions"}
+      className={slots?.indicatorButton()}
+      data-slot="autocomplete-indicator-button"
+    >
+      {indicator}
+    </ButtonPrimitive>
+  );
 };
 
 AutocompleteIndicator.displayName = "HeroUI.Autocomplete.Indicator";

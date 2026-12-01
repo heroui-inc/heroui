@@ -113,8 +113,28 @@
   }
 }
 
+.autocomplete__indicator-button {
+  @apply absolute inset-y-0 end-0 flex w-7 shrink-0 items-center justify-center border-none bg-transparent ps-1 pe-2 outline-none no-highlight;
+
+  /* Cursor */
+  cursor: var(--cursor-interactive);
+
+  /* Focus visible state */
+  &:focus-visible:not([data-focused]),
+  &[data-focus-visible="true"] {
+    @apply rounded ring-2 ring-focus ring-offset-2 ring-offset-background outline-none;
+  }
+
+  /* Disabled state */
+  &:disabled,
+  &[data-disabled],
+  &[aria-disabled="true"] {
+    @apply cursor-not-allowed;
+  }
+}
+
 .autocomplete__indicator {
-  @apply absolute inset-y-0 end-2 my-auto flex shrink-0 items-center justify-center text-field-placeholder transition duration-150;
+  @apply flex shrink-0 items-center justify-center text-field-placeholder transition duration-150;
 
   /* Cursor */
   cursor: var(--cursor-interactive);

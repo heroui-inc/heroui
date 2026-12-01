@@ -156,4 +156,70 @@ describe("Autocomplete (browser)", () => {
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
   });
+
+  describe("indicator button", () => {
+    it("provides a real hit area and opens the popover without double-toggling", async () => {
+      await render(<AutocompleteOpenFixture />);
+
+      const indicatorButton = page.getByRole("button", {name: /Favorite Animal/});
+
+      await expect.element(indicatorButton).toBeInTheDocument();
+      expect(indicatorButton.element()).toHaveAttribute(
+        "data-slot",
+        "autocomplete-indicator-button",
+      );
+
+      const {height, width} = indicatorButton.element().getBoundingClientRect();
+
+      expect(width).toBeGreaterThanOrEqual(24);
+      expect(height).toBeGreaterThanOrEqual(24);
+
+      await indicatorButton.click();
+      await expect.element(page.getByRole("listbox")).toBeInTheDocument();
+    });
+
+    it("falls back to an accessible name when no label or value element is provided", async () => {
+      await render(
+        <Autocomplete aria-label="Favorite Animal" selectionMode="single">
+          <Autocomplete.Trigger>
+            <Autocomplete.Indicator />
+          </Autocomplete.Trigger>
+          <Autocomplete.Popover>
+            <ListBox>
+              {animals.map((item) => (
+                <ListBox.Item key={item.id} id={item.id} textValue={item.name}>
+                  {item.name}
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Autocomplete.Popover>
+        </Autocomplete>,
+      );
+
+      const namedByRoot = page.getByRole("button", {name: "Favorite Animal"});
+
+      await expect.element(namedByRoot).toBeInTheDocument();
+
+      await render(
+        <Autocomplete selectionMode="single">
+          <Autocomplete.Trigger>
+            <Autocomplete.Indicator />
+          </Autocomplete.Trigger>
+          <Autocomplete.Popover>
+            <ListBox>
+              {animals.map((item) => (
+                <ListBox.Item key={item.id} id={item.id} textValue={item.name}>
+                  {item.name}
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Autocomplete.Popover>
+        </Autocomplete>,
+      );
+
+      const fallbackNamed = page.getByRole("button", {name: "Show suggestions"});
+
+      await expect.element(fallbackNamed).toBeInTheDocument();
+    });
+  });
 });
