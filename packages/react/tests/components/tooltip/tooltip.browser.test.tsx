@@ -9,6 +9,39 @@ import {animatedProperties, stretchAnimation} from "../../helpers/overlay-motion
 import "@/styles.css";
 
 describe("Tooltip (browser)", () => {
+  it("fits the longest wrapped line and keeps words together", async () => {
+    const sentence =
+      "Choose which settings to include before starting synchronization on your other devices.";
+
+    await render(
+      <Tooltip isOpen>
+        <Button>Sync settings</Button>
+        <Tooltip.Content showArrow>
+          <Tooltip.Arrow />
+          <p>{sentence}</p>
+        </Tooltip.Content>
+      </Tooltip>,
+    );
+
+    const tooltip = page.getByRole("tooltip").element();
+    const text = tooltip.querySelector("p")!.firstChild!;
+    const range = document.createRange();
+
+    await expect.poll(() => tooltip.getAnimations().length).toBe(0);
+    range.selectNodeContents(text);
+    expect(range.getClientRects().length).toBeGreaterThan(1);
+
+    const box = tooltip.getBoundingClientRect();
+    const lines = range.getBoundingClientRect();
+
+    expect(Math.abs(box.right - lines.right - (lines.left - box.left))).toBeLessThan(1);
+    for (const word of sentence.matchAll(/\S+/g)) {
+      range.setStart(text, word.index);
+      range.setEnd(text, word.index + word[0].length);
+      expect(range.getClientRects()).toHaveLength(1);
+    }
+  });
+
   it("shows content when open and dismisses with Escape", async () => {
     await render(
       <Tooltip defaultOpen delay={0}>

@@ -7,6 +7,7 @@ import type {ComponentPropsWithRef, ReactNode} from "react";
 import {tooltipVariants} from "@heroui/styles";
 import React, {createContext, use, useRef} from "react";
 import {mergeProps} from "react-aria/mergeProps";
+import {mergeRefs} from "react-aria/mergeRefs";
 import {useFocusable} from "react-aria/useFocusable";
 import {
   OverlayArrow,
@@ -20,6 +21,8 @@ import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {parseCSSTime} from "../../utils/css";
 import {dom} from "../../utils/dom";
 import {resolveOverlayOpen, useOverlayExitHold} from "../../utils/use-overlay-exit-hold";
+
+import {fitTooltipText} from "./fit-tooltip-text";
 
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Context
@@ -130,10 +133,18 @@ const TooltipContent = ({
     {enabled: !state?.shouldSkipAnimation, ref},
   );
 
+  const [element, setElement] = React.useState<HTMLDivElement | null>(null);
+  const contentRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(overlayRef, setElement),
+    [overlayRef],
+  );
+
+  React.useLayoutEffect(() => fitTooltipText(element), [element]);
+
   return (
     <TooltipPrimitive
       {...props}
-      ref={overlayRef}
+      ref={contentRef}
       className={useResolvedClassName(className, slots?.base())}
       defaultOpen={defaultOpen}
       isExiting={isExiting || isExitingProp}
