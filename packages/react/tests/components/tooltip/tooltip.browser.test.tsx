@@ -16,8 +16,7 @@ describe("Tooltip (browser)", () => {
     await render(
       <Tooltip isOpen>
         <Button>Sync settings</Button>
-        <Tooltip.Content showArrow>
-          <Tooltip.Arrow />
+        <Tooltip.Content>
           <p>{sentence}</p>
         </Tooltip.Content>
       </Tooltip>,
