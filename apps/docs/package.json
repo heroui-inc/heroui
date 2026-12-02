@@ -81,7 +81,7 @@
     "postcss": "8.5.33",
     "source-map-support": "0.5.21",
     "tailwindcss": "4.3.5",
-    "tar": "7.5.23",
+    "tar": "8.0.5",
     "typescript": "5.9.3",
     "vitest": "5.1.1"
   }
