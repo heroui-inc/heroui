@@ -158,7 +158,7 @@
 
   /* Indeterminate */
   .checkbox[data-indeterminate="true"] & {
-    @apply text-accent-foreground;
+    @apply border-transparent text-accent-foreground;
 
     &::before {
       @apply scale-100 opacity-100;
