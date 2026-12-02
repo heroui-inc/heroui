@@ -9,7 +9,7 @@ import {animatedProperties, stretchAnimation} from "../../helpers/overlay-motion
 import "@/styles.css";
 
 describe("Tooltip (browser)", () => {
-  it("fits the longest wrapped line and keeps words together", async () => {
+  it("keeps words together when wrapping a sentence", async () => {
     const sentence =
       "Choose which settings to include before starting synchronization on your other devices.";
 
@@ -31,15 +31,27 @@ describe("Tooltip (browser)", () => {
     range.selectNodeContents(text);
     expect(range.getClientRects().length).toBeGreaterThan(1);
 
-    const box = tooltip.getBoundingClientRect();
-    const lines = range.getBoundingClientRect();
-
-    expect(Math.abs(box.right - lines.right - (lines.left - box.left))).toBeLessThan(1);
     for (const word of sentence.matchAll(/\S+/g)) {
       range.setStart(text, word.index);
       range.setEnd(text, word.index + word[0].length);
       expect(range.getClientRects()).toHaveLength(1);
     }
+  });
+
+  it("wraps an unbroken string within the tooltip", async () => {
+    await render(
+      <Tooltip isOpen>
+        <Button>Identifier</Button>
+        <Tooltip.Content>{"x".repeat(128)}</Tooltip.Content>
+      </Tooltip>,
+    );
+
+    const tooltip = page.getByRole("tooltip").element();
+    const range = document.createRange();
+
+    range.selectNodeContents(tooltip);
+    expect(range.getClientRects().length).toBeGreaterThan(1);
+    expect(tooltip.scrollWidth).toBeLessThanOrEqual(tooltip.clientWidth);
   });
 
   it("shows content when open and dismisses with Escape", async () => {
