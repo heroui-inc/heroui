@@ -75,7 +75,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "postcss": "8.5.33",
     "tailwindcss": "4.3.5",
-    "tar": "7.5.23",
+    "tar": "8.0.5",
     "typescript": "5.9.3",
     "vitest": "5.1.1"
   }
