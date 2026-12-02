@@ -118,29 +118,3 @@ export const CardWithTooltip = {
   args: defaultArgs,
   render: CardWithTooltipTemplate,
 };
-
-export const CompactTextExample = () => {
-  const text =
-    "Choose which settings to include before starting synchronization on your other devices.";
-
-  return (
-    <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute top-0 left-0 w-[min(20rem,calc(100vw-24px))] p-2 text-xs wrap-anywhere"
-      >
-        <span className="[anchor-name:--story-tooltip-text]">{text}</span>
-      </div>
-      <Tooltip delay={0}>
-        <Button>Sync settings</Button>
-        <Tooltip.Content
-          showArrow
-          className="w-[calc(anchor-size(--story-tooltip-text_width)+1rem)]"
-        >
-          <Tooltip.Arrow />
-          {text}
-        </Tooltip.Content>
-      </Tooltip>
-    </>
-  );
-};
