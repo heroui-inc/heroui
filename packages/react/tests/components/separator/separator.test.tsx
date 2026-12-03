@@ -97,6 +97,14 @@ describe("Separator", () => {
     },
   );
 
+  it("supports a custom horizontal render with separator semantics", () => {
+    render(<Separator render={(props) => <div {...props} data-testid="custom-divider" />} />);
+    const divider = screen.getByTestId("custom-divider");
+
+    expect(screen.getByRole("separator")).toBe(divider);
+    expect(divider).not.toHaveAttribute("aria-orientation");
+  });
+
   it("supports switching between decorative and semantic dividers", () => {
     const {rerender} = render(<Separator isDecorative data-testid="divider" />);
 
