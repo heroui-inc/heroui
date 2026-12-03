@@ -52,7 +52,7 @@
     "nuqs": "2.10.3",
     "posthog-node": "5.74.0",
     "react": "19.3.1",
-    "react-aria-components": "1.22.1",
+    "react-aria-components": "1.23.0",
     "react-dom": "19.3.1",
     "remark": "15.0.1",
     "remark-gfm": "4.0.1",
