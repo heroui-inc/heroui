@@ -32,6 +32,10 @@ overrides:
   minimatch@10: "^11.0.9"
   # GHSA-3g3m-2fjr-6pw4 — no 13.x backport; react-docgen-typescript only calls globSync().
   glob@13: "^14.0.6"
+  # GHSA-ghv9-86vm-4v8m — via eslint, dotenv-cli
+  cross-spawn@7: "^7.1.0"
+  # GHSA-37g9-w4hg-h9qr — via storybook
+  ws@8: "^8.23.0"
 
 saveExact: true
 
