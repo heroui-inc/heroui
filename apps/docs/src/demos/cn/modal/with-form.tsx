@@ -1,11 +1,28 @@
 "use client";
 
+import type {SyntheticEvent} from "react";
+
 import {Envelope} from "@gravity-ui/icons";
-import {Button, Input, Label, Modal, Surface, TextField} from "@heroui/react";
+import {
+  Button,
+  Form,
+  Input,
+  Label,
+  Modal,
+  Surface,
+  TextField,
+  useOverlayState,
+} from "@heroui/react";
 
 export function WithForm() {
+  const state = useOverlayState();
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    state.close();
+  };
+
   return (
-    <Modal>
+    <Modal state={state}>
       <Button variant="secondary">打开联系表单</Button>
       <Modal.Backdrop>
         <Modal.Container placement="auto">
@@ -22,7 +39,7 @@ export function WithForm() {
             </Modal.Header>
             <Modal.Body className="p-6">
               <Surface variant="default">
-                <form className="flex flex-col gap-4">
+                <Form className="flex flex-col gap-4" id="contact-form" onSubmit={handleSubmit}>
                   <TextField className="w-full" name="name" type="text">
                     <Label>姓名</Label>
                     <Input placeholder="输入你的姓名" />
@@ -43,14 +60,16 @@ export function WithForm() {
                     <Label>留言</Label>
                     <Input placeholder="输入留言内容" />
                   </TextField>
-                </form>
+                </Form>
               </Surface>
             </Modal.Body>
             <Modal.Footer>
               <Button slot="close" variant="secondary">
                 取消
               </Button>
-              <Button slot="close">发送消息</Button>
+              <Button form="contact-form" type="submit">
+                发送消息
+              </Button>
             </Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>

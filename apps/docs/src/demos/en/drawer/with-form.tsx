@@ -1,8 +1,18 @@
-import {Button, Drawer, Input, Label, TextField} from "@heroui/react";
+"use client";
+
+import type {SyntheticEvent} from "react";
+
+import {Button, Drawer, Form, Input, Label, TextField, useOverlayState} from "@heroui/react";
 
 export function WithForm() {
+  const state = useOverlayState();
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    state.close();
+  };
+
   return (
-    <Drawer>
+    <Drawer state={state}>
       <Button variant="secondary">Edit Profile</Button>
       <Drawer.Backdrop>
         <Drawer.Content placement="right">
@@ -12,7 +22,7 @@ export function WithForm() {
               <Drawer.Heading>Edit Profile</Drawer.Heading>
             </Drawer.Header>
             <Drawer.Body>
-              <form className="flex flex-col gap-4">
+              <Form className="flex flex-col gap-4" id="profile-form" onSubmit={handleSubmit}>
                 <TextField className="w-full" name="name" type="text">
                   <Label>Name</Label>
                   <Input placeholder="Enter your name" variant="secondary" />
@@ -25,13 +35,15 @@ export function WithForm() {
                   <Label>Bio</Label>
                   <Input placeholder="Tell us about yourself" variant="secondary" />
                 </TextField>
-              </form>
+              </Form>
             </Drawer.Body>
             <Drawer.Footer>
               <Button slot="close" variant="secondary">
                 Cancel
               </Button>
-              <Button slot="close">Save Changes</Button>
+              <Button form="profile-form" type="submit">
+                Save Changes
+              </Button>
             </Drawer.Footer>
           </Drawer.Dialog>
         </Drawer.Content>
