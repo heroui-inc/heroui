@@ -1,31 +1,33 @@
 name: "Install"
-description: "Sets up Node.js and runs install"
+description: "Set up pnpm and Node.js with caching, cache Turbo, and install dependencies"
+
+inputs:
+  save-cache:
+    description: "Whether to save the pnpm store cache at the end of the job"
+    required: false
+    default: true
+  turbo-cache-scope:
+    description: "Scope segment for the Turbo cache key (defaults to github.job)"
+    required: false
+    default: ""
 
 runs:
   using: composite
   steps:
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v6
-      with:
-        run_install: false
-
-    - name: Setup node
-      uses: actions/setup-node@v7
-      with:
-        cache: pnpm
-        node-version-file: ".nvmrc"
-        cache-dependency-path: pnpm-lock.yaml
-        registry-url: "https://registry.npmjs.org"
-
     - name: Cache Turbo
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: .turbo
-        key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        key: turbo-${{ runner.os }}-${{ inputs.turbo-cache-scope || github.job }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
         restore-keys: |
-          turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-          turbo-${{ runner.os }}-
+          turbo-${{ runner.os }}-${{ inputs.turbo-cache-scope || github.job }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          turbo-${{ runner.os }}-${{ inputs.turbo-cache-scope || github.job }}-
 
-    - name: Install dependencies
-      shell: bash
-      run: pnpm install --frozen-lockfile
+    - name: Setup pnpm, Node.js, and dependencies
+      uses: pnpm/setup@v3
+      with:
+        cache: true
+        install: true
+        node-version-file: ".nvmrc"
+        require-lockfile: true
+        save-cache: ${{ inputs.save-cache }}

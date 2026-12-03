@@ -37,16 +37,19 @@ overrides:
   # GHSA-37g9-w4hg-h9qr — via storybook
   ws@8: "^8.23.0"
 
-onlyBuiltDependencies:
-  - "@parcel/watcher"
-  - "@swc/core"
-  - "core-js"
-  - "esbuild"
-  - "lmdb"
-  - "msgpackr-extract"
-  - "protobufjs"
-  - "sharp"
-  - "unrs-resolver"
+saveExact: true
+
+# Keep fresh exact-pinned bumps and `pnpx pkg-pr-new` (QA.yaml) installable; pnpm 11+ defaults to 1440.
+minimumReleaseAge: 0
+
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  "esbuild": true
+  "lmdb": true
+  "msgpackr-extract": true
+  "sharp": true
+  "unrs-resolver": true
 
 patchedDependencies:
   "@rollup/plugin-node-resolve@16.0.3": patches/@rollup__plugin-node-resolve@16.0.3.patch

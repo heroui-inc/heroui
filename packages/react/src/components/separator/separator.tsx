@@ -65,7 +65,10 @@ const SeparatorRoot = ({
                     decorativeProps,
                   );
             }
-          : render
+          : resolvedRender
+            ? // RAC omits the role for its default `<hr>`, which a custom render may replace.
+              (domProps, values) => resolvedRender({role: "separator", ...domProps}, values)
+            : undefined
       }
     />
   );
