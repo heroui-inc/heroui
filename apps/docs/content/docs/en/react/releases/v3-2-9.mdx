@@ -1,6 +1,6 @@
 ---
 title: v3.2.9
-description: A translucent --fill token for tab tracks and secondary fields, tailwind-variants 4.1, bottom Sheets that clear the on-screen keyboard, overlay triggers that stay full size while open, a clickable Autocomplete indicator, and the Select and Autocomplete chevron transition on iOS Safari.
+description: React Aria 1.23, a translucent --fill token for tab tracks and secondary fields, tailwind-variants 4.1, fewer @heroui/react dependencies, bottom Sheets that clear the on-screen keyboard, overlay triggers that stay full size while open, and fixes for Autocomplete, Select, Dropdown, Tooltip, and Checkbox.
 github:
   pull: 7062
 ---
@@ -9,7 +9,7 @@ github:
   <span className="text-sm text-muted">November 28, 2026</span>
 </div>
 
-Patch release: a new translucent `--fill` token backs the [Tabs](/docs/components/tabs) track and the `secondary` variant of every field, so they keep the same contrast on the page and inside a [Card](/docs/components/card). `@heroui/react` and `@heroui/styles` move to `tailwind-variants@4.1.0`. Fields low in a bottom [Sheet](/docs/components/sheet) now rise above the iOS on-screen keyboard, and the triggers of [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) no longer stay shrunk while their overlay is open. This release also gives the [Autocomplete](/docs/components/autocomplete) indicator button a real hit area and slot, and keeps the [Select](/docs/components/select) and Autocomplete chevron rotation on iOS Safari.
+Patch release: HeroUI moves to `react-aria-components@1.23.0` (`react-aria@3.54.0`), and `@heroui/react` drops four runtime dependencies and two peer dependencies. A new translucent `--fill` token backs the [Tabs](/docs/components/tabs) track and the `secondary` variant of every field, so they keep the same contrast on the page and inside a [Card](/docs/components/card). `@heroui/react` and `@heroui/styles` move to `tailwind-variants@4.1.0`. Fields low in a bottom [Sheet](/docs/components/sheet) now rise above the iOS on-screen keyboard, and the triggers of [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) no longer stay shrunk while their overlay is open. This release also gives the [Autocomplete](/docs/components/autocomplete) indicator button a real hit area and slot, keeps the [Select](/docs/components/select) and Autocomplete chevron rotation on iOS Safari, keeps Select and Dropdown scrollbars inside the rounded popover, stops [Tooltip](/docs/components/tooltip) from splitting words, and clears the border on an indeterminate [Checkbox](/docs/components/checkbox).
 
 ## Installation
 
@@ -39,6 +39,10 @@ Update to the latest version:
 </Tabs>
 
 <Callout type="warning">
+  **Peer dependencies.** This release requires `react-aria-components@^1.23.0` and `react-aria@^3.54.0`. Align your app's installed versions when upgrading. `@react-aria/utils` and `@react-aria/ssr` are no longer peer dependencies, so you can remove them if nothing else in your app uses them.
+</Callout>
+
+<Callout type="warning">
   **Secondary fields and Tabs use `--fill`.** The Tabs track and the `secondary` field variants no longer read `--default`. If your theme overrides `--default` to restyle them, override `--fill` and `--fill-hover` instead.
 </Callout>
 
@@ -48,6 +52,8 @@ Update to the latest version:
 
 ## Dependencies
 
+- **React Aria**: Upgrade to `react-aria-components@1.23.0` and `react-aria@3.54.0`. React Aria 3.54 no longer sets `role="separator"` on its default `<hr>`, so [Separator](/docs/components/separator) now adds the role itself when a custom `render` replaces the `<hr>` ([#7081](https://github.com/heroui-inc/heroui/pull/7081)).
+- **Fewer dependencies**: `@heroui/react` drops `@radix-ui/react-avatar`, `@react-stately/utils`, `@react-types/shared`, and `@react-types/color`, and no longer lists `@react-aria/utils` or `@react-aria/ssr` as peer dependencies. Shared types now come from `react-aria-components` and `react-aria`, and [Avatar](/docs/components/avatar) implements Root, Image, and Fallback in-house, keeping `asChild`, `delayMs`, and `onLoadingStatusChange` ([#7068](https://github.com/heroui-inc/heroui/pull/7068)).
 - **tailwind-variants**: Bump `@heroui/react` and `@heroui/styles` to `tailwind-variants@4.1.0` ([#7061](https://github.com/heroui-inc/heroui/pull/7061)).
 - **Tooling**: The repository now develops on Node 26 and pnpm 12. This only affects contributors; the published packages' requirements are unchanged ([#7066](https://github.com/heroui-inc/heroui/pull/7066), [#7043](https://github.com/heroui-inc/heroui/pull/7043)).
 
@@ -62,6 +68,9 @@ Update to the latest version:
 - **Overlay triggers**: React Aria keeps `data-pressed="true"` on Menu and Dialog triggers while the overlay is open, so the press scale stuck until it closed. [Button](/docs/components/button), [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) now skip that scale on `aria-expanded` triggers. A real press still scales through `:active`, and the pressed background is kept ([#7056](https://github.com/heroui-inc/heroui/pull/7056)).
 - **Autocomplete**: `Autocomplete.Indicator`'s trigger button collapsed to 0px around the absolutely positioned chevron and had no class to target. It now fills the inline-end padding the trigger reserves, covering the chevron without moving it, and gets the `autocomplete__indicator-button` class and `data-slot="autocomplete-indicator-button"`. It keeps its accessible name, `aria-haspopup`, and `aria-expanded` ([#7055](https://github.com/heroui-inc/heroui/pull/7055)).
 - **Select and Autocomplete**: On iOS Safari, opening the popover could drop the indicator's rotate transition, because React Aria locks page scroll and marks outside content inert in the same commit. The indicator now applies `data-open` two animation frames later. The first render is unchanged, so SSR and `defaultOpen` output still match, and the rotation is skipped under reduced motion ([#7065](https://github.com/heroui-inc/heroui/pull/7065)).
+- **Select and Dropdown**: With classic (non-overlay) scrollbars, Chromium drew the popover's scrollbar past its rounded corners. The inner list box or menu now scrolls instead of the popover, so the scrollbar stays inside the corners ([#7071](https://github.com/heroui-inc/heroui/pull/7071)).
+- **Tooltip**: Tooltip content used `break-all`, so ordinary words split across lines. It now uses `overflow-wrap: anywhere`, so words move to the next line whole and only long unbroken strings break inside ([#7073](https://github.com/heroui-inc/heroui/pull/7073)).
+- **Checkbox**: The indeterminate control kept a visible border that the selected control does not have. It now clears the border to match ([#7077](https://github.com/heroui-inc/heroui/pull/7077)).
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 ---
 title: v3.2.9
-description: "用于标签页轨道与 secondary 输入框的半透明 --fill 令牌、tailwind-variants 4.1、可避开屏幕键盘的底部 Sheet、打开期间保持原尺寸的浮层触发器、可点击的 Autocomplete 指示器，以及 iOS Safari 上 Select 与 Autocomplete 箭头的过渡动画。"
+description: "React Aria 1.23、用于标签页轨道与 secondary 输入框的半透明 --fill 令牌、tailwind-variants 4.1、更少的 @heroui/react 依赖、可避开屏幕键盘的底部 Sheet、打开期间保持原尺寸的浮层触发器，以及 Autocomplete、Select、Dropdown、Tooltip 与 Checkbox 的修复。"
 github:
   pull: 7062
 ---
@@ -9,7 +9,7 @@ github:
   <span className="text-sm text-muted">2026 年 11 月 28 日</span>
 </div>
 
-补丁版本：新增半透明的 `--fill` 令牌，用于 [Tabs](/docs/components/tabs) 轨道与所有输入框的 `secondary` 变体，使其在页面上和 [Card](/docs/components/card) 内保持相同的对比度。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`。底部 [Sheet](/docs/components/sheet) 中靠下的输入框现在会上移到 iOS 屏幕键盘之上；[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 的触发器在浮层打开期间不再保持缩小状态。本版本还为 [Autocomplete](/docs/components/autocomplete) 指示器按钮提供了实际的点击区域与插槽，并修复 iOS Safari 上 [Select](/docs/components/select) 与 Autocomplete 箭头旋转动画丢失的问题。
+补丁版本：HeroUI 升级至 `react-aria-components@1.23.0`（`react-aria@3.54.0`），`@heroui/react` 移除了四个运行时依赖与两个对等依赖。新增半透明的 `--fill` 令牌，用于 [Tabs](/docs/components/tabs) 轨道与所有输入框的 `secondary` 变体，使其在页面上和 [Card](/docs/components/card) 内保持相同的对比度。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`。底部 [Sheet](/docs/components/sheet) 中靠下的输入框现在会上移到 iOS 屏幕键盘之上；[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 的触发器在浮层打开期间不再保持缩小状态。本版本还为 [Autocomplete](/docs/components/autocomplete) 指示器按钮提供了实际的点击区域与插槽，修复 iOS Safari 上 [Select](/docs/components/select) 与 Autocomplete 箭头旋转动画丢失的问题，让 Select 与 Dropdown 的滚动条保持在圆角弹出层内，避免 [Tooltip](/docs/components/tooltip) 在单词中间断行，并移除不确定状态 [Checkbox](/docs/components/checkbox) 的边框。
 
 ## 安装
 
@@ -39,6 +39,10 @@ github:
 </Tabs>
 
 <Callout type="warning">
+  **对等依赖。** 本版本要求 `react-aria-components@^1.23.0` 与 `react-aria@^3.54.0`，升级时请同步应用中安装的版本。`@react-aria/utils` 与 `@react-aria/ssr` 不再是对等依赖，如果应用中没有其他地方使用它们，可以将其移除。
+</Callout>
+
+<Callout type="warning">
   **Secondary 输入框与 Tabs 改用 `--fill`。** Tabs 轨道与 `secondary` 输入框变体不再读取 `--default`。如果你的主题通过覆盖 `--default` 来调整它们的样式，请改为覆盖 `--fill` 与 `--fill-hover`。
 </Callout>
 
@@ -48,6 +52,8 @@ github:
 
 ## 依赖
 
+- **React Aria**：升级至 `react-aria-components@1.23.0` 与 `react-aria@3.54.0`。React Aria 3.54 不再为默认的 `<hr>` 设置 `role="separator"`，因此当自定义 `render` 替换 `<hr>` 时，[Separator](/docs/components/separator) 现在会自行添加该角色（[#7081](https://github.com/heroui-inc/heroui/pull/7081)）。
+- **更少的依赖**：`@heroui/react` 移除了 `@radix-ui/react-avatar`、`@react-stately/utils`、`@react-types/shared` 与 `@react-types/color`，并不再将 `@react-aria/utils` 与 `@react-aria/ssr` 列为对等依赖。共享类型现在来自 `react-aria-components` 与 `react-aria`，[Avatar](/docs/components/avatar) 自行实现了 Root、Image 与 Fallback，并保留 `asChild`、`delayMs` 与 `onLoadingStatusChange`（[#7068](https://github.com/heroui-inc/heroui/pull/7068)）。
 - **tailwind-variants**：将 `@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`（[#7061](https://github.com/heroui-inc/heroui/pull/7061)）。
 - **工具链**：仓库开发环境升级至 Node 26 与 pnpm 12。仅影响贡献者，已发布包的环境要求不变（[#7066](https://github.com/heroui-inc/heroui/pull/7066)、[#7043](https://github.com/heroui-inc/heroui/pull/7043)）。
 
@@ -62,6 +68,9 @@ github:
 - **浮层触发器**：React Aria 会在浮层打开期间保留 Menu 与 Dialog 触发器上的 `data-pressed="true"`，导致按压缩放一直持续到浮层关闭。[Button](/docs/components/button)、[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 现在会跳过带有 `aria-expanded` 的触发器上的该缩放。真实按压仍会通过 `:active` 缩放，按压背景色保持不变（[#7056](https://github.com/heroui-inc/heroui/pull/7056)）。
 - **Autocomplete**：`Autocomplete.Indicator` 的触发按钮包裹着绝对定位的箭头，宽度塌缩为 0px，且没有可供定位的类名。现在它会填满触发器预留的行尾内边距，覆盖箭头而不移动其位置，并新增 `autocomplete__indicator-button` 类名与 `data-slot="autocomplete-indicator-button"`。按钮保留其无障碍名称、`aria-haspopup` 与 `aria-expanded`（[#7055](https://github.com/heroui-inc/heroui/pull/7055)）。
 - **Select 与 Autocomplete**：在 iOS Safari 上，由于 React Aria 在同一次提交中锁定页面滚动并将外部内容标记为 inert，打开弹出层时指示器的旋转过渡可能丢失。指示器现在会延后两个动画帧再应用 `data-open`。首次渲染保持不变，因此 SSR 与 `defaultOpen` 的输出依然一致；在减少动效模式下会跳过旋转动画（[#7065](https://github.com/heroui-inc/heroui/pull/7065)）。
+- **Select 与 Dropdown**：在使用经典（非覆盖式）滚动条时，Chromium 会将弹出层的滚动条绘制到圆角之外。现在由内部的列表框或菜单负责滚动，而不是弹出层本身，因此滚动条会保持在圆角之内（[#7071](https://github.com/heroui-inc/heroui/pull/7071)）。
+- **Tooltip**：Tooltip 内容此前使用 `break-all`，普通单词会被拆到两行。现在改用 `overflow-wrap: anywhere`，单词会整体移到下一行，只有过长且不间断的字符串才会在内部断行（[#7073](https://github.com/heroui-inc/heroui/pull/7073)）。
+- **Checkbox**：不确定状态的控件保留了选中状态所没有的可见边框。现在会清除该边框以保持一致（[#7077](https://github.com/heroui-inc/heroui/pull/7077)）。
 
 ## 文档
 
