@@ -1,11 +1,14 @@
 import type {Meta} from "@storybook/react";
+import type {SyntheticEvent} from "react";
 
 import {Icon} from "@iconify/react";
 import {useMemo, useState} from "react";
 import {ListLayout, Virtualizer} from "react-aria-components/Virtualizer";
 
+import {useOverlayState} from "../../hooks/use-overlay-state";
 import {Button} from "../button";
 import {EmptyState} from "../empty-state";
+import {Form} from "../form";
 import {Input} from "../input";
 import {Label} from "../label";
 import {ListBox} from "../list-box";
@@ -301,8 +304,14 @@ export function ScrollableContent() {
 }
 
 export function WithForm() {
+  const state = useOverlayState();
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    state.close();
+  };
+
   return (
-    <Sheet placement="right">
+    <Sheet isOpen={state.isOpen} placement="right" onOpenChange={state.setOpen}>
       <Sheet.Trigger>
         <Button variant="secondary">Edit Profile</Button>
       </Sheet.Trigger>
@@ -314,7 +323,7 @@ export function WithForm() {
               <Sheet.Heading>Edit Profile</Sheet.Heading>
             </Sheet.Header>
             <Sheet.Body>
-              <form className="flex flex-col gap-4">
+              <Form className="flex flex-col gap-4" id="profile-form" onSubmit={handleSubmit}>
                 <TextField className="w-full" name="name" type="text">
                   <Label>Name</Label>
                   <Input placeholder="Enter your name" variant="secondary" />
@@ -327,15 +336,15 @@ export function WithForm() {
                   <Label>Bio</Label>
                   <Input placeholder="Tell us about yourself" variant="secondary" />
                 </TextField>
-              </form>
+              </Form>
             </Sheet.Body>
             <Sheet.Footer>
               <Sheet.Close>
                 <Button variant="secondary">Cancel</Button>
               </Sheet.Close>
-              <Sheet.Close>
-                <Button variant="secondary">Save Changes</Button>
-              </Sheet.Close>
+              <Button form="profile-form" type="submit">
+                Save Changes
+              </Button>
             </Sheet.Footer>
           </Sheet.Dialog>
         </Sheet.Content>

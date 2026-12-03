@@ -1,10 +1,18 @@
 "use client";
 
-import {Button, Input, Label, Sheet, TextField} from "@heroui/react";
+import type {SyntheticEvent} from "react";
+
+import {Button, Form, Input, Label, Sheet, TextField, useOverlayState} from "@heroui/react";
 
 export function WithForm() {
+  const state = useOverlayState();
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    state.close();
+  };
+
   return (
-    <Sheet placement="right">
+    <Sheet isOpen={state.isOpen} placement="right" onOpenChange={state.setOpen}>
       <Sheet.Trigger>
         <Button variant="secondary">Edit Profile</Button>
       </Sheet.Trigger>
@@ -16,7 +24,7 @@ export function WithForm() {
               <Sheet.Heading>Edit Profile</Sheet.Heading>
             </Sheet.Header>
             <Sheet.Body>
-              <form className="flex flex-col gap-4">
+              <Form className="flex flex-col gap-4" id="profile-form" onSubmit={handleSubmit}>
                 <TextField className="w-full" name="name" type="text">
                   <Label>Name</Label>
                   <Input placeholder="Enter your name" variant="secondary" />
@@ -29,15 +37,15 @@ export function WithForm() {
                   <Label>Bio</Label>
                   <Input placeholder="Tell us about yourself" variant="secondary" />
                 </TextField>
-              </form>
+              </Form>
             </Sheet.Body>
             <Sheet.Footer>
               <Sheet.Close>
                 <Button variant="secondary">Cancel</Button>
               </Sheet.Close>
-              <Sheet.Close>
-                <Button variant="secondary">Save Changes</Button>
-              </Sheet.Close>
+              <Button form="profile-form" type="submit">
+                Save Changes
+              </Button>
             </Sheet.Footer>
           </Sheet.Dialog>
         </Sheet.Content>

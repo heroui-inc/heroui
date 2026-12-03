@@ -1,11 +1,28 @@
 "use client";
 
+import type {SyntheticEvent} from "react";
+
 import {Envelope} from "@gravity-ui/icons";
-import {Button, Input, Label, Modal, Surface, TextField} from "@heroui/react";
+import {
+  Button,
+  Form,
+  Input,
+  Label,
+  Modal,
+  Surface,
+  TextField,
+  useOverlayState,
+} from "@heroui/react";
 
 export function WithForm() {
+  const state = useOverlayState();
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    state.close();
+  };
+
   return (
-    <Modal>
+    <Modal state={state}>
       <Button variant="secondary">Open Contact Form</Button>
       <Modal.Backdrop>
         <Modal.Container placement="auto">
@@ -23,7 +40,7 @@ export function WithForm() {
             </Modal.Header>
             <Modal.Body className="p-6">
               <Surface variant="default">
-                <form className="flex flex-col gap-4">
+                <Form className="flex flex-col gap-4" id="contact-form" onSubmit={handleSubmit}>
                   <TextField className="w-full" name="name" type="text" variant="secondary">
                     <Label>Name</Label>
                     <Input placeholder="Enter your name" />
@@ -44,14 +61,16 @@ export function WithForm() {
                     <Label>Message</Label>
                     <Input placeholder="Enter your message" />
                   </TextField>
-                </form>
+                </Form>
               </Surface>
             </Modal.Body>
             <Modal.Footer>
               <Button slot="close" variant="secondary">
                 Cancel
               </Button>
-              <Button slot="close">Send Message</Button>
+              <Button form="contact-form" type="submit">
+                Send Message
+              </Button>
             </Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>
