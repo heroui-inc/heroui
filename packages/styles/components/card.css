@@ -42,10 +42,11 @@
   @apply bg-surface;
 }
 
+/* Secondary and tertiary are filled insets, so they skip the surface shadow */
 .card--secondary {
-  @apply bg-surface-secondary;
+  @apply bg-surface-secondary shadow-none;
 }
 
 .card--tertiary {
-  @apply bg-surface-tertiary;
+  @apply bg-surface-tertiary shadow-none;
 }

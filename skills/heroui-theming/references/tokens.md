@@ -158,7 +158,7 @@ Buttons use `rounded-3xl`, chips `rounded-2xl`, cards/popovers `min(32px, var(--
 
 | Token              | Light                                                                                       | Dark                                   | Utility          | Affects                                      |
 | ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------- | -------------------------------------------- |
-| `--surface-shadow` | `0 2px 4px 0 rgba(0,0,0,.04), 0 1px 2px 0 rgba(0,0,0,.06), 0 0 1px 0 rgba(0,0,0,.06)`       | `0 0 0 0 transparent inset`            | `shadow-surface` | Card, Alert, selected tab                    |
+| `--surface-shadow` | `0 0 0 1px rgba(0,0,0,.04), 0 1px 2px 0 rgba(0,0,0,.04)`                                    | `0 0 0 0 transparent inset`            | `shadow-surface` | Card, Alert, selected tab                    |
 | `--overlay-shadow` | `0 2px 8px 0 rgba(0,0,0,.06), 0 -6px 12px 0 rgba(0,0,0,.03), 0 14px 28px 0 rgba(0,0,0,.08)` | `0 0 1px 0 rgba(255,255,255,.3) inset` | `shadow-overlay` | Every popover, tooltip, dialog, toast        |
 | `--field-shadow`   | same as light `--surface-shadow`                                                            | `0 0 0 0 transparent inset`            | `shadow-field`   | Fields, checkbox/radio control, switch thumb |
 

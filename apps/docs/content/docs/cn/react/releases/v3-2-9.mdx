@@ -1,6 +1,6 @@
 ---
 title: v3.2.9
-description: "React Aria 1.23、用于标签页轨道与 secondary 输入框的半透明 --fill 令牌、tailwind-variants 4.1、更少的 @heroui/react 依赖、可避开屏幕键盘的底部 Sheet、打开期间保持原尺寸的浮层触发器，以及 Autocomplete、Select、Dropdown、Tooltip 与 Checkbox 的修复。"
+description: "React Aria 1.23、卡片与输入框阴影改为 1px 描边、用于标签页轨道与 secondary 输入框的半透明 --fill 令牌、tailwind-variants 4.1、更少的 @heroui/react 依赖、可避开屏幕键盘的底部 Sheet、打开期间保持原尺寸的浮层触发器，以及 Autocomplete、Select、Dropdown、Tooltip 与 Checkbox 的修复。"
 github:
   pull: 7062
 ---
@@ -9,7 +9,7 @@ github:
   <span className="text-sm text-muted">2026 年 11 月 28 日</span>
 </div>
 
-补丁版本：HeroUI 升级至 `react-aria-components@1.23.0`（`react-aria@3.54.0`），`@heroui/react` 移除了四个运行时依赖与两个对等依赖。新增半透明的 `--fill` 令牌，用于 [Tabs](/docs/components/tabs) 轨道与所有输入框的 `secondary` 变体，使其在页面上和 [Card](/docs/components/card) 内保持相同的对比度。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`。底部 [Sheet](/docs/components/sheet) 中靠下的输入框现在会上移到 iOS 屏幕键盘之上；[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 的触发器在浮层打开期间不再保持缩小状态。本版本还为 [Autocomplete](/docs/components/autocomplete) 指示器按钮提供了实际的点击区域与插槽，修复 iOS Safari 上 [Select](/docs/components/select) 与 Autocomplete 箭头旋转动画丢失的问题，让 Select 与 Dropdown 的滚动条保持在圆角弹出层内，避免 [Tooltip](/docs/components/tooltip) 在单词中间断行，并移除不确定状态 [Checkbox](/docs/components/checkbox) 的边框。
+补丁版本：HeroUI 升级至 `react-aria-components@1.23.0`（`react-aria@3.54.0`），`@heroui/react` 移除了四个运行时依赖与两个对等依赖。新增半透明的 `--fill` 令牌，用于 [Tabs](/docs/components/tabs) 轨道与所有输入框的 `secondary` 变体，使其在页面上和 [Card](/docs/components/card) 内保持相同的对比度。亮色模式下，卡片、提示、输入框与选中的标签页现在使用 1px 环形阴影绘制边缘，取代原先柔和的投影。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`。底部 [Sheet](/docs/components/sheet) 中靠下的输入框现在会上移到 iOS 屏幕键盘之上；[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 的触发器在浮层打开期间不再保持缩小状态。本版本还为 [Autocomplete](/docs/components/autocomplete) 指示器按钮提供了实际的点击区域与插槽，修复 iOS Safari 上 [Select](/docs/components/select) 与 Autocomplete 箭头旋转动画丢失的问题，让 Select 与 Dropdown 的滚动条保持在圆角弹出层内，避免 [Tooltip](/docs/components/tooltip) 在单词中间断行，并移除不确定状态 [Checkbox](/docs/components/checkbox) 的边框。
 
 ## 安装
 
@@ -46,6 +46,10 @@ github:
   **Secondary 输入框与 Tabs 改用 `--fill`。** Tabs 轨道与 `secondary` 输入框变体不再读取 `--default`。如果你的主题通过覆盖 `--default` 来调整它们的样式，请改为覆盖 `--fill` 与 `--fill-hover`。
 </Callout>
 
+<Callout type="warning">
+  **卡片与输入框阴影现在会绘制 1px 边缘。** 亮色模式下，`--surface-shadow` 与 `--field-shadow` 包含一圈 1px 环形阴影。如果你的应用为同时使用 `shadow-surface` 或 `shadow-field` 的元素（自定义卡片、面板或输入框）额外添加了 `border`，现在会出现两条边缘。请在亮色模式下移除该边框，例如使用 `border border-transparent dark:border-border`，或[恢复之前的阴影](#恢复之前的阴影)。暗色模式不受影响。
+</Callout>
+
 <Callout type="info">
   **使用 AI 助手？** 只需输入 "Hey Cursor, update HeroUI to the latest version"，你的 AI 助手就会自动比较版本并应用所需的更改。了解更多关于 [HeroUI MCP Server](/docs/ui-for-agents/mcp-server) 的信息。
 </Callout>
@@ -61,6 +65,24 @@ github:
 
 - **`--fill` 令牌**：新增 `--fill` 与 `--fill-hover`，以及 `bg-fill` 与 `bg-fill-hover` 工具类。`--fill` 是低不透明度的 `--foreground`（亮色为 4.5% 与 7%，暗色为 9% 与 12%），因此在 `--background` 与 `--surface` 上都能保持相同的层次差。它所替代的纯色 `--default` 灰色是针对 `--background` 调校的，在卡片内会显得过深。参见 [主题](/docs/react/getting-started/theming)（[#7063](https://github.com/heroui-inc/heroui/pull/7063)）。
 - **Tabs 与 secondary 输入框**：[Tabs](/docs/components/tabs) 轨道，以及 [Input](/docs/components/input)、[TextArea](/docs/components/text-area)、[InputGroup](/docs/components/input-group)、[NumberField](/docs/components/number-field)、[SearchField](/docs/components/search-field)、[InputOTP](/docs/components/input-otp)、[Select](/docs/components/select)、[Autocomplete](/docs/components/autocomplete)、日期与时间输入框和 [ColorField](/docs/components/color-field) 的 `secondary` 变体改用 `--fill`。自动填充遮罩现在由一层不透明的 `--surface` 托底，避免浏览器的自动填充高亮透过半透明填充显示出来（[#7063](https://github.com/heroui-inc/heroui/pull/7063)）。
+
+- **Surface 与 field 阴影**：亮色模式下，`--surface-shadow` 与 `--field-shadow` 由柔和的三层投影改为 1px 环形阴影加 1px 投影：`0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04)`。[Card](/docs/components/card)、[Alert](/docs/components/alert)、所有输入框、[Checkbox](/docs/components/checkbox)、[Radio](/docs/components/radio-group)、[Switch](/docs/components/switch) 与 [Slider](/docs/components/slider) 的滑块、选中的 [ColorSwatchPicker](/docs/components/color-swatch-picker) 项以及选中的 [Tabs](/docs/components/tabs) 指示器，在页面与卡片上都有清晰的边缘。[Card](/docs/components/card) 的 `secondary` 与 `tertiary` 变体属于填充式内嵌样式，因此不再带阴影。暗色模式仍无阴影（[#7085](https://github.com/heroui-inc/heroui/pull/7085)）。
+
+### 恢复之前的阴影
+
+如需保留 3.2.8 的外观，请在主题中覆盖这两个令牌：
+
+```css
+:root,
+[data-theme="light"] {
+  --surface-shadow:
+    0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.06);
+  --field-shadow:
+    0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+```
 
 ## 错误修复
 
