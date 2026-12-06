@@ -35,9 +35,11 @@
     }
   }
 
-  /* Focus within state - only when input/textarea is focused */
-  &:has([data-slot="input-group-input"]:focus),
-  &:has([data-slot="input-group-textarea"]:focus) {
+  /**
+   * Focus within state - only when an input/textarea is focused, not a prefix/suffix button.
+   * Matches any input so composed controls (e.g. NumberField.Input) also light up the group.
+   */
+  &:has(input:focus, textarea:focus) {
     @apply status-focused-field;
     border-color: var(--field-border-focus);
     --input-group-bg: var(--input-group-bg-focus);
@@ -62,7 +64,8 @@
 .input-group__input {
   /* Rounded on every side, then squared where a prefix or suffix touches it (below). The group
      does not clip, so a square outer corner would poke past the shell under the autofill cover. */
-  @apply flex-1 rounded-field border-0 bg-transparent px-3 py-2 text-base shadow-none outline-none placeholder:text-field-placeholder sm:text-sm;
+  /* `min-w-0` lets the input shrink below its intrinsic (size="20") width in narrow groups. */
+  @apply min-w-0 flex-1 rounded-field border-0 bg-transparent px-3 py-2 text-base shadow-none outline-none placeholder:text-field-placeholder sm:text-sm;
 
   /* Remove border radius on left side when prefix is present */
   .input-group:has([data-slot="input-group-prefix"]) & {
@@ -203,8 +206,7 @@
     }
   }
 
-  &:has([data-slot="input-group-input"]:focus),
-  &:has([data-slot="input-group-textarea"]:focus) {
+  &:has(input:focus, textarea:focus) {
     --input-group-bg: var(--input-group-bg-focus);
     background-color: var(--input-group-bg);
   }
