@@ -68,6 +68,11 @@ github:
 
 - **Surface 与 field 阴影**：亮色模式下，`--surface-shadow` 与 `--field-shadow` 由柔和的三层投影改为 1px 环形阴影加 1px 投影：`0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04)`。[Card](/docs/components/card)、[Alert](/docs/components/alert)、所有输入框、[Checkbox](/docs/components/checkbox)、[Radio](/docs/components/radio-group)、[Switch](/docs/components/switch) 与 [Slider](/docs/components/slider) 的滑块、选中的 [ColorSwatchPicker](/docs/components/color-swatch-picker) 项以及选中的 [Tabs](/docs/components/tabs) 指示器，在页面与卡片上都有清晰的边缘。[Card](/docs/components/card) 的 `secondary` 与 `tertiary` 变体属于填充式内嵌样式，因此不再带阴影。暗色模式仍无阴影（[#7085](https://github.com/heroui-inc/heroui/pull/7085)）。
 
+<DocsImage
+  src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oss-releases/v3-2-9-ring-shadow@2x.png"
+  alt="亮色模式下的 Card、Alert 与输入框：3.2.8 为柔和投影，3.2.9 为 1px 环形阴影，并放大 4 倍展示卡片边角"
+/>
+
 ### 恢复之前的阴影
 
 如需保留 3.2.8 的外观，请在主题中覆盖这两个令牌：
