@@ -9,7 +9,7 @@ github:
   <span className="text-sm text-muted">November 28, 2026</span>
 </div>
 
-Patch release: HeroUI moves to `react-aria-components@1.23.0` (`react-aria@3.54.0`), and `@heroui/react` drops four runtime dependencies and two peer dependencies. A new translucent `--fill` token backs the [Tabs](/docs/components/tabs) track and the `secondary` variant of every field, so they keep the same contrast on the page and inside a [Card](/docs/components/card). In light mode, cards, alerts, fields, and the selected tab now draw their edge with a 1px ring shadow instead of a soft drop shadow. `@heroui/react` and `@heroui/styles` move to `tailwind-variants@4.1.0`. Fields low in a bottom [Sheet](/docs/components/sheet) now rise above the iOS on-screen keyboard, and the triggers of [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) no longer stay shrunk while their overlay is open. This release also gives the [Autocomplete](/docs/components/autocomplete) indicator button a real hit area and slot, keeps the [Select](/docs/components/select) and Autocomplete chevron rotation on iOS Safari, keeps Select and Dropdown scrollbars inside the rounded popover, stops [Tooltip](/docs/components/tooltip) from splitting words, and clears the border on an indeterminate [Checkbox](/docs/components/checkbox).
+Patch release: HeroUI moves to `react-aria-components@1.23.0` (`react-aria@3.54.0`), and `@heroui/react` drops four runtime dependencies and two peer dependencies. A new translucent `--fill` token backs the [Tabs](/docs/components/tabs) track and the `secondary` variant of every field, so they keep the same contrast on the page and inside a [Card](/docs/components/card). Cards, alerts, fields, and the selected tab now draw their edge with a 1px ring shadow, which replaces the soft drop shadow in light mode and gives dark mode an edge where it had no shadow. `@heroui/react` and `@heroui/styles` move to `tailwind-variants@4.1.0`. Fields low in a bottom [Sheet](/docs/components/sheet) now rise above the iOS on-screen keyboard, and the triggers of [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) no longer stay shrunk while their overlay is open. This release also gives the [Autocomplete](/docs/components/autocomplete) indicator button a real hit area and slot, keeps the [Select](/docs/components/select) and Autocomplete chevron rotation on iOS Safari, keeps Select and Dropdown scrollbars inside the rounded popover, stops [Tooltip](/docs/components/tooltip) from splitting words, and clears the border on an indeterminate [Checkbox](/docs/components/checkbox).
 
 ## Installation
 
@@ -47,7 +47,7 @@ Update to the latest version:
 </Callout>
 
 <Callout type="warning">
-  **Card and field shadows now draw a 1px edge.** In light mode, `--surface-shadow` and `--field-shadow` include a 1px ring. If your app adds its own `border` to an element that also uses `shadow-surface` or `shadow-field` (a custom card, panel, or input), it now shows two edges. Drop the border in light mode, for example `border border-transparent dark:border-border`, or [restore the previous shadow](#restore-the-previous-shadow). Dark mode is unchanged.
+  **Card and field shadows now draw a 1px edge.** In light and dark mode, `--surface-shadow` and `--field-shadow` include a 1px ring. If your app adds its own `border` to an element that also uses `shadow-surface` or `shadow-field` (a custom card, panel, or input), it now shows two edges. Drop the border, or [restore the previous shadow](#restore-the-previous-shadow).
 </Callout>
 
 <Callout type="info">
@@ -66,7 +66,8 @@ Update to the latest version:
 - **`--fill` token**: Add `--fill` and `--fill-hover`, plus the `bg-fill` and `bg-fill-hover` utilities. `--fill` is `--foreground` at low opacity (4.5% and 7% in light, 9% and 12% in dark), so it keeps the same step on `--background` and on `--surface`. The solid `--default` gray it replaces was tuned against `--background` and read too dark inside cards. See [Theming](/docs/react/getting-started/theming) ([#7063](https://github.com/heroui-inc/heroui/pull/7063)).
 - **Tabs and secondary fields**: Move the [Tabs](/docs/components/tabs) track and the `secondary` variant of [Input](/docs/components/input), [TextArea](/docs/components/text-area), [InputGroup](/docs/components/input-group), [NumberField](/docs/components/number-field), [SearchField](/docs/components/search-field), [InputOTP](/docs/components/input-otp), [Select](/docs/components/select), [Autocomplete](/docs/components/autocomplete), date and time fields, and [ColorField](/docs/components/color-field) to `--fill`. An opaque `--surface` layer now backs the autofill cover so the browser's autofill highlight cannot show through the translucent fill ([#7063](https://github.com/heroui-inc/heroui/pull/7063)).
 
-- **Surface and field shadows**: In light mode, `--surface-shadow` and `--field-shadow` change from a soft three-layer drop shadow to a 1px ring plus a 1px drop: `0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04)`. [Card](/docs/components/card), [Alert](/docs/components/alert), every field, [Checkbox](/docs/components/checkbox), [Radio](/docs/components/radio-group), the [Switch](/docs/components/switch) and [Slider](/docs/components/slider) thumbs, the selected [ColorSwatchPicker](/docs/components/color-swatch-picker) item, and the selected [Tabs](/docs/components/tabs) indicator get a crisp edge on both the page and a card. The `secondary` and `tertiary` [Card](/docs/components/card) variants are filled insets, so they drop the shadow. Dark mode keeps no shadow ([#7085](https://github.com/heroui-inc/heroui/pull/7085)).
+- **Surface and field shadows**: In light mode, `--surface-shadow` and `--field-shadow` change from a soft three-layer drop shadow to a 1px ring plus a 1px drop: `0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04)`. [Card](/docs/components/card), [Alert](/docs/components/alert), every field, [Checkbox](/docs/components/checkbox), [Radio](/docs/components/radio-group), the [Switch](/docs/components/switch) and [Slider](/docs/components/slider) thumbs, the selected [ColorSwatchPicker](/docs/components/color-swatch-picker) item, and the selected [Tabs](/docs/components/tabs) indicator get a crisp edge on both the page and a card. The `secondary` and `tertiary` [Card](/docs/components/card) variants are filled insets, so they drop the shadow ([#7085](https://github.com/heroui-inc/heroui/pull/7085)).
+- **Dark surface and field shadows**: Dark mode had no surface or field shadow, so cards and fields relied on their fill alone. They now get a light 1px ring plus a dark drop: `0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4)`. The ring sits outside the element, so it also shows on a card inside a card ([#7087](https://github.com/heroui-inc/heroui/pull/7087)).
 
 <DocsImage
   src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oss-releases/v3-2-9-ring-shadow@2x.png"
@@ -75,7 +76,7 @@ Update to the latest version:
 
 ### Restore the previous shadow
 
-To keep the 3.2.8 look, override both tokens in your theme:
+To keep the 3.2.8 look, override both tokens in your theme. The `.dark` block brings back the shadowless dark mode:
 
 ```css
 :root,
@@ -86,6 +87,12 @@ To keep the 3.2.8 look, override both tokens in your theme:
   --field-shadow:
     0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
     0 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.dark,
+[data-theme="dark"] {
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --field-shadow: 0 0 0 0 transparent inset;
 }
 ```
 
