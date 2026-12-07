@@ -53,6 +53,13 @@ describe("Docs breadcrumbs", () => {
     ]);
   });
 
+  it("does not link Native pages to the React landing page", () => {
+    expect(getDocsBreadcrumbItems("en", ["native", "getting-started"], getPage)).toEqual([
+      {name: "Home", url: absoluteUrl("/")},
+      {name: "Getting Started", url: absoluteUrl("/en/docs/native/getting-started")},
+    ]);
+  });
+
   it("omits path segments that are neither a page nor a known section", () => {
     const items = getDocsBreadcrumbItems("en", ["react", "orphan", "button"], (slug) =>
       slug.join("/") === "react/orphan/button" ? {title: "Button"} : undefined,
