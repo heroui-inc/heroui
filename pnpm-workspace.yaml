@@ -29,7 +29,9 @@ overrides:
   brace-expansion@5: "^5.0.12"
   # GHSA-g3hv-75wg-m249 — no 10.x backport; consumers (ts-morph, typescript-estree)
   # only call minimatch(), which 11 keeps.
-  minimatch@10: "^11.0.9"
+  # GHSA-3924-r96c-gp9w — fixed in 11.0.10; minimatch@11 covers glob@14.
+  minimatch@10: "^11.0.10"
+  minimatch@11: "^11.0.10"
   # GHSA-3g3m-2fjr-6pw4 — no 13.x backport; react-docgen-typescript only calls globSync().
   glob@13: "^14.0.6"
   # GHSA-ghv9-86vm-4v8m — via eslint, dotenv-cli
