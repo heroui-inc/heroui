@@ -110,6 +110,10 @@ function ThemeToggle() {
       --default: oklch(0.94 0.018 230);
       --default-foreground: oklch(0.4 0.05 230);
 
+      /* Fill: translucent inset for tab tracks and secondary fields */
+      --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
       /* Accent */
       --accent: oklch(0.6 0.2 230);
       --accent-foreground: oklch(0.98 0.005 230);
@@ -141,15 +145,11 @@ function ThemeToggle() {
       --link: oklch(0.62 0.17 230);
 
       /* Shadows */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       --overlay-shadow:
         0 2px 8px 0 rgba(0, 0, 0, 0.02), 0 -6px 12px 0 rgba(0, 0, 0, 0.01),
         0 14px 28px 0 rgba(0, 0, 0, 0.03);
-      --field-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     }
 
     @variant ocean-dark {
@@ -176,6 +176,10 @@ function ThemeToggle() {
 
       --default: oklch(0.25 0.05 230);
       --default-foreground: oklch(0.88 0.018 230);
+
+      /* Fill: translucent inset for tab tracks and secondary fields */
+      --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
 
       /* Accent */
       --accent: oklch(0.72 0.21 230);
@@ -208,9 +212,9 @@ function ThemeToggle() {
       --link: oklch(0.75 0.18 230);
 
       /* Shadows */
-      --surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
       --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-      --field-shadow: 0 0 0 0 transparent inset; /* Transparent shadow to allow ring utilities to work */
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }
 }
@@ -434,6 +438,10 @@ HeroUI 定义三类变量：
   --color-field-border-hover: color-mix(in oklab, var(--field-border, var(--border)) 88%, var(--field-foreground, var(--foreground)) 10%);
   --color-field-border-focus: color-mix(in oklab, var(--field-border, var(--border)) 74%, var(--field-foreground, var(--foreground)) 22%);
 
+  /* Fill Colors */
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+
   /* Soft Colors */
   --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
   --color-accent-soft-foreground: var(--accent);
@@ -476,6 +484,8 @@ HeroUI 定义三类变量：
 > **表单字段边框工具类：** 使用 `border-field-width` 设置字段边框宽度，使用 `border-field-border` 设置字段边框颜色。当两者都需要时，将它们搭配使用（`border-field-width border-field-border`）。`border-field` class 仍然只是一个来自 `--color-field` 的边框颜色工具类；请勿用它来设置宽度。如果你之前使用 `border-field` 来设置宽度，请迁移到 `border-field-width`。通过 `--field-border-width` 原语（primitive）自定义宽度。
 
 表单控件依赖 `--field-*` 变量及其计算出的 hover/focus 变体。在主题中调整它们即可重塑输入框、复选框、单选与 OTP 等，而不会影响按钮、卡片等 Surface 组件的观感。
+
+Input 与 InputOTP 的 `secondary` 变体（以及基于 Input 的字段，如 TextArea 与 SearchField）和 Tabs 轨道则使用 `--fill`：即低透明度的 `--foreground`。由于它是半透明的，在 `--background` 上与卡片内都能保持相同的对比度，因此同一个变体可以在两处通用。覆盖 `--fill` 与 `--fill-hover` 即可让这些内嵌区域更明显或更柔和。与其他主题变量一样，自定义主题必须同时定义这两个变量。
 
 ## 鲜亮配色
 
