@@ -36,10 +36,16 @@
   }
 
   /**
-   * Focus within state - only when an input/textarea is focused, not a prefix/suffix button.
-   * Matches any input so composed controls (e.g. NumberField.Input) also light up the group.
+   * Focus within state - only when the group's own input/textarea is focused, not a control in
+   * the prefix/suffix (a button, or a Checkbox/Switch/ComboBox that renders its own input).
+   * Matches any input outside the addons so composed controls (e.g. NumberField.Input) light up too.
    */
-  &:has(input:focus, textarea:focus) {
+  &:has(
+    :is(input, textarea):focus:not(
+        [data-slot="input-group-prefix"] *,
+        [data-slot="input-group-suffix"] *
+      )
+  ) {
     @apply status-focused-field;
     border-color: var(--field-border-focus);
     --input-group-bg: var(--input-group-bg-focus);
@@ -206,7 +212,12 @@
     }
   }
 
-  &:has(input:focus, textarea:focus) {
+  &:has(
+    :is(input, textarea):focus:not(
+        [data-slot="input-group-prefix"] *,
+        [data-slot="input-group-suffix"] *
+      )
+  ) {
     --input-group-bg: var(--input-group-bg-focus);
     background-color: var(--input-group-bg);
   }
