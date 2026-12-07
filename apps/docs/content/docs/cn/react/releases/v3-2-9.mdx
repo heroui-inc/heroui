@@ -56,10 +56,10 @@ github:
 
 ## 依赖
 
-- **React Aria**：升级至 `react-aria-components@1.23.0` 与 `react-aria@3.54.0`。React Aria 3.54 不再为默认的 `<hr>` 设置 `role="separator"`，因此当自定义 `render` 替换 `<hr>` 时，[Separator](/docs/components/separator) 现在会自行添加该角色（[#7081](https://github.com/heroui-inc/heroui/pull/7081)）。
+- **React Aria**：升级至 `react-aria-components@1.23.0` 与 `react-aria@3.54.0`。React Aria Components 1.23 的 `Separator` 现在会把默认的 `hr` 元素类型传给 `useSeparator`，而 `<hr>` 本身已具有该角色，因此不再设置 `role="separator"`；当自定义 `render` 替换 `<hr>` 时，[Separator](/docs/components/separator) 现在会自行添加该角色（[#7081](https://github.com/heroui-inc/heroui/pull/7081)）。
 - **更少的依赖**：`@heroui/react` 移除了 `@radix-ui/react-avatar`、`@react-stately/utils`、`@react-types/shared` 与 `@react-types/color`，并不再将 `@react-aria/utils` 与 `@react-aria/ssr` 列为对等依赖。共享类型现在来自 `react-aria-components` 与 `react-aria`，[Avatar](/docs/components/avatar) 自行实现了 Root、Image 与 Fallback，并保留 `asChild`、`delayMs` 与 `onLoadingStatusChange`（[#7068](https://github.com/heroui-inc/heroui/pull/7068)）。
 - **tailwind-variants**：将 `@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`（[#7061](https://github.com/heroui-inc/heroui/pull/7061)）。
-- **工具链**：仓库开发环境升级至 Node 26 与 pnpm 12。仅影响贡献者，已发布包的环境要求不变（[#7066](https://github.com/heroui-inc/heroui/pull/7066)、[#7043](https://github.com/heroui-inc/heroui/pull/7043)）。
+- **工具链**：仓库开发环境升级至 Node 26 与 pnpm 12。仅影响贡献者，已发布的包没有声明 Node 或 pnpm 版本要求（[#7066](https://github.com/heroui-inc/heroui/pull/7066)、[#7043](https://github.com/heroui-inc/heroui/pull/7043)）。
 
 ## 样式
 
@@ -102,10 +102,10 @@ github:
 - **浮层触发器**：React Aria 会在浮层打开期间保留 Menu 与 Dialog 触发器上的 `data-pressed="true"`，导致按压缩放一直持续到浮层关闭。[Button](/docs/components/button)、[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 现在会跳过带有 `aria-expanded` 的触发器上的该缩放。真实按压仍会通过 `:active` 缩放，按压背景色保持不变（[#7056](https://github.com/heroui-inc/heroui/pull/7056)）。
 - **Autocomplete**：`Autocomplete.Indicator` 的触发按钮包裹着绝对定位的箭头，宽度塌缩为 0px，且没有可供定位的类名。现在它会填满触发器预留的行尾内边距，覆盖箭头而不移动其位置，并新增 `autocomplete__indicator-button` 类名与 `data-slot="autocomplete-indicator-button"`。按钮保留其无障碍名称、`aria-haspopup` 与 `aria-expanded`（[#7055](https://github.com/heroui-inc/heroui/pull/7055)）。
 - **Select 与 Autocomplete**：在 iOS Safari 上，由于 React Aria 在同一次提交中锁定页面滚动并将外部内容标记为 inert，打开弹出层时指示器的旋转过渡可能丢失。指示器现在会延后两个动画帧再应用 `data-open`。首次渲染保持不变，因此 SSR 与 `defaultOpen` 的输出依然一致；在减少动效模式下会跳过旋转动画（[#7065](https://github.com/heroui-inc/heroui/pull/7065)）。
-- **Select 与 Dropdown**：在使用经典（非覆盖式）滚动条时，Chromium 会将弹出层的滚动条绘制到圆角之外。现在由内部的列表框或菜单负责滚动，而不是弹出层本身，因此滚动条会保持在圆角之内（[#7071](https://github.com/heroui-inc/heroui/pull/7071)）。
+- **Select 与 Dropdown**：在使用经典（非覆盖式）滚动条时，Chromium 会将弹出层的滚动条绘制到圆角之外。现在由内部的列表框或菜单负责滚动，而不是弹出层本身，因此滚动条会保持在圆角之内。弹出层现在是纵向 flex 容器，直接放入其中的自定义内容会作为 flex 子项纵向排列（[#7071](https://github.com/heroui-inc/heroui/pull/7071)）。
 - **Tooltip**：Tooltip 内容此前使用 `break-all`，普通单词会被拆到两行。现在改用 `overflow-wrap: anywhere`，单词会整体移到下一行，只有过长且不间断的字符串才会在内部断行（[#7073](https://github.com/heroui-inc/heroui/pull/7073)）。
 - **Checkbox**：不确定状态的控件保留了选中状态所没有的可见边框。现在会清除该边框以保持一致（[#7077](https://github.com/heroui-inc/heroui/pull/7077)）。
-- **InputGroup**：输入框无法收缩到其固有宽度以下，因此在较窄的输入组中会把后缀挤出外框。现在它会收缩以适应宽度。输入组的焦点环此前只匹配自身的 `InputGroup.Input` 与 `InputGroup.TextArea`，因此 `NumberField.Input` 等组合输入框获得焦点时不会显示焦点环。现在任何获得焦点的 input 或 textarea 都会点亮焦点环，而前缀或后缀按钮获得焦点时仍不会（[#7086](https://github.com/heroui-inc/heroui/pull/7086)）。
+- **InputGroup**：输入框无法收缩到其固有宽度以下，因此在较窄的输入组中会把后缀挤出外框。现在它会收缩以适应宽度。输入组的焦点环此前只匹配自身的 `InputGroup.Input` 与 `InputGroup.TextArea`，因此 `NumberField.Input` 等组合输入框获得焦点时不会显示焦点环。现在前缀与后缀之外任何获得焦点的 input 或 textarea 都会点亮焦点环；前缀或后缀中的控件（例如按钮或 Checkbox）获得焦点时仍不会（[#7086](https://github.com/heroui-inc/heroui/pull/7086)）。
 
 ## 文档
 
