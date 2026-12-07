@@ -69,9 +69,10 @@ function readShallowBoundary(cwd: string): Set<string> {
 /**
  * Last commit date of every file under `pathspecs`, keyed by its path relative to `cwd`.
  *
- * Builds may run from a shallow clone (Vercel clones with limited depth), where files untouched
- * within that depth have no trustworthy date and are omitted. Without git or a repository the map
- * is empty, so callers must fall back to another date source.
+ * Builds may run from a shallow clone (Vercel uses `git clone --depth=10` unless the project sets
+ * `VERCEL_DEEP_CLONE=true`), where files untouched within that depth have no trustworthy date and
+ * are omitted. Without git or a repository the map is empty, so callers must fall back to another
+ * date source.
  */
 export function getGitLastModifiedDates(
   pathspecs: string[],
@@ -79,6 +80,14 @@ export function getGitLastModifiedDates(
 ): Map<string, Date> {
   try {
     const boundary = readShallowBoundary(cwd);
+
+    if (boundary.size > 0) {
+      console.warn(
+        "[content-dates] Shallow git clone: files untouched within the cloned history get no " +
+          "commit date. On Vercel, set VERCEL_DEEP_CLONE=true to build from the full history.",
+      );
+    }
+
     const output = git(
       ["log", "--relative", `--format=${COMMIT_MARKER}%H %cI`, "--name-only", "--", ...pathspecs],
       cwd,

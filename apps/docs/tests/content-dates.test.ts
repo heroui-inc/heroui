@@ -3,7 +3,7 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 
-import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {afterAll, beforeAll, describe, expect, it, vi} from "vitest";
 
 import {
   getFrontmatterDate,
@@ -95,9 +95,12 @@ describe("Content dates", () => {
 
       execFileSync("git", ["clone", "-q", "--depth=3", `file://${fullClone}`, shallowClone]);
 
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       const dates = getGitLastModifiedDates(["content"], join(shallowClone, "apps/docs"));
 
       expect(dates).toEqual(new Map([["content/new.mdx", new Date("2026-01-01T00:00:00Z")]]));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("VERCEL_DEEP_CLONE"));
+      warn.mockRestore();
     });
 
     it("returns no dates outside a git repository", () => {
