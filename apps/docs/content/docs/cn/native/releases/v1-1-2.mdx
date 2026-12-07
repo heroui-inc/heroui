@@ -117,7 +117,7 @@ Uniwind 要求每个主题定义相同的变量。如果你的应用有自定义
 
 ### 表面与字段的 1px 环形边缘
 
-`--surface-shadow` 与 `--field-shadow` 现在使用 1px 环形描边加一层细小投影来绘制卡片、Surface 与字段的边缘，取代以前柔和的三层阴影。深色模式以前没有阴影，现在会显示浅色描边，让表面与字段在接近黑色的背景上依然清晰可见。Surface 的 `secondary` 与 `tertiary` 变体是填充式内嵌区域，不再绘制 Surface 阴影。（[#564](https://github.com/heroui-inc/heroui-native/pull/564)、[#567](https://github.com/heroui-inc/heroui-native/pull/567)）
+`--surface-shadow` 与 `--field-shadow` 现在使用 1px 环形描边加一层细小投影来绘制卡片、Surface 与字段的边缘，取代以前柔和的三层阴影。深色模式以前没有阴影，现在会显示浅色描边，让表面与字段在接近黑色的背景上依然清晰可见。Surface 的 `secondary` 与 `tertiary` 变体是填充式内嵌区域，不再绘制 Surface 阴影。（[#564](https://github.com/heroui-inc/heroui-native/pull/564)、[#567](https://github.com/heroui-inc/heroui-native/pull/567)、[#568](https://github.com/heroui-inc/heroui-native/pull/568)）
 
 ```css
 /* 浅色 */
@@ -125,8 +125,8 @@ Uniwind 要求每个主题定义相同的变量。如果你的应用有自定义
 --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 
 /* 深色 */
---surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
---field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 ```
 
 自行设置了 `--surface-shadow` 或 `--field-shadow` 的主题会保留各自的值。
@@ -151,6 +151,7 @@ Uniwind 要求每个主题定义相同的变量。如果你的应用有自定义
 - [#561](https://github.com/heroui-inc/heroui-native/pull/561)
 - [#564](https://github.com/heroui-inc/heroui-native/pull/564)
 - [#567](https://github.com/heroui-inc/heroui-native/pull/567)
+- [#568](https://github.com/heroui-inc/heroui-native/pull/568)
 - [#569](https://github.com/heroui-inc/heroui-native/pull/569)
 
 ## 依赖

@@ -117,7 +117,7 @@ Buttons, chips, tags, avatars, text `code`, switch and slider tracks, and checkb
 
 ### 1px Ring Edges on Surfaces and Fields
 
-`--surface-shadow` and `--field-shadow` now draw the edge of cards, surfaces and fields with a 1px ring plus a small drop shadow, instead of a soft three-layer shadow. Dark mode, which had no shadow before, gets a light ring so surfaces and fields stay visible on near-black backgrounds. The `secondary` and `tertiary` Surface variants are filled insets and no longer draw the surface shadow. ([#564](https://github.com/heroui-inc/heroui-native/pull/564), [#567](https://github.com/heroui-inc/heroui-native/pull/567))
+`--surface-shadow` and `--field-shadow` now draw the edge of cards, surfaces and fields with a 1px ring plus a small drop shadow, instead of a soft three-layer shadow. Dark mode, which had no shadow before, gets a light ring so surfaces and fields stay visible on near-black backgrounds. The `secondary` and `tertiary` Surface variants are filled insets and no longer draw the surface shadow. ([#564](https://github.com/heroui-inc/heroui-native/pull/564), [#567](https://github.com/heroui-inc/heroui-native/pull/567), [#568](https://github.com/heroui-inc/heroui-native/pull/568))
 
 ```css
 /* Light */
@@ -125,8 +125,8 @@ Buttons, chips, tags, avatars, text `code`, switch and slider tracks, and checkb
 --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 
 /* Dark */
---surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
---field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 ```
 
 Themes that set their own `--surface-shadow` or `--field-shadow` keep their values.
@@ -151,6 +151,7 @@ This release includes fixes for the following issues:
 - [#561](https://github.com/heroui-inc/heroui-native/pull/561)
 - [#564](https://github.com/heroui-inc/heroui-native/pull/564)
 - [#567](https://github.com/heroui-inc/heroui-native/pull/567)
+- [#568](https://github.com/heroui-inc/heroui-native/pull/568)
 - [#569](https://github.com/heroui-inc/heroui-native/pull/569)
 
 ## Dependencies
