@@ -73,6 +73,12 @@ const config: NextConfig = {
             },
           ]
         : []),
+      {
+        // Docs URLs also serve markdown to `Accept: text/markdown` requests (see `src/proxy.ts`),
+        // so shared caches must key the static HTML on Accept as well.
+        headers: [{key: "Vary", value: "Accept"}],
+        source: "/:lang(en|cn)/docs/:path*",
+      },
       ...designFilePaths.map((source) => ({
         headers: [
           {key: "Content-Type", value: "text/markdown; charset=utf-8"},
