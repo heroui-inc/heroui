@@ -3,7 +3,7 @@ import type {NextRequest} from "next/server";
 import {NextResponse} from "next/server";
 
 import {getHomepageLinkHeader} from "@/lib/agent-discovery";
-import {acceptsMarkdown} from "@/lib/agent-markdown";
+import {acceptsMarkdown, isDocsPath} from "@/lib/agent-markdown";
 import {i18n} from "@/lib/i18n";
 
 const MARKDOWN_EXCLUDED_PREFIXES = [
@@ -29,6 +29,7 @@ const MARKDOWN_EXCLUDED_PATHS = new Set([
 ]);
 
 const PUBLIC_FILE_PATTERN = /\.[a-z0-9]+$/i;
+const MDX_FILE_PATTERN = /\.mdx$/i;
 const UNRESOLVED_TEMPLATE_PATTERN = /(?:\{[^/{}]+\}|%7B[^/]+%7D)/i;
 const PERMANENT_LOCALIZED_PREFIXES = ["/docs", "/themes"];
 const TRUST_PATHS = new Set(["/about", "/contact", "/privacy"]);
@@ -72,8 +73,10 @@ function shouldSkipMarkdownRewrite(pathname: string): boolean {
   if (MARKDOWN_EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
   if (pathname.startsWith("/llms")) return true;
   if (/^\/(react|native)\/llms/.test(pathname)) return true;
+  if (!PUBLIC_FILE_PATTERN.test(pathname)) return false;
 
-  return PUBLIC_FILE_PATTERN.test(pathname) && !pathname.startsWith("/docs/");
+  // Docs slugs may contain dots; `.mdx` URLs are served by the static rewrite in next.config.ts.
+  return !isDocsPath(pathname) || MDX_FILE_PATTERN.test(pathname);
 }
 
 function shouldPermanentlyRedirect(pathname: string): boolean {
@@ -170,6 +173,12 @@ export const config = {
     // running the proxy there would put a function in front of every page view and prefetch.
     // The proxy only redirects unprefixed paths, so `/en` and `/cn` themselves still match.
     "/((?!api|_next/static|_next/image|docs-static/_next|favicon.ico|en/|cn/).*)",
+    // Markdown content negotiation for localized docs. The header condition keeps the proxy off
+    // ordinary page views, so the HTML stays static; `has` values must match the whole header.
+    {
+      has: [{key: "accept", type: "header", value: ".*text/markdown.*"}],
+      source: "/:lang(en|cn)/docs/:path*",
+    },
     // GONE_BUILD_PATHS under a locale prefix.
     "/en/node_modules/:path*",
     "/en/src/:path*",

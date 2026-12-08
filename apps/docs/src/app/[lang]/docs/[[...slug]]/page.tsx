@@ -31,6 +31,7 @@ import StatusChip from "@/components/status-chip";
 import {siteConfig} from "@/config/site";
 import {getComponentCount, getExampleCount} from "@/demos";
 import {getComponentsCatalog} from "@/lib/components-catalog";
+import {getDocsBreadcrumbItems} from "@/lib/docs-breadcrumbs";
 import {getDocsSeoMetadata} from "@/lib/docs-seo";
 import {getBreadcrumbJsonLd, getTechArticleJsonLd} from "@/lib/json-ld";
 import {absoluteUrl, getLocalizedAlternates, localizedPath, stripLocale} from "@/lib/seo";
@@ -110,14 +111,11 @@ export default async function Page(props: {params: Promise<{lang: string; slug?:
   const pageUrl = absoluteUrl(localizedPath(params.lang, pagePath));
   const seoMetadata = getDocsSeoMetadata(params.lang, pagePath);
 
-  const breadcrumbItems = [
-    {name: "Home", url: absoluteUrl(localizedPath(params.lang))},
-    {name: "Docs", url: absoluteUrl(localizedPath(params.lang, "/docs"))},
-    ...slugParts.map((segment, i) => ({
-      name: segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " "),
-      url: absoluteUrl(localizedPath(params.lang, `/docs/${slugParts.slice(0, i + 1).join("/")}`)),
-    })),
-  ];
+  const breadcrumbItems = getDocsBreadcrumbItems(params.lang, slugParts, (slug, lang) => {
+    const crumbPage = source.getPage(slug, lang);
+
+    return crumbPage ? {title: crumbPage.data.title} : undefined;
+  });
 
   return (
     <>

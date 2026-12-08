@@ -1,6 +1,8 @@
 import {readdir, stat} from "fs/promises";
 import {join} from "path";
 
+import {DOCS_FRAMEWORK_LANDING_PATHS, DOCS_ROOT_LANDING_PATH} from "./src/lib/docs-landing";
+
 type Redirect = {
   source: string;
   destination: string;
@@ -234,7 +236,7 @@ export async function getRedirects(): Promise<Redirect[]> {
   // Root redirects (bare /docs and locale-prefixed /en/docs, /cn/docs).
   redirects.push(
     {
-      destination: "/en/docs/react/getting-started",
+      destination: `/en${DOCS_ROOT_LANDING_PATH}`,
       permanent: true,
       source: "/docs",
     },
@@ -242,7 +244,7 @@ export async function getRedirects(): Promise<Redirect[]> {
     // Without these, /en/docs and /cn/docs hit the catch-all route with no slug
     // and 404 because there is no content/docs/{locale}/index.mdx.
     {
-      destination: "/:lang/docs/react/getting-started",
+      destination: `/:lang${DOCS_ROOT_LANDING_PATH}`,
       permanent: true,
       source: "/:lang(en|cn)/docs",
     },
@@ -252,10 +254,12 @@ export async function getRedirects(): Promise<Redirect[]> {
   // the site root). Without these, links like /docs/react and /docs/native
   // 404 because there is no content/docs/{react,native}/index.mdx.
   redirects.push(
-    ...localizedDocsRedirects([
-      {destination: "/docs/react/getting-started", source: "/docs/react"},
-      {destination: "/docs/native/getting-started", source: "/docs/native"},
-    ]),
+    ...localizedDocsRedirects(
+      Object.entries(DOCS_FRAMEWORK_LANDING_PATHS).map(([source, destination]) => ({
+        destination,
+        source,
+      })),
+    ),
   );
 
   // Bare /docs/components -> the components index page

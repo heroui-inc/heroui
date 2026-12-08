@@ -1,11 +1,7 @@
 import type {NextRequest} from "next/server";
 
 import {MARKDOWN_HEADERS, getHomepageLinkHeader, getRequestOrigin} from "@/lib/agent-discovery";
-import {
-  estimateMarkdownTokens,
-  getHomepageMarkdown,
-  resolveDocsPathToSlug,
-} from "@/lib/agent-markdown";
+import {estimateMarkdownTokens, getHomepageMarkdown, resolveDocsPath} from "@/lib/agent-markdown";
 import {getLLMText} from "@/lib/get-llm-text";
 import {source} from "@/lib/source";
 
@@ -38,9 +34,9 @@ async function getMarkdownForPath(request: NextRequest): Promise<Response> {
     });
   }
 
-  const slug = resolveDocsPathToSlug(pathname);
+  const docsPath = resolveDocsPath(pathname);
 
-  if (!slug) {
+  if (!docsPath) {
     return markdownResponse(
       `# Not Found\n\nNo markdown representation is available for ${pathname}.\n`,
       {
@@ -49,7 +45,7 @@ async function getMarkdownForPath(request: NextRequest): Promise<Response> {
     );
   }
 
-  const page = source.getPage(slug);
+  const page = source.getPage(docsPath.slug, docsPath.lang);
 
   if (!page) {
     return markdownResponse(`# Not Found\n\nNo documentation page was found for ${pathname}.\n`, {
