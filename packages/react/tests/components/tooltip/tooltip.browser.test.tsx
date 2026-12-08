@@ -9,6 +9,50 @@ import {animatedProperties, stretchAnimation} from "../../helpers/overlay-motion
 import "@/styles.css";
 
 describe("Tooltip (browser)", () => {
+  it("keeps words together when wrapping a sentence", async () => {
+    const sentence =
+      "Choose which settings to include before starting synchronization on your other devices.";
+
+    await render(
+      <Tooltip isOpen>
+        <Button>Sync settings</Button>
+        <Tooltip.Content>
+          <p>{sentence}</p>
+        </Tooltip.Content>
+      </Tooltip>,
+    );
+
+    const tooltip = page.getByRole("tooltip").element();
+    const text = tooltip.querySelector("p")!.firstChild!;
+    const range = document.createRange();
+
+    await expect.poll(() => tooltip.getAnimations().length).toBe(0);
+    range.selectNodeContents(text);
+    expect(range.getClientRects().length).toBeGreaterThan(1);
+
+    for (const word of sentence.matchAll(/\S+/g)) {
+      range.setStart(text, word.index);
+      range.setEnd(text, word.index + word[0].length);
+      expect(range.getClientRects()).toHaveLength(1);
+    }
+  });
+
+  it("wraps an unbroken string within the tooltip", async () => {
+    await render(
+      <Tooltip isOpen>
+        <Button>Identifier</Button>
+        <Tooltip.Content>{"x".repeat(128)}</Tooltip.Content>
+      </Tooltip>,
+    );
+
+    const tooltip = page.getByRole("tooltip").element();
+    const range = document.createRange();
+
+    range.selectNodeContents(tooltip);
+    expect(range.getClientRects().length).toBeGreaterThan(1);
+    expect(tooltip.scrollWidth).toBeLessThanOrEqual(tooltip.clientWidth);
+  });
+
   it("shows content when open and dismisses with Escape", async () => {
     await render(
       <Tooltip defaultOpen delay={0}>

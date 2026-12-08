@@ -153,6 +153,13 @@
     --default-soft-foreground: var(--default-foreground);
     --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
 
+    /*
+     * Fill: translucent inset for tab tracks and secondary fields. Because it is
+     * see-through, it keeps the same step on `--background` and on `--surface`.
+     */
+    --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+    --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
     --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
     --accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
@@ -176,17 +183,13 @@
     --border-tertiary: color-mix(in oklab, var(--surface) 66%, var(--surface-foreground) 34%);
 
     /* Shadows */
-    /* --surface-shadow: 0 0px 0px 0 rgba(24, 24, 27, 0.03), 0 2px 10px 0 rgba(24, 24, 27, 0.08); */
-    --surface-shadow:
-      0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-      0 0 1px 0 rgba(0, 0, 0, 0.06);
+    /* Surface and field: a 1px ring draws the edge, a 1px drop adds a little lift */
+    --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     /* Overlay shadow */
     --overlay-shadow:
       0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
       0 14px 28px 0 rgba(0, 0, 0, 0.08);
-    --field-shadow:
-      0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-      0 0 1px 0 rgba(0, 0, 0, 0.06);
+    --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   }
 
   .dark,
@@ -252,9 +255,10 @@
     --backdrop: rgba(0, 0, 0, 0.6);
 
     /* Shadows */
-    --surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
+    /* Surface and field: a light 1px ring draws the edge on a dark page, a dark drop adds lift */
+    --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-    --field-shadow: 0 0 0 0 transparent inset; /* Transparent shadow to allow ring utilities to work */
+    --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 
     /* Calculated Colors */
     --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
@@ -289,6 +293,10 @@
     --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
     --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
+
+    /* Higher than light: near-black backgrounds swallow small additions */
+    --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+    --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);

@@ -158,7 +158,7 @@ Buttons use `rounded-3xl`, chips `rounded-2xl`, cards/popovers `min(32px, var(--
 
 | Token              | Light                                                                                       | Dark                                   | Utility          | Affects                                      |
 | ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------- | -------------------------------------------- |
-| `--surface-shadow` | `0 2px 4px 0 rgba(0,0,0,.04), 0 1px 2px 0 rgba(0,0,0,.06), 0 0 1px 0 rgba(0,0,0,.06)`       | `0 0 0 0 transparent inset`            | `shadow-surface` | Card, Alert, selected tab                    |
+| `--surface-shadow` | `0 0 0 1px rgba(0,0,0,.04), 0 1px 2px 0 rgba(0,0,0,.04)`                                    | `0 0 0 0 transparent inset`            | `shadow-surface` | Card, Alert, selected tab                    |
 | `--overlay-shadow` | `0 2px 8px 0 rgba(0,0,0,.06), 0 -6px 12px 0 rgba(0,0,0,.03), 0 14px 28px 0 rgba(0,0,0,.08)` | `0 0 1px 0 rgba(255,255,255,.3) inset` | `shadow-overlay` | Every popover, tooltip, dialog, toast        |
 | `--field-shadow`   | same as light `--surface-shadow`                                                            | `0 0 0 0 transparent inset`            | `shadow-field`   | Fields, checkbox/radio control, switch thumb |
 
@@ -212,6 +212,7 @@ Derived with `color-mix()` from the tokens above, inside the light and dark bloc
 | `--accent-soft`, `--success-soft`, `--warning-soft`                      | color at 15% (light) / 12% (dark) over transparent                               | `bg-accent-soft`…              |
 | `--danger-soft`                                                          | `--danger` at 15% over transparent                                               | `bg-danger-soft`               |
 | `--default-soft`                                                         | `--default` at 50% over transparent                                              | `bg-default-soft`              |
+| `--fill` / `--fill-hover`                                                | `--foreground` at 4.5% / 7% (light), 9% / 12% (dark) over transparent | `bg-fill`, `bg-fill-hover` |
 | `--*-soft-hover`                                                         | same color, a step more opaque (20% light / 16% dark; default 60%)               | `bg-accent-soft-hover`…        |
 | `--*-soft-foreground`                                                    | color mixed toward `--foreground` for contrast (default: `--default-foreground`) | `text-accent-soft-foreground`… |
 | `--field-hover`                                                          | 90% `--field-background` + 2% `--field-foreground`                               | `bg-field-hover`               |

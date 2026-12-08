@@ -1,0 +1,129 @@
+---
+title: v3.2.9
+description: "React Aria 1.23、卡片与输入框阴影改为 1px 描边、用于标签页轨道与 secondary 输入框的半透明 --fill 令牌、tailwind-variants 4.1、更少的 @heroui/react 依赖、可避开屏幕键盘的底部 Sheet、打开期间保持原尺寸的浮层触发器，以及 Autocomplete、Select、Dropdown、Tooltip、Checkbox 与 InputGroup 的修复。"
+github:
+  pull: 7062
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">2026 年 12 月 8 日</span>
+</div>
+
+补丁版本：HeroUI 升级至 `react-aria-components@1.23.0`（`react-aria@3.54.0`），`@heroui/react` 移除了四个运行时依赖与两个对等依赖。新增半透明的 `--fill` 令牌，用于 [Tabs](/docs/components/tabs) 轨道与所有输入框的 `secondary` 变体，使其在页面上和 [Card](/docs/components/card) 内保持相同的对比度。卡片、提示、输入框与选中的标签页现在使用 1px 环形阴影绘制边缘：亮色模式下取代原先柔和的投影，暗色模式下则在原本无阴影的地方补上边缘。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`。底部 [Sheet](/docs/components/sheet) 中靠下的输入框现在会上移到 iOS 屏幕键盘之上；[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 的触发器在浮层打开期间不再保持缩小状态。本版本还为 [Autocomplete](/docs/components/autocomplete) 指示器按钮提供了实际的点击区域与插槽，修复 iOS Safari 上 [Select](/docs/components/select) 与 Autocomplete 箭头旋转动画丢失的问题，让 Select 与 Dropdown 的滚动条保持在圆角弹出层内，避免 [Tooltip](/docs/components/tooltip) 在单词中间断行，移除不确定状态 [Checkbox](/docs/components/checkbox) 的边框，并让 [InputGroup](/docs/components/input-group) 在窄布局中可以收缩，且在组合输入框获得焦点时显示焦点环。
+
+## 安装
+
+升级到最新版本：
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+  <Tab value="npm">
+    ```bash
+    npm i @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="warning">
+  **对等依赖。** 本版本要求 `react-aria-components@^1.23.0` 与 `react-aria@^3.54.0`，升级时请同步应用中安装的版本。`@react-aria/utils` 与 `@react-aria/ssr` 不再是对等依赖，如果应用中没有其他地方使用它们，可以将其移除。
+</Callout>
+
+<Callout type="warning">
+  **Secondary 输入框与 Tabs 改用 `--fill`。** Tabs 轨道与 `secondary` 输入框变体不再读取 `--default`。如果你的主题通过覆盖 `--default` 来调整它们的样式，请改为覆盖 `--fill` 与 `--fill-hover`。
+</Callout>
+
+<Callout type="warning">
+  **卡片与输入框阴影现在会绘制 1px 边缘。** 亮色与暗色模式下，`--surface-shadow` 与 `--field-shadow` 都包含一圈 1px 环形阴影。如果你的应用为同时使用 `shadow-surface` 或 `shadow-field` 的元素（自定义卡片、面板或输入框）额外添加了 `border`，现在会出现两条边缘。请移除该边框，或[恢复之前的阴影](#恢复之前的阴影)。
+</Callout>
+
+<Callout type="info">
+  **使用 AI 助手？** 只需输入 "Hey Cursor, update HeroUI to the latest version"，你的 AI 助手就会自动比较版本并应用所需的更改。了解更多关于 [HeroUI MCP Server](/docs/ui-for-agents/mcp-server) 的信息。
+</Callout>
+
+## 依赖
+
+- **React Aria**：升级至 `react-aria-components@1.23.0` 与 `react-aria@3.54.0`。React Aria Components 1.23 的 `Separator` 现在会把默认的 `hr` 元素类型传给 `useSeparator`，而 `<hr>` 本身已具有该角色，因此不再设置 `role="separator"`；当自定义 `render` 替换 `<hr>` 时，[Separator](/docs/components/separator) 现在会自行添加该角色（[#7081](https://github.com/heroui-inc/heroui/pull/7081)）。
+- **更少的依赖**：`@heroui/react` 移除了 `@radix-ui/react-avatar`、`@react-stately/utils`、`@react-types/shared` 与 `@react-types/color`，并不再将 `@react-aria/utils` 与 `@react-aria/ssr` 列为对等依赖。共享类型现在来自 `react-aria-components` 与 `react-aria`，[Avatar](/docs/components/avatar) 自行实现了 Root、Image 与 Fallback，并保留 `asChild`、`delayMs` 与 `onLoadingStatusChange`（[#7068](https://github.com/heroui-inc/heroui/pull/7068)）。
+- **tailwind-variants**：将 `@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`（[#7061](https://github.com/heroui-inc/heroui/pull/7061)）。
+- **工具链**：仓库开发环境升级至 Node 26 与 pnpm 12。仅影响贡献者，已发布的包没有声明 Node 或 pnpm 版本要求（[#7066](https://github.com/heroui-inc/heroui/pull/7066)、[#7043](https://github.com/heroui-inc/heroui/pull/7043)）。
+
+## 样式
+
+- **`--fill` 令牌**：新增 `--fill` 与 `--fill-hover`，以及 `bg-fill` 与 `bg-fill-hover` 工具类。`--fill` 是低不透明度的 `--foreground`（亮色为 4.5% 与 7%，暗色为 9% 与 12%），因此在 `--background` 与 `--surface` 上都能保持相同的层次差。它所替代的纯色 `--default` 灰色是针对 `--background` 调校的，在卡片内会显得过深。参见 [主题](/docs/react/getting-started/theming)（[#7063](https://github.com/heroui-inc/heroui/pull/7063)）。
+- **Tabs 与 secondary 输入框**：[Tabs](/docs/components/tabs) 轨道，以及 [Input](/docs/components/input)、[TextArea](/docs/components/text-area)、[InputGroup](/docs/components/input-group)、[NumberField](/docs/components/number-field)、[SearchField](/docs/components/search-field)、[InputOTP](/docs/components/input-otp)、[Select](/docs/components/select)、[Autocomplete](/docs/components/autocomplete)、日期与时间输入框和 [ColorField](/docs/components/color-field) 的 `secondary` 变体改用 `--fill`。自动填充遮罩现在由一层不透明的 `--surface` 托底，避免浏览器的自动填充高亮透过半透明填充显示出来（[#7063](https://github.com/heroui-inc/heroui/pull/7063)）。
+- **Surface 与 field 阴影**：亮色模式下，`--surface-shadow` 与 `--field-shadow` 由柔和的三层投影改为 1px 环形阴影加 1px 投影：`0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04)`。[Card](/docs/components/card)、[Alert](/docs/components/alert)、所有输入框、[Checkbox](/docs/components/checkbox)、[Radio](/docs/components/radio-group)、[Switch](/docs/components/switch) 与 [Slider](/docs/components/slider) 的滑块、选中的 [ColorSwatchPicker](/docs/components/color-swatch-picker) 项以及选中的 [Tabs](/docs/components/tabs) 指示器，在页面与卡片上都有清晰的边缘。[Card](/docs/components/card) 的 `secondary` 与 `tertiary` 变体属于填充式内嵌样式，因此不再带阴影（[#7085](https://github.com/heroui-inc/heroui/pull/7085)）。
+- **暗色 surface 与 field 阴影**：暗色模式此前没有 surface 与 field 阴影，卡片与输入框只能依靠填充色区分。现在它们带有一圈浅色 1px 环形阴影加深色投影：`0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4)`。环形阴影位于元素外侧，因此卡片内的卡片也能显示边缘（[#7087](https://github.com/heroui-inc/heroui/pull/7087)）。
+
+<DocsImage
+  src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oss-releases/v3-2-9-ring-shadow@2x.png"
+  darkSrc="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oss-releases/v3-2-9-ring-shadow-dark-14@2x.png"
+  alt="3.2.8 与 3.2.9 中的 Card、Alert 与输入框，并放大 4 倍展示卡片边角：亮色模式的柔和投影与暗色模式的无阴影都改为 1px 环形阴影"
+/>
+
+### 恢复之前的阴影
+
+如需保留 3.2.8 的外观，请在主题中覆盖这两个令牌。`.dark` 代码块会恢复无阴影的暗色模式：
+
+```css
+:root,
+[data-theme="light"] {
+  --surface-shadow:
+    0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.06);
+  --field-shadow:
+    0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.dark,
+[data-theme="dark"] {
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --field-shadow: 0 0 0 0 transparent inset;
+}
+```
+
+## 错误修复
+
+- **Sheet**：读取 React Aria 写入 `--sheet-scroll-padding-y` 的键盘高度，并在底部操作之后添加可收缩的占位元素，使底部 Sheet 中的输入框与底部操作上移到 iOS 屏幕键盘之上，而不再被遮挡（[#7052](https://github.com/heroui-inc/heroui/pull/7052)）。
+- **浮层触发器**：React Aria 会在浮层打开期间保留 Menu 与 Dialog 触发器上的 `data-pressed="true"`，导致按压缩放一直持续到浮层关闭。[Button](/docs/components/button)、[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 现在会跳过带有 `aria-expanded` 的触发器上的该缩放。真实按压仍会通过 `:active` 缩放，按压背景色保持不变（[#7056](https://github.com/heroui-inc/heroui/pull/7056)）。
+- **Autocomplete**：`Autocomplete.Indicator` 的触发按钮包裹着绝对定位的箭头，宽度塌缩为 0px，且没有可供定位的类名。现在它会填满触发器预留的行尾内边距，覆盖箭头而不移动其位置，并新增 `autocomplete__indicator-button` 类名与 `data-slot="autocomplete-indicator-button"`。按钮保留其无障碍名称、`aria-haspopup` 与 `aria-expanded`（[#7055](https://github.com/heroui-inc/heroui/pull/7055)）。
+- **Select 与 Autocomplete**：在 iOS Safari 上，由于 React Aria 在同一次提交中锁定页面滚动并将外部内容标记为 inert，打开弹出层时指示器的旋转过渡可能丢失。指示器现在会延后两个动画帧再应用 `data-open`。首次渲染保持不变，因此 SSR 与 `defaultOpen` 的输出依然一致；在减少动效模式下会跳过旋转动画（[#7065](https://github.com/heroui-inc/heroui/pull/7065)）。
+- **Select 与 Dropdown**：在使用经典（非覆盖式）滚动条时，Chromium 会将弹出层的滚动条绘制到圆角之外。现在由内部的列表框或菜单负责滚动，而不是弹出层本身，因此滚动条会保持在圆角之内。弹出层现在是纵向 flex 容器，直接放入其中的自定义内容会作为 flex 子项纵向排列（[#7071](https://github.com/heroui-inc/heroui/pull/7071)）。
+- **Tooltip**：Tooltip 内容此前使用 `break-all`，普通单词会被拆到两行。现在改用 `overflow-wrap: anywhere`，单词会整体移到下一行，只有过长且不间断的字符串才会在内部断行（[#7073](https://github.com/heroui-inc/heroui/pull/7073)）。
+- **Checkbox**：不确定状态的控件保留了选中状态所没有的可见边框。现在会清除该边框以保持一致（[#7077](https://github.com/heroui-inc/heroui/pull/7077)）。
+- **InputGroup**：输入框无法收缩到其固有宽度以下，因此在较窄的输入组中会把后缀挤出外框。现在它会收缩以适应宽度。输入组的焦点环此前只匹配自身的 `InputGroup.Input` 与 `InputGroup.TextArea`，因此 `NumberField.Input` 等组合输入框获得焦点时不会显示焦点环。现在前缀与后缀之外任何获得焦点的 input 或 textarea 都会点亮焦点环；前缀或后缀中的控件（例如按钮或 Checkbox）获得焦点时仍不会（[#7086](https://github.com/heroui-inc/heroui/pull/7086)）。
+
+## 文档
+
+- **正文排版**：正文、表格、粗体、链接与行内代码统一使用同一种文字颜色，行内代码标签更小更轻，链接带有浅色下划线。正文在平板及以上为 15px，手机上为 16px，标题、表格与代码按其相对缩放。代码块间距更紧凑，复制按钮下方新增滚动阴影（[#7044](https://github.com/heroui-inc/heroui/pull/7044)、[#7048](https://github.com/heroui-inc/heroui/pull/7048)、[#7049](https://github.com/heroui-inc/heroui/pull/7049)）。
+- **页面导航**：上一页与下一页链接按侧边栏顺序跨章节跳转，章节最后一页会链接到下一章节，离开当前章节的链接会标明目标章节名称（[#7050](https://github.com/heroui-inc/heroui/pull/7050)）。
+- **主题**：将「使用代理定制主题」页面在 UI for Agents 下更名为 [主题](/docs/react/getting-started/theming-for-agents)，并在 [主题](/docs/react/getting-started/theming) 与 [颜色](/docs/react/getting-started/colors) 手册页面及主题生成器中补充 `--fill` 与新环形阴影的说明（[#7045](https://github.com/heroui-inc/heroui/pull/7045)、[#7063](https://github.com/heroui-inc/heroui/pull/7063)、[#7085](https://github.com/heroui-inc/heroui/pull/7085)、[#7087](https://github.com/heroui-inc/heroui/pull/7087)）。
+- **浮层中的表单示例**：[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [Sheet](/docs/components/sheet) 的「with form」示例现在使用带 `id` 的 HeroUI [Form](/docs/components/form)，通过 `form` 属性由底部按钮提交，并在 `onSubmit` 中关闭浮层（[#7082](https://github.com/heroui-inc/heroui/pull/7082)）。
+- **代理技能**：`heroui-react` 与 `heroui-native` 技能会在 [HeroUI MCP Server](/docs/ui-for-agents/mcp-server) 已连接时让代理调用其工具，独立安装时仍使用随附的脚本（[#7059](https://github.com/heroui-inc/heroui/pull/7059)、[#7060](https://github.com/heroui-inc/heroui/pull/7060)）。
+- **Card**：缩小 [Card](/docs/components/card) 示例中的演示链接，并裁剪溢出的图片（[#7046](https://github.com/heroui-inc/heroui/pull/7046)）。
+
+## 链接
+
+- [组件文档](/docs/react/components)
+- [GitHub 仓库](https://github.com/heroui-inc/heroui)
+- [GitHub PR #7062](https://github.com/heroui-inc/heroui/pull/7062)
+
+## 贡献者
+
+感谢所有为本次发布做出贡献的人！
+
+<PRContributors />

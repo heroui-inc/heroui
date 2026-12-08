@@ -2,7 +2,7 @@
 
 /* Base tooltip styles */
 .tooltip {
-  @apply max-w-xs origin-(--trigger-anchor-point) bg-overlay p-2 text-xs break-all;
+  @apply max-w-xs origin-(--trigger-anchor-point) bg-overlay p-2 text-xs wrap-anywhere;
   border-radius: min(32px, var(--radius-xl));
   box-shadow: var(--overlay-shadow);
 

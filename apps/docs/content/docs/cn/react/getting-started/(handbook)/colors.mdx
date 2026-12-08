@@ -393,14 +393,10 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --backdrop: rgba(0, 0, 0, 0.5);
 
       /* 阴影 */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* 遮罩层阴影 */
       --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
-      --field-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* 骨架屏全局默认动画 */
       --skeleton-animation: shimmer; /* shimmer, pulse, none */
 
@@ -457,9 +453,9 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --backdrop: rgba(0, 0, 0, 0.6);
 
       /* 阴影 */
-      --surface-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
       --overlay-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */
-      --field-shadow: 0 0 0 0 transparent inset; /* 透明阴影，以便环形工具类生效 */
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }
 `}

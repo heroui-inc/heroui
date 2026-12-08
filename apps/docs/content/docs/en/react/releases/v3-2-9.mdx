@@ -1,0 +1,129 @@
+---
+title: v3.2.9
+description: React Aria 1.23, a 1px ring for card and field shadows, a translucent --fill token for tab tracks and secondary fields, tailwind-variants 4.1, fewer @heroui/react dependencies, bottom Sheets that clear the on-screen keyboard, overlay triggers that stay full size while open, and fixes for Autocomplete, Select, Dropdown, Tooltip, Checkbox, and InputGroup.
+github:
+  pull: 7062
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">December 8, 2026</span>
+</div>
+
+Patch release: HeroUI moves to `react-aria-components@1.23.0` (`react-aria@3.54.0`), and `@heroui/react` drops four runtime dependencies and two peer dependencies. A new translucent `--fill` token backs the [Tabs](/docs/components/tabs) track and the `secondary` variant of every field, so they keep the same contrast on the page and inside a [Card](/docs/components/card). Cards, alerts, fields, and the selected tab now draw their edge with a 1px ring shadow, which replaces the soft drop shadow in light mode and gives dark mode an edge where it had no shadow. `@heroui/react` and `@heroui/styles` move to `tailwind-variants@4.1.0`. Fields low in a bottom [Sheet](/docs/components/sheet) now rise above the iOS on-screen keyboard, and the triggers of [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) no longer stay shrunk while their overlay is open. This release also gives the [Autocomplete](/docs/components/autocomplete) indicator button a real hit area and slot, keeps the [Select](/docs/components/select) and Autocomplete chevron rotation on iOS Safari, keeps Select and Dropdown scrollbars inside the rounded popover, stops [Tooltip](/docs/components/tooltip) from splitting words, clears the border on an indeterminate [Checkbox](/docs/components/checkbox), and lets [InputGroup](/docs/components/input-group) shrink in narrow layouts and show its focus ring around composed inputs.
+
+## Installation
+
+Update to the latest version:
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+  <Tab value="npm">
+    ```bash
+    npm i @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="warning">
+  **Peer dependencies.** This release requires `react-aria-components@^1.23.0` and `react-aria@^3.54.0`. Align your app's installed versions when upgrading. `@react-aria/utils` and `@react-aria/ssr` are no longer peer dependencies, so you can remove them if nothing else in your app uses them.
+</Callout>
+
+<Callout type="warning">
+  **Secondary fields and Tabs use `--fill`.** The Tabs track and the `secondary` field variants no longer read `--default`. If your theme overrides `--default` to restyle them, override `--fill` and `--fill-hover` instead.
+</Callout>
+
+<Callout type="warning">
+  **Card and field shadows now draw a 1px edge.** In light and dark mode, `--surface-shadow` and `--field-shadow` include a 1px ring. If your app adds its own `border` to an element that also uses `shadow-surface` or `shadow-field` (a custom card, panel, or input), it now shows two edges. Drop the border, or [restore the previous shadow](#restore-the-previous-shadow).
+</Callout>
+
+<Callout type="info">
+  **Using AI assistants?** Simply prompt "Hey Cursor, update HeroUI to the latest version" and your AI assistant will automatically compare versions and apply the necessary changes. Learn more about the [HeroUI MCP Server](/docs/ui-for-agents/mcp-server).
+</Callout>
+
+## Dependencies
+
+- **React Aria**: Upgrade to `react-aria-components@1.23.0` and `react-aria@3.54.0`. React Aria Components 1.23's `Separator` now passes its default `hr` element type to `useSeparator`, which leaves out `role="separator"` because `<hr>` already has it, so [Separator](/docs/components/separator) now adds the role itself when a custom `render` replaces the `<hr>` ([#7081](https://github.com/heroui-inc/heroui/pull/7081)).
+- **Fewer dependencies**: `@heroui/react` drops `@radix-ui/react-avatar`, `@react-stately/utils`, `@react-types/shared`, and `@react-types/color`, and no longer lists `@react-aria/utils` or `@react-aria/ssr` as peer dependencies. Shared types now come from `react-aria-components` and `react-aria`, and [Avatar](/docs/components/avatar) implements Root, Image, and Fallback in-house, keeping `asChild`, `delayMs`, and `onLoadingStatusChange` ([#7068](https://github.com/heroui-inc/heroui/pull/7068)).
+- **tailwind-variants**: Bump `@heroui/react` and `@heroui/styles` to `tailwind-variants@4.1.0` ([#7061](https://github.com/heroui-inc/heroui/pull/7061)).
+- **Tooling**: The repository now develops on Node 26 and pnpm 12. This only affects contributors; the published packages declare no Node or pnpm requirement ([#7066](https://github.com/heroui-inc/heroui/pull/7066), [#7043](https://github.com/heroui-inc/heroui/pull/7043)).
+
+## Styles
+
+- **`--fill` token**: Add `--fill` and `--fill-hover`, plus the `bg-fill` and `bg-fill-hover` utilities. `--fill` is `--foreground` at low opacity (4.5% and 7% in light, 9% and 12% in dark), so it keeps the same step on `--background` and on `--surface`. The solid `--default` gray it replaces was tuned against `--background` and read too dark inside cards. See [Theming](/docs/react/getting-started/theming) ([#7063](https://github.com/heroui-inc/heroui/pull/7063)).
+- **Tabs and secondary fields**: Move the [Tabs](/docs/components/tabs) track and the `secondary` variant of [Input](/docs/components/input), [TextArea](/docs/components/text-area), [InputGroup](/docs/components/input-group), [NumberField](/docs/components/number-field), [SearchField](/docs/components/search-field), [InputOTP](/docs/components/input-otp), [Select](/docs/components/select), [Autocomplete](/docs/components/autocomplete), date and time fields, and [ColorField](/docs/components/color-field) to `--fill`. An opaque `--surface` layer now backs the autofill cover so the browser's autofill highlight cannot show through the translucent fill ([#7063](https://github.com/heroui-inc/heroui/pull/7063)).
+- **Surface and field shadows**: In light mode, `--surface-shadow` and `--field-shadow` change from a soft three-layer drop shadow to a 1px ring plus a 1px drop: `0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04)`. [Card](/docs/components/card), [Alert](/docs/components/alert), every field, [Checkbox](/docs/components/checkbox), [Radio](/docs/components/radio-group), the [Switch](/docs/components/switch) and [Slider](/docs/components/slider) thumbs, the selected [ColorSwatchPicker](/docs/components/color-swatch-picker) item, and the selected [Tabs](/docs/components/tabs) indicator get a crisp edge on both the page and a card. The `secondary` and `tertiary` [Card](/docs/components/card) variants are filled insets, so they drop the shadow ([#7085](https://github.com/heroui-inc/heroui/pull/7085)).
+- **Dark surface and field shadows**: Dark mode had no surface or field shadow, so cards and fields relied on their fill alone. They now get a light 1px ring plus a dark drop: `0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4)`. The ring sits outside the element, so it also shows on a card inside a card ([#7087](https://github.com/heroui-inc/heroui/pull/7087)).
+
+<DocsImage
+  src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oss-releases/v3-2-9-ring-shadow@2x.png"
+  darkSrc="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oss-releases/v3-2-9-ring-shadow-dark-14@2x.png"
+  alt="Card, Alert, and fields in 3.2.8 and 3.2.9, with a 4x zoom on the card corner: the soft light-mode drop shadow and the shadowless dark mode both become a 1px ring"
+/>
+
+### Restore the previous shadow
+
+To keep the 3.2.8 look, override both tokens in your theme. The `.dark` block brings back the shadowless dark mode:
+
+```css
+:root,
+[data-theme="light"] {
+  --surface-shadow:
+    0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.06);
+  --field-shadow:
+    0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.dark,
+[data-theme="dark"] {
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --field-shadow: 0 0 0 0 transparent inset;
+}
+```
+
+## Bug Fixes
+
+- **Sheet**: Read the keyboard height React Aria sets in `--sheet-scroll-padding-y` and add a shrinkable spacer after the footer, so fields and footer actions in a bottom Sheet rise above the iOS on-screen keyboard instead of staying behind it ([#7052](https://github.com/heroui-inc/heroui/pull/7052)).
+- **Overlay triggers**: React Aria keeps `data-pressed="true"` on Menu and Dialog triggers while the overlay is open, so the press scale stuck until it closed. [Button](/docs/components/button), [Dropdown](/docs/components/dropdown), [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [AlertDialog](/docs/components/alert-dialog) now skip that scale on `aria-expanded` triggers. A real press still scales through `:active`, and the pressed background is kept ([#7056](https://github.com/heroui-inc/heroui/pull/7056)).
+- **Autocomplete**: `Autocomplete.Indicator`'s trigger button collapsed to 0px around the absolutely positioned chevron and had no class to target. It now fills the inline-end padding the trigger reserves, covering the chevron without moving it, and gets the `autocomplete__indicator-button` class and `data-slot="autocomplete-indicator-button"`. It keeps its accessible name, `aria-haspopup`, and `aria-expanded` ([#7055](https://github.com/heroui-inc/heroui/pull/7055)).
+- **Select and Autocomplete**: On iOS Safari, opening the popover could drop the indicator's rotate transition, because React Aria locks page scroll and marks outside content inert in the same commit. The indicator now applies `data-open` two animation frames later. The first render is unchanged, so SSR and `defaultOpen` output still match, and under reduced motion the chevron flips without the rotate transition ([#7065](https://github.com/heroui-inc/heroui/pull/7065)).
+- **Select and Dropdown**: With classic (non-overlay) scrollbars, Chromium drew the popover's scrollbar past its rounded corners. The inner list box or menu now scrolls instead of the popover, so the scrollbar stays inside the corners. The popover is now a flex column, so custom content placed directly in it lays out as stacked flex items ([#7071](https://github.com/heroui-inc/heroui/pull/7071)).
+- **Tooltip**: Tooltip content used `break-all`, so ordinary words split across lines. It now uses `overflow-wrap: anywhere`, so words move to the next line whole and only long unbroken strings break inside ([#7073](https://github.com/heroui-inc/heroui/pull/7073)).
+- **Checkbox**: The indeterminate control kept a visible border that the selected control does not have. It now clears the border to match ([#7077](https://github.com/heroui-inc/heroui/pull/7077)).
+- **InputGroup**: The input could not shrink below its intrinsic width, so in a narrow group it pushed the suffix outside. It now shrinks to fit. The group's focus ring also matched only its own `InputGroup.Input` and `InputGroup.TextArea`, so composed inputs such as `NumberField.Input` drew no ring. It now lights up for any focused input or textarea outside the prefix and suffix, so a focused prefix or suffix control, such as a button or a Checkbox, still draws no group ring ([#7086](https://github.com/heroui-inc/heroui/pull/7086)).
+
+## Documentation
+
+- **Prose typography**: Body copy, tables, bold text, links, and inline code share one text color, inline code chips are smaller and lighter, and links get a faint underline. Prose reads at 15px from tablet up and 16px on phones, with headings, tables, and code sized relative to it. Code blocks get tighter spacing and a scroll shadow under the copy button ([#7044](https://github.com/heroui-inc/heroui/pull/7044), [#7048](https://github.com/heroui-inc/heroui/pull/7048), [#7049](https://github.com/heroui-inc/heroui/pull/7049)).
+- **Page navigation**: The previous and next links follow the sidebar order across sections, so the last page of a section leads into the next one, and links that leave the current section name it ([#7050](https://github.com/heroui-inc/heroui/pull/7050)).
+- **Theming**: Rename the Theming with Agents page to [Theming](/docs/react/getting-started/theming-for-agents) under UI for Agents, and document `--fill` and the new ring shadows in the [Theming](/docs/react/getting-started/theming) and [Colors](/docs/react/getting-started/colors) handbook pages and the theme builder ([#7045](https://github.com/heroui-inc/heroui/pull/7045), [#7063](https://github.com/heroui-inc/heroui/pull/7063), [#7085](https://github.com/heroui-inc/heroui/pull/7085), [#7087](https://github.com/heroui-inc/heroui/pull/7087)).
+- **Form demos in overlays**: The "with form" demos for [Modal](/docs/components/modal), [Drawer](/docs/components/drawer), and [Sheet](/docs/components/sheet) now use a HeroUI [Form](/docs/components/form) with an `id`, submit it from the footer button through the `form` attribute, and close the overlay from `onSubmit` ([#7082](https://github.com/heroui-inc/heroui/pull/7082)).
+- **Agent skills**: The `heroui-react` and `heroui-native` skills tell agents to call the [HeroUI MCP Server](/docs/ui-for-agents/mcp-server)'s tools when it is connected, and keep the bundled scripts for standalone installs ([#7059](https://github.com/heroui-inc/heroui/pull/7059), [#7060](https://github.com/heroui-inc/heroui/pull/7060)).
+- **Card**: Shrink the demo links and clip overflowing images in the [Card](/docs/components/card) examples ([#7046](https://github.com/heroui-inc/heroui/pull/7046)).
+
+## Links
+
+- [Component Docs](/docs/react/components)
+- [GitHub Repository](https://github.com/heroui-inc/heroui)
+- [GitHub PR #7062](https://github.com/heroui-inc/heroui/pull/7062)
+
+## Contributors
+
+Thanks to everyone who contributed to this release!
+
+<PRContributors />
