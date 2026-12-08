@@ -1,6 +1,7 @@
 ---
 title: Checkbox 复选框
 description: 可在选中与未选中之间切换的可选控件。
+icon: updated
 links:
   source_native: checkbox/checkbox.tsx
   styles_native: checkbox/checkbox.styles.ts
@@ -26,7 +27,7 @@ import { Checkbox } from 'heroui-native';
 </Checkbox>
 ```
 
-- **Checkbox**：主容器，处理选中状态与用户交互。未提供子节点时渲染带动画对勾的默认指示器；自动识别是否在 Surface 上以便样式正确；支持可定制或关闭的按压缩放动画；子节点可为渲染函数以访问 `isSelected`、`isInvalid`、`isDisabled`。
+- **Checkbox**：主容器，处理选中状态与用户交互。未提供子节点时渲染带动画对勾的默认指示器；支持可定制或关闭的按压缩放动画；子节点可为渲染函数以访问 `isSelected`、`isInvalid`、`isDisabled`。
 - **Checkbox.Background**：渲染在复选框内容后方的可选主题感知背景容器。当激活主题注册了默认背景内容（如 `glass`）时，会为 `secondary` 变体在非非法状态下自动挂载。可通过 `background` 属性替换或移除。
 - **Checkbox.Indicator**：可选对勾容器，选中时默认带滑动、缩放、透明度与圆角动画；无子节点时渲染带动画路径的 SVG 对勾；各动画可单独配置或关闭；子节点可为渲染函数以访问状态。
 
@@ -34,7 +35,7 @@ import { Checkbox } from 'heroui-native';
 
 ### 基础用法
 
-未提供子节点时，Checkbox 使用默认动画指示器，并自动检测是否在 Surface 背景上。
+未提供子节点时，Checkbox 使用默认动画指示器。在 Card 等 Surface 内使用时，请设置 `variant="secondary"`。
 
 ```tsx
 <Checkbox isSelected={isSelected} onSelectedChange={setIsSelected} />
@@ -147,7 +148,7 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({
   return (
     <ControlField isSelected={isSelected} onSelectedChange={onSelectedChange}>
       <ControlField.Indicator>
-        <Checkbox className="mt-0.5" />
+        <Checkbox variant="secondary" className="mt-0.5" />
       </ControlField.Indicator>
       <View className="flex-1">
         <Label className="text-lg">{title}</Label>

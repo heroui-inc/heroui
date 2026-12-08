@@ -1,6 +1,7 @@
 ---
 title: RadioGroup
 description: A set of radio buttons where only one option can be selected at a time.
+icon: updated
 links:
   source_native: radio-group/radio-group.tsx
   styles_native: radio-group/radio-group.styles.ts
@@ -174,7 +175,11 @@ export default function RadioGroupExample() {
 
   return (
     <Surface className="w-full">
-      <RadioGroup value={selection} onValueChange={setSelection}>
+      <RadioGroup
+        value={selection}
+        onValueChange={setSelection}
+        variant="secondary"
+      >
         <RadioGroup.Item value="desc1">
           <View>
             <Label>Standard Shipping</Label>
