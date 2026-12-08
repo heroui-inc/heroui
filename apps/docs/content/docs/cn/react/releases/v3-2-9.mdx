@@ -6,7 +6,7 @@ github:
 ---
 
 <div className="flex items-center gap-3 mb-6">
-  <span className="text-sm text-muted">2026 年 12 月 7 日</span>
+  <span className="text-sm text-muted">2026 年 12 月 8 日</span>
 </div>
 
 补丁版本：HeroUI 升级至 `react-aria-components@1.23.0`（`react-aria@3.54.0`），`@heroui/react` 移除了四个运行时依赖与两个对等依赖。新增半透明的 `--fill` 令牌，用于 [Tabs](/docs/components/tabs) 轨道与所有输入框的 `secondary` 变体，使其在页面上和 [Card](/docs/components/card) 内保持相同的对比度。卡片、提示、输入框与选中的标签页现在使用 1px 环形阴影绘制边缘：亮色模式下取代原先柔和的投影，暗色模式下则在原本无阴影的地方补上边缘。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.1.0`。底部 [Sheet](/docs/components/sheet) 中靠下的输入框现在会上移到 iOS 屏幕键盘之上；[Dropdown](/docs/components/dropdown)、[Modal](/docs/components/modal)、[Drawer](/docs/components/drawer) 与 [AlertDialog](/docs/components/alert-dialog) 的触发器在浮层打开期间不再保持缩小状态。本版本还为 [Autocomplete](/docs/components/autocomplete) 指示器按钮提供了实际的点击区域与插槽，修复 iOS Safari 上 [Select](/docs/components/select) 与 Autocomplete 箭头旋转动画丢失的问题，让 Select 与 Dropdown 的滚动条保持在圆角弹出层内，避免 [Tooltip](/docs/components/tooltip) 在单词中间断行，移除不确定状态 [Checkbox](/docs/components/checkbox) 的边框，并让 [InputGroup](/docs/components/input-group) 在窄布局中可以收缩，且在组合输入框获得焦点时显示焦点环。
