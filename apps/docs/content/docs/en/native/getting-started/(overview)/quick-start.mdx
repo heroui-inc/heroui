@@ -106,28 +106,32 @@ When done, summarize the changes you made and tell me how to run the app on iOS 
 <Tabs items={["npm", "pnpm", "yarn", "bun"]}>
   <Tab value="npm">
     ```bash
-    npm install react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^3.2.2 tailwind-merge@^3.4.0
+    npm install react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
   <Tab value="pnpm">
     ```bash
-    pnpm add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^3.2.2 tailwind-merge@^3.4.0
+    pnpm add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
   <Tab value="yarn">
     ```bash
-    yarn add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^3.2.2 tailwind-merge@^3.4.0
+    yarn add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
   <Tab value="bun">
     ```bash
-    bun add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^3.2.2 tailwind-merge@^3.4.0
+    bun add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
 </Tabs>
 
 <Callout type="warning">
   It's recommended to use the exact versions specified above to avoid compatibility issues. Version mismatches may cause unexpected bugs.
+</Callout>
+
+<Callout type="info">
+  HeroUI Native supports `tailwind-variants` v4 and v3 (`^3.2.2 || ^4.0.2`). New projects should use v4. Existing projects on v3 keep working, so upgrading is optional. If you do upgrade, review the [tailwind-variants v4 changes](https://github.com/heroui-inc/tailwind-variants/releases) for your own `tv` calls.
 </Callout>
 
 ### 3. Optional Dependencies

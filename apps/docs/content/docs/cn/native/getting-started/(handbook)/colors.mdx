@@ -179,6 +179,22 @@ HeroUI Native 的颜色体系围绕语义意图构建，而非堆砌视觉色板
   }}
 />
 
+## 填充色
+
+填充色是一种半透明的内嵌色，用于 Tabs 轨道，以及 Input（及基于它的字段，如 TextArea 与 SearchField）和 InputOTP 的 `secondary` 变体。它是低透明度的 `--foreground`，因此在 `--background` 上与卡片等 Surface 内都能保持相同的对比度：
+
+```css
+/* 浅色主题 */
+--fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+--fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
+/* 深色主题（数值更高，因为接近黑色的背景会吞掉细微的叠加） */
+--fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+--fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+```
+
+可通过 `bg-fill` 与 `bg-fill-hover` 工具类使用，或通过 `useThemeColor('fill')` 读取。与其他主题变量一样，自定义主题必须同时定义这两个变量。
+
 ## 分隔线
 
 分隔线色用于分割线、描边与轻量边界，用来组织内容、引导视线而不增加噪点。分隔线色应保持低对比、不抢眼。
@@ -306,6 +322,9 @@ import { View, Text } from 'react-native';
         --default: oklch(94% 0.001 286.375);
         --default-foreground: var(--eclipse);
 
+        --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+
         --accent: oklch(0.6204 0.195 253.83);
         --accent-foreground: var(--snow);
 
@@ -360,6 +379,9 @@ import { View, Text } from 'react-native';
 
         --default: oklch(27.4% 0.006 286.033);
         --default-foreground: var(--snow);
+
+        --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+        --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
 
         --accent: oklch(0.6204 0.195 253.83);
         --accent-foreground: var(--snow);

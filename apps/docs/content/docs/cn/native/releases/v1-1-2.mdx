@@ -1,0 +1,189 @@
+---
+title: v1.1.2
+description:
+  支持 tailwind-variants v4，为 Tabs 轨道与 secondary 字段新增半透明填充令牌，浅色与深色模式下表面与字段使用 1px 环形边缘，并修复 react-native-web、Spinner 与浮层的问题
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">2026 年 12 月 7 日</span>
+</div>
+
+HeroUI Native v1.1.2 新增对 `tailwind-variants` v4 的支持，同时保持 v3 可用。本版本新增半透明的 `--fill` 令牌，使 Tabs 轨道与 `secondary` 字段变体在页面上与卡片内保持相同的对比度；并使用 1px 环形阴影绘制表面与字段的边缘，深色模式下同样生效。表单字段在 Surface 或 Card 内不再自动切换为 `secondary`。本版本还恢复了在 react-native-web 下导入本包的能力，并修复了 Web 端 Spinner 渐变、Web 端 `presentation="popover"` 弹出内容，以及 Dialog 等浮层首帧的问题。
+
+## 安装
+
+升级到最新版本：
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+<Tab value="npm">
+  ```bash
+  npm i heroui-native
+  ```
+</Tab>
+<Tab value="pnpm">
+  ``` bash
+  pnpm add heroui-native
+  ```
+</Tab>
+<Tab value="yarn">
+  ```bash
+  yarn add heroui-native
+  ```
+</Tab>
+<Tab value="bun">
+  ```bash
+  bun add heroui-native
+  ```
+</Tab>
+</Tabs>
+
+<Callout type="info">
+  **使用 AI 助手？** 直接提示「Hey Cursor，把 HeroUI Native 升级到最新版本」，助手会自动比对版本并完成必要修改。了解更多请参见 [HeroUI Native MCP 服务器](/docs/native/getting-started/mcp-server)。
+</Callout>
+
+## 真机体验
+
+<NativeTryOnDevice />
+
+## 破坏性变更
+
+### 表单字段在 Surface 内不再自动切换为 `secondary`
+
+Input、InputOTP、Checkbox、Radio 与 RadioGroup 以前放在 Surface 或 Card 内时会自动切换为 `secondary` 变体。现在它们在任何位置都默认使用 `primary`，与 Web 版 HeroUI 保持一致。TextField、TextArea 与 SearchField 跟随 Input。新的半透明填充色在任何背景上都保持相同的层次，因此自动切换不再需要承担配色职责。
+
+**变更前：**
+
+```tsx
+<Card>
+  {/* 自动渲染为 secondary */}
+  <Checkbox />
+</Card>
+```
+
+**变更后：**
+
+```tsx
+<Card>
+  <Checkbox variant="secondary" />
+</Card>
+```
+
+**迁移方式：** 如需在卡片内保持以前的外观，请设置 `variant="secondary"`。在 RadioGroup 上设置时会应用到所有选项。`useIsOnSurface` 仍然导出，供自定义组件使用。
+
+**相关 PR：** [#556](https://github.com/heroui-inc/heroui-native/pull/556)
+
+### 自定义主题必须定义 `--fill` 与 `--fill-hover`
+
+Uniwind 要求每个主题定义相同的变量。如果你的应用有自定义主题，请在每个主题中添加这两个新的填充变量，否则 Tabs 轨道与 `secondary` 字段会失去背景：
+
+```css
+@variant my-theme-light {
+  --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+@variant my-theme-dark {
+  --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+```
+
+内置的浅色与深色主题已经定义了它们。完整的自定义主题示例请参见 [主题](/docs/native/getting-started/theming)。
+
+**相关 PR：** [#556](https://github.com/heroui-inc/heroui-native/pull/556)
+
+## 新增功能
+
+### 支持 tailwind-variants v4
+
+`heroui-native` 现已支持 `tailwind-variants` v4。在此之前，由于 HeroUI 会把自己的 class 分组写入全局 `defaultConfig`，而 v4 的默认入口会拒绝这种配置，因此 `tv()` 在 v4 下启动时就会抛错。现在每个 recipe 都会接收 HeroUI 扩展后的 `tailwind-merge` 实例，不再修改全局配置。（[#557](https://github.com/heroui-inc/heroui-native/pull/557)、[#569](https://github.com/heroui-inc/heroui-native/pull/569)）
+
+- peer 依赖范围为 `^3.2.2 || ^4.0.2`。使用 v3 的项目无需任何改动即可继续使用。
+- 新项目建议安装 v4，[快速开始](/docs/native/getting-started/quick-start) 中的安装命令已改用 v4。
+- `cn` 与 `tv` 的 class 输出（包括 HeroUI 的 `opacity-disabled` 与 `border-field-width` 分组）在两个大版本下完全一致。
+- 在 v4 下，HeroUI 的 class 分组不再泄漏到你自己的 `tv` 调用中。
+
+如果你要升级 `tailwind-variants` 本身，请检查它自身的 v4 变更对你应用中 `tv` 调用的影响。例如，从默认的 `tailwind-variants` 入口向 `tv` 传入 `twMergeConfig` 现在会抛错，需要改为从 `tailwind-variants/config` 导入。
+
+### 半透明填充令牌
+
+新的 `--fill` 令牌（低透明度的 `--foreground`）取代实色的 `--default`，用于 Tabs 轨道，以及 Input（及基于它的 TextArea、SearchField 与 InputGroup）和 InputOTP 的 `secondary` 变体。由于它是半透明的，从容器到内嵌区域的层次在页面上与卡片内保持一致，而以前的实色灰色在卡片内显得过深。（[#556](https://github.com/heroui-inc/heroui-native/pull/556)）
+
+- 浅色与深色主题中定义了 `--fill` 与 `--fill-hover`
+- `bg-fill` 与 `bg-fill-hover` 工具类
+- `useThemeColor('fill')` 与 `useThemeColor('fill-hover')`
+
+按钮、Chip、Tag、Avatar、文本 `code`、Switch 与 Slider 轨道，以及 Checkbox 与 Radio 控件仍使用 `--default`。glass 主题下这些部件的回退色也仍使用 `--default`。
+
+### 表面与字段的 1px 环形边缘
+
+`--surface-shadow` 与 `--field-shadow` 现在使用 1px 环形描边加一层细小投影来绘制卡片、Surface 与字段的边缘，取代以前柔和的三层阴影。深色模式以前没有阴影，现在会显示浅色描边，让表面与字段在接近黑色的背景上依然清晰可见。Surface 的 `secondary` 与 `tertiary` 变体是填充式内嵌区域，不再绘制 Surface 阴影。（[#564](https://github.com/heroui-inc/heroui-native/pull/564)、[#567](https://github.com/heroui-inc/heroui-native/pull/567)、[#568](https://github.com/heroui-inc/heroui-native/pull/568)）
+
+```css
+/* 浅色 */
+--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+
+/* 深色 */
+--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+```
+
+自行设置了 `--surface-shadow` 或 `--field-shadow` 的主题会保留各自的值。
+
+## 问题修复
+
+本版本包含以下问题的修复：
+
+- **[Issue #554](https://github.com/heroui-inc/heroui-native/issues/554)**：由于 `cn.ts` 在全局 `defaultConfig` 上设置了 `twMergeConfig`，`tv()` 在 `tailwind-variants` v4 下会抛错。（[#557](https://github.com/heroui-inc/heroui-native/pull/557)）
+- **[Issue #552](https://github.com/heroui-inc/heroui-native/issues/552)**：由于 ScrollShadow 在模块顶层读取 `Platform.constants`，在 react-native-web 下导入 `heroui-native` 会抛错，`expo export -p web` 也会失败。现已对该读取做了保护，Web 端回退到 `experimental_backgroundImage`。（[#558](https://github.com/heroui-inc/heroui-native/pull/558)）
+- **[Issue #540](https://github.com/heroui-inc/heroui-native/issues/540)**：在 Web 端，由于 SVG 渐变 id 是固定的，所有 Spinner 都会使用第一个 Spinner 的渐变。现在每个 Spinner 都有自己的 id。（[#559](https://github.com/heroui-inc/heroui-native/pull/559)）
+- **[Issue #553](https://github.com/heroui-inc/heroui-native/issues/553)**：在 iOS 上，由于原生弹层之上的浮层在原生视图挂载前没有尺寸，Dialog 内容可能在第一帧渲染在错误的位置。现在浮层初始即为窗口尺寸。该修复同样适用于 Menu、Popover、Select 与 Toast。（[#560](https://github.com/heroui-inc/heroui-native/pull/560)）
+- **[Issue #532](https://github.com/heroui-inc/heroui-native/issues/532)**：在 react-native-web 上，`presentation="popover"` 的 Menu、Popover 与 Select 内容一直不可见，且浮层会拦截所有点击，因为内容的位移从未被上报。现在每次位置变化后都会重新测量内容。（[#561](https://github.com/heroui-inc/heroui-native/pull/561)）
+
+**相关 PR：**
+
+- [#556](https://github.com/heroui-inc/heroui-native/pull/556)
+- [#557](https://github.com/heroui-inc/heroui-native/pull/557)
+- [#558](https://github.com/heroui-inc/heroui-native/pull/558)
+- [#559](https://github.com/heroui-inc/heroui-native/pull/559)
+- [#560](https://github.com/heroui-inc/heroui-native/pull/560)
+- [#561](https://github.com/heroui-inc/heroui-native/pull/561)
+- [#564](https://github.com/heroui-inc/heroui-native/pull/564)
+- [#567](https://github.com/heroui-inc/heroui-native/pull/567)
+- [#568](https://github.com/heroui-inc/heroui-native/pull/568)
+- [#569](https://github.com/heroui-inc/heroui-native/pull/569)
+
+## 依赖
+
+- **tailwind-variants** 的 peer 依赖范围从 `^3.2.2` 放宽为 `^3.2.2 || ^4.0.2`。（[#557](https://github.com/heroui-inc/heroui-native/pull/557)）
+
+## 更新的文档
+
+以下文档页面已更新，以反映本版本的变更：
+
+- [快速开始](/docs/native/getting-started/quick-start)：安装命令改用 `tailwind-variants` v4，v3 仍受支持
+- [颜色](/docs/native/getting-started/colors)：新增填充色章节，并在默认主题中加入填充令牌
+- [主题](/docs/native/getting-started/theming)：填充令牌、`--color-fill` 工具类以及新的表面与字段阴影
+- [Checkbox](/docs/native/components/checkbox)：在 Surface 内设置 `variant="secondary"`
+- [RadioGroup](/docs/native/components/radio-group)：在 Surface 内设置 `variant="secondary"`
+- [Input](/docs/native/components/input)：`secondary` 变体使用填充令牌，并且不再在 Surface 内自动应用
+- [InputOTP](/docs/native/components/input-otp)：`secondary` 变体使用填充令牌，并且不再在 Surface 内自动应用
+- [Tabs](/docs/native/components/tabs)：轨道使用填充令牌
+- [Surface](/docs/native/components/surface)：`secondary` 与 `tertiary` 变体不再绘制 Surface 阴影
+- [Spinner](/docs/native/components/spinner)：修复：Web 端渐变 id 唯一
+- [ScrollShadow](/docs/native/components/scroll-shadow)：修复：可在 react-native-web 下导入
+- [Dialog](/docs/native/components/dialog)：修复：首帧内容位置
+- [Menu](/docs/native/components/menu)：修复：Web 端 `presentation="popover"` 内容
+- [Popover](/docs/native/components/popover)：修复：Web 端 `presentation="popover"` 内容
+- [Select](/docs/native/components/select)：修复：Web 端 `presentation="popover"` 内容
+- [Toast](/docs/native/components/toast)：修复：首帧浮层尺寸
+
+## 链接
+
+- [组件文档](../components)
+- [GitHub 仓库](https://github.com/heroui-inc/heroui-native)
+
+## 贡献者
+
+感谢所有为本版本做出贡献的朋友！

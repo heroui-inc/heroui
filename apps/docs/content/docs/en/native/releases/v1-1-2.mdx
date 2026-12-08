@@ -1,0 +1,189 @@
+---
+title: v1.1.2
+description:
+  tailwind-variants v4 support, a translucent fill token for tab tracks and secondary fields, 1px ring edges on surfaces and fields in light and dark mode, and fixes for react-native-web, Spinner and overlays
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">December 7, 2026</span>
+</div>
+
+HeroUI Native v1.1.2 adds support for `tailwind-variants` v4 while keeping v3 working. It adds a translucent `--fill` token, so the Tabs track and the `secondary` field variants keep the same contrast on the page and inside cards, and it draws surface and field edges with a 1px ring shadow, now also in dark mode. Form fields no longer switch to `secondary` on their own inside a Surface or Card. This release also makes the package importable on react-native-web again and fixes Spinner gradients on web, popup content with `presentation="popover"` on web, and the first frame of Dialog and other overlays.
+
+## Installation
+
+Update to the latest version:
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+<Tab value="npm">
+  ```bash
+  npm i heroui-native
+  ```
+</Tab>
+<Tab value="pnpm">
+  ``` bash
+  pnpm add heroui-native
+  ```
+</Tab>
+<Tab value="yarn">
+  ```bash
+  yarn add heroui-native
+  ```
+</Tab>
+<Tab value="bun">
+  ```bash
+  bun add heroui-native
+  ```
+</Tab>
+</Tabs>
+
+<Callout type="info">
+  **Using AI assistants?** Simply prompt "Hey Cursor, update HeroUI Native to the latest version" and your AI assistant will automatically compare versions and apply the necessary changes. Learn more about the [HeroUI Native MCP Server](/docs/native/getting-started/mcp-server).
+</Callout>
+
+## Try It on Your Device
+
+<NativeTryOnDevice />
+
+## Breaking Changes
+
+### Form Fields No Longer Switch to `secondary` Inside Surfaces
+
+Input, InputOTP, Checkbox, Radio and RadioGroup used to switch to the `secondary` variant automatically when placed inside a Surface or Card. They now default to `primary` everywhere, matching HeroUI for web. TextField, TextArea and SearchField follow Input. The new translucent fill keeps the same step on any background, so the automatic switch no longer has a color job.
+
+**Before:**
+
+```tsx
+<Card>
+  {/* Rendered as secondary automatically */}
+  <Checkbox />
+</Card>
+```
+
+**After:**
+
+```tsx
+<Card>
+  <Checkbox variant="secondary" />
+</Card>
+```
+
+**Migration:** To keep the previous look inside a card, set `variant="secondary"`. On RadioGroup it applies to every item. `useIsOnSurface` stays exported for custom components.
+
+**Related PR:** [#556](https://github.com/heroui-inc/heroui-native/pull/556)
+
+### Custom Themes Must Define `--fill` and `--fill-hover`
+
+Uniwind requires every theme to define the same variables. If your app has custom themes, add the two new fill variables to each of them, or the Tabs track and `secondary` fields lose their background:
+
+```css
+@variant my-theme-light {
+  --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+@variant my-theme-dark {
+  --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+```
+
+The built-in light and dark themes already define them. See [Theming](/docs/native/getting-started/theming) for a complete custom theme.
+
+**Related PR:** [#556](https://github.com/heroui-inc/heroui-native/pull/556)
+
+## What's New
+
+### tailwind-variants v4 Support
+
+`heroui-native` now works with `tailwind-variants` v4. Before this release, `tv()` threw on v4 at startup because HeroUI wrote its class groups onto the global `defaultConfig`, which the v4 default entry rejects. Every recipe now receives HeroUI's extended `tailwind-merge` instance instead, so the global config is no longer touched. ([#557](https://github.com/heroui-inc/heroui-native/pull/557), [#569](https://github.com/heroui-inc/heroui-native/pull/569))
+
+- The peer range is `^3.2.2 || ^4.0.2`. Projects on v3 keep working without changes.
+- New projects should install v4. The [Quick Start](/docs/native/getting-started/quick-start) commands now use it.
+- Class output of `cn` and `tv`, including HeroUI's `opacity-disabled` and `border-field-width` groups, is the same on both majors.
+- HeroUI's class groups no longer leak into your own `tv` calls on v4.
+
+If you upgrade `tailwind-variants` itself, review its own v4 changes for the `tv` calls in your app. For example, passing `twMergeConfig` to `tv` from the default `tailwind-variants` entry now throws; import from `tailwind-variants/config` instead.
+
+### Translucent Fill Token
+
+A new `--fill` token, `--foreground` at low opacity, replaces solid `--default` for the Tabs track and the `secondary` variant of Input (and TextArea, SearchField and InputGroup, which build on it) and InputOTP. Because it is translucent, the step from container to inset stays the same on the page and inside cards, where the solid gray used to read too dark. ([#556](https://github.com/heroui-inc/heroui-native/pull/556))
+
+- `--fill` and `--fill-hover` are defined in the light and dark themes
+- `bg-fill` and `bg-fill-hover` utilities
+- `useThemeColor('fill')` and `useThemeColor('fill-hover')`
+
+Buttons, chips, tags, avatars, text `code`, switch and slider tracks, and checkbox and radio controls stay on `--default`. The glass theme fallback for these parts also still uses `--default`.
+
+### 1px Ring Edges on Surfaces and Fields
+
+`--surface-shadow` and `--field-shadow` now draw the edge of cards, surfaces and fields with a 1px ring plus a small drop shadow, instead of a soft three-layer shadow. Dark mode, which had no shadow before, gets a light ring so surfaces and fields stay visible on near-black backgrounds. The `secondary` and `tertiary` Surface variants are filled insets and no longer draw the surface shadow. ([#564](https://github.com/heroui-inc/heroui-native/pull/564), [#567](https://github.com/heroui-inc/heroui-native/pull/567), [#568](https://github.com/heroui-inc/heroui-native/pull/568))
+
+```css
+/* Light */
+--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+
+/* Dark */
+--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+```
+
+Themes that set their own `--surface-shadow` or `--field-shadow` keep their values.
+
+## Bug Fixes
+
+This release includes fixes for the following issues:
+
+- **[Issue #554](https://github.com/heroui-inc/heroui-native/issues/554)**: `tv()` threw on `tailwind-variants` v4 because `cn.ts` set `twMergeConfig` on the global `defaultConfig`. ([#557](https://github.com/heroui-inc/heroui-native/pull/557))
+- **[Issue #552](https://github.com/heroui-inc/heroui-native/issues/552)**: Importing `heroui-native` threw on react-native-web, and `expo export -p web` failed, because ScrollShadow read `Platform.constants` at module scope. The lookup is now guarded and web falls back to `experimental_backgroundImage`. ([#558](https://github.com/heroui-inc/heroui-native/pull/558))
+- **[Issue #540](https://github.com/heroui-inc/heroui-native/issues/540)**: On web, every Spinner rendered with the first spinner's gradient because the SVG gradient ids were fixed. Each Spinner now gets its own ids. ([#559](https://github.com/heroui-inc/heroui-native/pull/559))
+- **[Issue #553](https://github.com/heroui-inc/heroui-native/issues/553)**: Dialog content could render in the wrong place for one frame on iOS, because the overlay above native sheets had no size until the native view mounted. The overlay now starts at the window size. This also applies to Menu, Popover, Select and Toast. ([#560](https://github.com/heroui-inc/heroui-native/pull/560))
+- **[Issue #532](https://github.com/heroui-inc/heroui-native/issues/532)**: On react-native-web, Menu, Popover and Select content with `presentation="popover"` stayed invisible and the overlay swallowed every click, because moving the content was never reported. The content is now measured again after each position change. ([#561](https://github.com/heroui-inc/heroui-native/pull/561))
+
+**Related PRs:**
+
+- [#556](https://github.com/heroui-inc/heroui-native/pull/556)
+- [#557](https://github.com/heroui-inc/heroui-native/pull/557)
+- [#558](https://github.com/heroui-inc/heroui-native/pull/558)
+- [#559](https://github.com/heroui-inc/heroui-native/pull/559)
+- [#560](https://github.com/heroui-inc/heroui-native/pull/560)
+- [#561](https://github.com/heroui-inc/heroui-native/pull/561)
+- [#564](https://github.com/heroui-inc/heroui-native/pull/564)
+- [#567](https://github.com/heroui-inc/heroui-native/pull/567)
+- [#568](https://github.com/heroui-inc/heroui-native/pull/568)
+- [#569](https://github.com/heroui-inc/heroui-native/pull/569)
+
+## Dependencies
+
+- **tailwind-variants** peer range widens from `^3.2.2` to `^3.2.2 || ^4.0.2`. ([#557](https://github.com/heroui-inc/heroui-native/pull/557))
+
+## Updated Documentation
+
+The following documentation pages have been updated to reflect the changes in this release:
+
+- [Quick Start](/docs/native/getting-started/quick-start): Install commands use `tailwind-variants` v4; v3 is still supported
+- [Colors](/docs/native/getting-started/colors): New Fill section and fill tokens in the default theme
+- [Theming](/docs/native/getting-started/theming): Fill tokens, `--color-fill` utilities and the new surface and field shadows
+- [Checkbox](/docs/native/components/checkbox): Set `variant="secondary"` inside surfaces
+- [RadioGroup](/docs/native/components/radio-group): Set `variant="secondary"` inside surfaces
+- [Input](/docs/native/components/input): `secondary` variant uses the fill token and is no longer applied automatically inside surfaces
+- [InputOTP](/docs/native/components/input-otp): `secondary` variant uses the fill token and is no longer applied automatically inside surfaces
+- [Tabs](/docs/native/components/tabs): Track uses the fill token
+- [Surface](/docs/native/components/surface): `secondary` and `tertiary` variants skip the surface shadow
+- [Spinner](/docs/native/components/spinner): Fixed: unique gradient ids on web
+- [ScrollShadow](/docs/native/components/scroll-shadow): Fixed: importable on react-native-web
+- [Dialog](/docs/native/components/dialog): Fixed: content position on the first frame
+- [Menu](/docs/native/components/menu): Fixed: `presentation="popover"` content on web
+- [Popover](/docs/native/components/popover): Fixed: `presentation="popover"` content on web
+- [Select](/docs/native/components/select): Fixed: `presentation="popover"` content on web
+- [Toast](/docs/native/components/toast): Fixed: overlay size on the first frame
+
+## Links
+
+- [Component Documentation](../components)
+- [GitHub Repository](https://github.com/heroui-inc/heroui-native)
+
+## Contributors
+
+Thanks to everyone who contributed to this release!
