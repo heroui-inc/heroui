@@ -62,9 +62,11 @@
     will-change: opacity;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  /*
+   * motion-reduce adds one attribute of specificity over `transition` above.
+   * Keep it after so any tie still resolves to motion-reduce.
+   */
+  @apply motion-reduce:transition-none;
 }
 
 /**
@@ -171,9 +173,7 @@
 }
 
 .drawer__content[data-entering="true"] {
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  @apply motion-reduce:animate-none;
 }
 
 @keyframes heroui-drawer-enter-bottom {
@@ -212,10 +212,7 @@
 
   will-change: translate;
   transition: translate var(--drawer-enter-duration) var(--drawer-enter-ease);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  @apply motion-reduce:transition-none;
 
   /* Bottom/top placement: full width, auto height */
   &[data-placement="bottom"] {
