@@ -209,9 +209,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet__backdrop,
-  .sheet__content {
-    @apply [animation-duration:1ms];
-  }
+.sheet__backdrop,
+.sheet__content {
+  @apply motion-reduce:[animation-duration:1ms];
 }
