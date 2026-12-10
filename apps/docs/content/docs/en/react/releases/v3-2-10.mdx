@@ -1,0 +1,64 @@
+---
+title: v3.2.10
+description: An exiting Toast leaves the tab order, the Table header selection checkbox matches the row checkboxes, SearchField keeps its clear button inside narrow groups, and the docs serve Markdown on localized URLs with real sitemap dates.
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">December 11, 2026</span>
+</div>
+
+Patch release: an exiting frontmost [Toast](/docs/components/toast) no longer stays focusable while it is hidden from assistive technology, the select-all checkbox in a [Table](/docs/components/table) header now matches the row checkboxes in light and dark mode, and the [SearchField](/docs/components/search-field) input shrinks in narrow groups so the clear button stays inside the field. On the docs site, localized URLs now return Markdown to agents that ask for it, breadcrumb structured data points at final URLs, and the sitemap reports when each page last changed.
+
+## Installation
+
+Update to the latest version:
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+  <Tab value="npm">
+    ```bash
+    npm i @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="info">
+  **Using AI assistants?** Simply prompt "Hey Cursor, update HeroUI to the latest version" and your AI assistant will automatically compare versions and apply the necessary changes. Learn more about the [HeroUI MCP Server](/docs/ui-for-agents/mcp-server).
+</Callout>
+
+## Bug Fixes
+
+- **Toast**: An exiting toast keeps its slot in the stack, so when the frontmost toast was dismissed its root kept `tabIndex={0}` while `aria-hidden="true"` was set for the exit animation, which axe reports as `aria-hidden-focus`. An exiting toast now always leaves the tab order, as its inner controls already did ([#7101](https://github.com/heroui-inc/heroui/pull/7101)).
+- **Table**: The select-all checkbox in the header sits on `surface-secondary`, while the row checkboxes sit on `surface`, so the header checkbox looked sunken with a light ring in dark mode and nearly disappeared in light mode with `variant="secondary"`. `.table__column .checkbox__control` now uses a flat fill with no shadow, tinted from the header background by the same step the rows use, so the header matches the rows in both themes with either checkbox variant. Selected, indeterminate, invalid, and focus states are unchanged. A custom `background-color` on a header checkbox control now needs a selector at least as specific as `.table__column .checkbox__control` ([#7097](https://github.com/heroui-inc/heroui/pull/7097)).
+- **SearchField**: `SearchField.Input` could not shrink below its intrinsic width, so in a narrow `SearchField.Group` it pushed `SearchField.ClearButton` outside the field. The input now shrinks to fit ([#7094](https://github.com/heroui-inc/heroui/pull/7094)).
+
+## Documentation
+
+- **Markdown for agents**: Requests to localized docs URLs such as `/en/docs/...` with `Accept: text/markdown` now return the page as Markdown in that locale, instead of HTML. HTML page views still skip the proxy, so the pages stay statically generated ([#7092](https://github.com/heroui-inc/heroui/pull/7092)).
+- **Breadcrumbs**: The `BreadcrumbList` structured data now points at the final URL of each crumb instead of a redirect, links Home to `https://heroui.com` in every locale, merges crumbs that land on the same URL, and no longer gives Native pages a crumb that leads to the React docs ([#7092](https://github.com/heroui-inc/heroui/pull/7092)).
+- **Sitemap dates**: Each sitemap `lastmod` now comes from the page's last git commit, per locale, instead of the build time ([#7092](https://github.com/heroui-inc/heroui/pull/7092)).
+
+## Links
+
+- [Component Docs](/docs/react/components)
+- [GitHub Repository](https://github.com/heroui-inc/heroui)
+
+## Contributors
+
+Thanks to everyone who contributed to this release!
+
+<PRContributors />
