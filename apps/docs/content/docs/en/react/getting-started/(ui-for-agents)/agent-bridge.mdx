@@ -99,7 +99,7 @@ A snapshot stays small on purpose:
 - A dialog, drawer, or toast reports its body `text`, without its heading and buttons, which are listed on their own.
 - Anything a person can't reach is left out: content behind an open modal, inside `aria-hidden` or `inert`, or hidden.
 - Two components with the same label each get a `section`, the labelled regions around them, like `"Push"` and `"SMS"`.
-- A page with closed tabs or accordion sections ends with a `closed` entry that names them. Their contents are not listed, but `act` reaches them by label.
+- A page with closed tabs or accordion sections ends with a `closed` entry that names them. Their contents are not listed, but `act` reaches what a section holds by its label, and what a tab holds when the step names the tab.
 
 Refs stay stable while a component is on the page, so an agent can keep using `c2` across calls.
 
@@ -130,7 +130,9 @@ A `setValue`, `setChecked`, `setOpen`, `setPressed`, `clear`, or `toggle` step m
 
 ### Reach what is behind a tab or section
 
-A step can name a component inside a closed accordion section or on another tab. When the label isn't on the page, the bridge opens each closed section, then each other tab, to look for it, and closes them again. It then opens the one place that holds it and runs the step there:
+A step can name a component inside a closed accordion section or on another tab. When the label isn't on the page, the bridge opens each closed section to look for it, and closes it again. It then opens the one section that holds it and runs the step there.
+
+A tab is different: leaving the tab shown unmounts its panel, and what the person typed there and didn't save is lost. So the bridge opens another tab only when the step names it first, with `>` or as the first words:
 
 ```tsx
 await agent.act({
@@ -141,13 +143,11 @@ await agent.act({
 });
 ```
 
-Put the place first, with `>`, when two places hold the same label. `"Slack Deploy failures"` also works when "Deploy failures" is a whole label. A label that two closed places hold is refused, not guessed: `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` A name that nothing holds fails with a list of what the closed places hold.
+When a step names a label that is only on another tab, it fails and says which tabs to try: `It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` Tabs whose panels stay in the page, with `shouldForceMount`, lose nothing when left, so the bridge looks behind them too, without the tab named.
 
-Opening a place to look is a step of its own, so `allow` is asked first, and a refusal leaves that place closed. Places marked with `data-agent-confirm`, and tabs whose selection would cross a marked tab, are never opened to look. A step's `changes` include the tab or section it opened.
+Put the place first, too, when two places hold the same label. A label that two closed places hold is refused, not guessed: `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` A name that nothing holds fails with a list of what the closed sections hold.
 
-<Callout type="warning">
-  Looking behind tabs switches tabs and back. A tab panel that unmounts when hidden loses what was typed into it and not saved. Keep form state above the tabs, or keep panels mounted with `shouldForceMount`.
-</Callout>
+Opening a place to look is a step of its own, so `allow` is asked first, and a refusal leaves that place closed. Places marked with `data-agent-confirm`, including a marked tab and the other tabs of a list whose shown tab is marked, are never opened to look. A step's `changes` include the tab or section it opened.
 
 ### Check a value before you save
 
@@ -236,7 +236,7 @@ await agent.query({text: "deploy", closed: true});
 
 `text` matches whole words, ignoring case and accents. `within` returns up to 50 choices and other queries up to 100 components, each with a count of the rest.
 
-With `closed: true`, the bridge opens each closed section and tab, reads it, and closes it again, as `act` does when it looks. What it found comes back with `offPage: true` and the `section` it is in, and its `ref` reaches it in a later step. Without `text` or `kind`, each closed place shows its first 3 rows.
+With `closed: true`, the bridge opens each closed section, and each tab it can leave without losing input, reads it, and closes it again, as `act` does when it looks. Tabs it left closed come back in a last `closed` entry. What it found comes back with `offPage: true` and the `section` it is in, and its `ref` reaches it in a later step. Without `text` or `kind`, each closed place shows its first 3 rows.
 
 ## Permissions
 

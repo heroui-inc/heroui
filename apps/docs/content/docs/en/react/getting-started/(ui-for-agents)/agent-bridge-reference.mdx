@@ -51,7 +51,7 @@ Runs steps in order and stops at the first failure. Earlier steps stay applied. 
 
 Before any step runs, the call's shape is checked: each step needs a `ref` and an `action`, takes no other keys, and passes `args` as a list. A set step and an `expect` step need at least one argument.
 
-A step whose component isn't on the page looks for it behind closed places: each closed accordion or disclosure section first, then each other tab, one level of places inside places deep, at most 24 in all. Each is opened as the agent, after `allow` agrees, and closed again. When exactly one place holds the component, that place opens and the step runs there. A place marked with `data-agent-confirm`, or a tab change that would cross a marked tab, is never opened to look.
+A step whose component isn't on the page looks for it behind closed places: each closed accordion or disclosure section first, then each other tab, one level of places inside places deep, at most 24 in all. Each is opened as the agent, after `allow` agrees, and closed again. When exactly one place holds the component, that place opens and the step runs there. A tab is opened to look only when every tab of its list has its panel in the page (`shouldForceMount`), or when the step's ref names the tab, like `"Slack > Digest"` or `"Slack Digest"`: leaving a panel that unmounts loses what was typed in it. A place marked with `data-agent-confirm` is never opened to look, nor is any other tab of a list whose shown tab is marked.
 
 An `expect` step changes nothing and asks no `allow`. It passes when the component's value, the label of that value, or the component's label or row text matches its argument, and fails otherwise, so the steps after it don't run.
 
@@ -76,7 +76,7 @@ Finds components, or the choices of one list. `within` returns at most 50 choice
 | `within` | `string` | Ref or label of one list. Returns its choices, filtered by `text`. |
 | `kind` | `string` | Keeps one kind of component, such as `"select"`. |
 | `from` | `number` | With `within`, how many choices to skip, to page through a long list. |
-| `closed` | `boolean` | Also opens each closed section and tab, lists what it holds with `offPage: true` and its `section`, and closes it again. Without `text` or `kind`, each place shows its first 3 rows. |
+| `closed` | `boolean` | Also opens each closed section, and each tab whose panels stay in the page, lists what it holds with `offPage: true` and its `section`, and closes it again. Without `text` or `kind`, each place shows its first 3 rows. Tabs left closed are named in a last `closed` entry. |
 
 ### agent.subscribe
 
@@ -265,6 +265,7 @@ Errors are written for the model, with what to do next.
 | No component matches | `No component "Regoin" on the page. Behind what is closed: Billing: Auto renew, Download. Take a snapshot to see what is there.` |
 | Several components match | `"Email" names 2 components: c3 text-field Email (Billing), c9 text-field Email (Shipping). Use a ref. …` |
 | Two closed places hold it | `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` |
+| Only on a tab not opened | `… It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` |
 | Not in the named place | `No "Go live" in a section or tab named like "Billing".` |
 | `expect` doesn't match | `Total (c8) is "$59.00", not "$49.00".` |
 | `expect` on a private value | `Password (c2) is private, so expect can't check it.` |
