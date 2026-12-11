@@ -95,13 +95,17 @@ A snapshot stays small on purpose:
 - A component is one entry. A select does not also list its trigger button, and a number field does not list its stepper buttons.
 - Lists show their choices when there are 10 or fewer. Longer lists report `itemCount`; read them with `query({within})`.
 - A page with more than 100 components is cut off, fields first, with a final entry that says how many were left out.
-- Disabled, invalid, required, and read-only state is included only when it is true.
+- Disabled, invalid, required, and read-only state is included only when it is true. A placeholder is included only while the field is empty.
+- A dialog, drawer, or toast reports its body `text`, without its heading and buttons, which are listed on their own.
+- Anything a person can't reach is left out: content behind an open modal, inside `aria-hidden` or `inert`, or hidden.
+- Two components with the same label each get a `section`, the labelled regions around them, like `"Push"` and `"SMS"`.
+- A page with closed tabs or accordion sections ends with a `closed` entry that names them. Their contents are not listed, but `act` reaches them by label.
 
 Refs stay stable while a component is on the page, so an agent can keep using `c2` across calls.
 
 ## Act on components
 
-`act()` runs steps in order. A step names a component by its `ref` or its label, an action from that component's `actions`, and arguments.
+`act()` runs steps in order. A step names a component by its `ref`, its label, or the text of its table row or list item, an action from that component's `actions`, and arguments.
 
 ```tsx
 const result = await agent.act({
@@ -114,7 +118,57 @@ const result = await agent.act({
 });
 ```
 
-Lists take a choice's label or its value. Popups are handled for you: `press` with a menu item's label opens the menu, presses the item, and lets the menu close. A select opens its list briefly to check that the choice is enabled and not marked, then closes it. Dates and times are ISO text, whatever format the field shows: a date picker or a date range is set without opening its popup.
+Lists take a choice's label or its value. A list that holds one choice refuses a list of them. Popups are handled for you: `press` with a menu item's label opens the menu, presses the item, and lets the menu close. A select opens its list briefly to check that the choice is enabled and not marked, then closes it and leaves focus where it was. Dates and times are ISO text, whatever format the field shows: a date picker or a date range is set without opening its popup.
+
+A button takes its own text with `press`, so a row's text and a button's text reach the button on that row:
+
+```tsx
+await agent.act({steps: [{ref: "Jane Doe", action: "press", args: ["Remove"]}]});
+```
+
+A `setValue`, `setChecked`, `setOpen`, `setPressed`, `clear`, or `toggle` step must change what it sets. When the app keeps the old value, such as a controlled field that ignores the change, the step fails with `didn't take: it is still "europe"`. The bridge waits a moment first, for an app that takes a change after a fetch. A step that asks for the value the component already has succeeds, and its `result` says so. Fields are also checked before anything is typed: text longer than a field's `maxLength`, an object for a text field, or anything but a number for a number field or slider is refused.
+
+### Reach what is behind a tab or section
+
+A step can name a component inside a closed accordion section or on another tab. When the label isn't on the page, the bridge opens each closed section, then each other tab, to look for it, and closes them again. It then opens the one place that holds it and runs the step there:
+
+```tsx
+await agent.act({
+  steps: [
+    {ref: "Recovery email", action: "setValue", args: ["ada@example.com"]}, // in the closed Security section
+    {ref: "Slack > Deploy failures", action: "setChecked", args: [true]}, // on the Slack tab
+  ],
+});
+```
+
+Put the place first, with `>`, when two places hold the same label. `"Slack Deploy failures"` also works when "Deploy failures" is a whole label. A label that two closed places hold is refused, not guessed: `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` A name that nothing holds fails with a list of what the closed places hold.
+
+Opening a place to look is a step of its own, so `allow` is asked first, and a refusal leaves that place closed. Places marked with `data-agent-confirm`, and tabs whose selection would cross a marked tab, are never opened to look. A step's `changes` include the tab or section it opened.
+
+<Callout type="warning">
+  Looking behind tabs switches tabs and back. A tab panel that unmounts when hidden loses what was typed into it and not saved. Keep form state above the tabs, or keep panels mounted with `shouldForceMount`.
+</Callout>
+
+### Check a value before you save
+
+`expect` checks a component without changing it. It passes when the component's value, that value's label, or its label or row text matches. When it doesn't, the step fails and the steps after it don't run, so a save at the end runs only on the page you expected:
+
+```tsx
+await agent.act({
+  steps: [
+    {ref: "Plan", action: "setValue", args: ["Pro"]},
+    {ref: "Total", action: "expect", args: ["$49.00"]},
+    {ref: "Confirm", action: "press"},
+  ],
+});
+// {ok: false, error: {step: 1, message: 'Total (c8) is "$59.00", not "$49.00".'}, …}
+```
+
+Every component takes `expect`, even when its `actions` don't list it. It asks no `allow`, and it refuses to check a private value.
+
+### Check the call
+
+`act` checks the call's shape before it runs a step. A step with no `ref` or `action`, an unknown key, `args` that is not a list, or a set or `expect` step with no `args` fails with what to send instead.
 
 The result says what happened, so the agent rarely needs a second snapshot:
 
@@ -143,21 +197,21 @@ When a step fails, `act` stops. Earlier steps stay applied, `ok` is `false`, and
 | Component | Actions |
 | --- | --- |
 | `text-field`, `textarea`, `input`, `search-field`, `number-field`, `color-field`, `input-otp` | `setValue(text)`, `clear()` |
-| `select`, `autocomplete`, `list-box`, `radio-group`, `tabs` | `setValue(labelOrValue)`. Multiple selection takes several arguments. Select adds `clear()` when it has a clear button. |
-| `combo-box` | `setValue(label)`, `clear()` |
+| `select`, `autocomplete`, `list-box`, `radio-group`, `tabs` | `setValue(labelOrValue)`. Multiple selection takes several arguments or one list. Select adds `clear()` when it has a clear button. A single-selection `ToggleButtonGroup` is a `radio-group` whose values are its buttons' labels. |
+| `combo-box` | `setValue(label)`, `clear()`. None when it is read-only. With `selectionMode="multiple"`, `setValue` takes every item to hold, as several arguments or one list: it adds the missing ones and takes out the rest. |
 | `checkbox`, `switch`, `radio` | `setChecked(boolean)`, `toggle()` |
-| `slider` | `setValue(number)` |
+| `slider` | `setValue(number)`, committed as the end of a drag, so `onChangeEnd` runs |
 | `date-field`, `date-picker` | `setValue("2026-03-01")`, or `"2026-03-01T09:30"` when the field has a time |
-| `date-range-picker` | `setValue({start: "2026-04-02", end: "2026-04-09"})` |
+| `date-range-picker` | `setValue({start: "2026-04-02", end: "2026-04-09"})`, or `["2026-04-02", "2026-04-09"]`. One date alone is refused. |
 | `time-field` | `setValue("14:05")` |
 | `menu` (a dropdown trigger) | `press(itemLabel)`, `setOpen(boolean)` |
 | `accordion`, `disclosure` | `setOpen(boolean)`, `press()` |
 | `toggle-button` | `setPressed(boolean)`, `press()` |
-| `button`, `link` | `press()` |
+| `button`, `link` | `press()`, or `press(ownText)` |
 | `modal`, `alert-dialog`, `drawer`, `sheet`, `popover`, `toast` | `close()` |
 | `alert`, `status` | Read only |
 
-Always trust the `actions` array in the snapshot over this table: a read-only field lists none, and a disabled component refuses every action.
+Every component also takes `expect(value)`. Always trust the `actions` array in the snapshot over this table: a read-only field lists none, and a disabled component refuses every action.
 
 ## Find things without a snapshot
 
@@ -172,9 +226,17 @@ await agent.query({text: "billing"});
 
 // Every component of one kind
 await agent.query({kind: "switch"});
+
+// The next 50 choices of a long list
+await agent.query({within: "Country", from: 50});
+
+// Also what closed tabs and sections hold
+await agent.query({text: "deploy", closed: true});
 ```
 
-`text` matches whole words, ignoring case and accents. Results are capped at 50, with a count of the rest.
+`text` matches whole words, ignoring case and accents. `within` returns up to 50 choices and other queries up to 100 components, each with a count of the rest.
+
+With `closed: true`, the bridge opens each closed section and tab, reads it, and closes it again, as `act` does when it looks. What it found comes back with `offPage: true` and the `section` it is in, and its `ref` reaches it in a later step. Without `text` or `kind`, each closed place shows its first 3 rows.
 
 ## Permissions
 
@@ -199,13 +261,23 @@ const agent = createAgent({
 
 Without `allow`, every action runs except those that need confirmation.
 
+### Cancel a call
+
+Pass a `signal` to stop a call, for example when the person closes the chat. A step waiting on `allow` fails as cancelled and its `allow` gets an aborted `signal`, later steps don't run, and a call still waiting behind another settles at once without running.
+
+```tsx
+const controller = new AbortController();
+const result = await agent.act({steps}, {signal: controller.signal});
+// {ok: false, error: {step: 0, message: "press on Delete project was cancelled."}, …}
+```
+
 ### Mark the markup
 
 Add these attributes to any element. They apply to everything inside it.
 
 | Attribute | Effect |
 | --- | --- |
-| `data-agent-confirm="Deletes the project"` | Steps on it need a person. `allow` receives the text as `action.confirm`. With no `allow`, the step is refused and the agent is told to ask the person. |
+| `data-agent-confirm="Deletes the project"` | Steps on it need a person. `allow` receives the text as `action.confirm`. With no `allow`, the step is refused and the agent is told to ask the person. On a list item, menu item, radio, or tab, it applies when a step chooses that item and when a step takes it out of the value. |
 | `data-agent-hidden` | The agent never sees it, and cannot act on it. |
 | `data-agent-secret` | The agent sees the field and can fill it, but never reads its value. |
 
@@ -225,6 +297,8 @@ Add these attributes to any element. They apply to everything inside it.
 ```
 
 Password fields, one-time codes, and credit card fields are secret without any attribute. Their value shows as `"[redacted]"`.
+
+A mark on an item inside a popup is read from the open list. When a list renders only some of its items, such as a virtualized or filtered one, put the mark on the trigger or on an element around the component as well.
 
 ### Tell agent changes from the person's
 
@@ -308,7 +382,7 @@ const unregister = registerTools(agent, {
 });
 ```
 
-`allow` is required here. You did not write the browser's agent, so state what it may do. It runs after the agent's own `allow`. Pass `prefix` when the page registers other tools with the same names.
+`allow` is required here. You did not write the browser's agent, so state what it may do. It runs after the agent's own `allow`, and a step it refuses fails with `The app doesn't allow …`, even on a marked control: only the agent's own `allow` speaks for the person. When the browser cancels a call, the call is cancelled as [above](#cancel-a-call), and a call that fails is answered as a failed result rather than thrown. Pass `prefix` when the page registers other tools with the same names.
 
 ## Good labels make a good agent
 
@@ -321,6 +395,7 @@ The bridge sees what assistive technology sees. A component with a clear accessi
 ## Limits
 
 - Dates and times are read and written in the Gregorian calendar.
+- A combo box that holds several items reads them from its list, which only renders while it is open. Until the bridge has seen the list, its value is the text `ComboBox.Value` shows.
 - Rich text editors and other `contenteditable` regions are not covered. Wrap them with `useAgentComponent`.
 - Canvas content, drag and drop, and file uploads are out of scope.
 - The bridge needs a rendered page. It is not available during server rendering.

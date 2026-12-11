@@ -95,13 +95,17 @@ agent.snapshot();
 - 一个组件对应一个条目。选择器不会另外列出它的触发按钮，数字输入框也不会列出它的步进按钮。
 - 选项不超过 10 个的列表会显示其选项。更长的列表只报告 `itemCount`；用 `query({within})` 读取它们。
 - 组件超过 100 个的页面会被截断，字段优先保留，最后一个条目会说明省略了多少个。
-- 禁用、无效、必填和只读状态仅在为 true 时才会包含。
+- 禁用、无效、必填和只读状态仅在为 true 时才会包含。占位文本只在字段为空时包含。
+- 对话框、抽屉或 toast 会报告其正文 `text`，不包含标题和按钮，它们会单独列出。
+- 用户无法触及的内容都会被排除：打开的模态框后面的内容、位于 `aria-hidden` 或 `inert` 中的内容，以及隐藏的内容。
+- 标签相同的两个组件各自带有 `section`，即它们外围带标签的区域，例如 `"Push"` 和 `"SMS"`。
+- 页面上有已关闭的标签页或手风琴区块时，最后会有一个 `closed` 条目列出它们的名称。其中的内容不会列出，但 `act` 可以按标签找到它们。
 
 只要组件还在页面上，ref 就保持稳定，因此智能体可以在多次调用之间持续使用 `c2`。
 
 ## 操作组件
 
-`act()` 按顺序执行步骤。每个步骤通过 `ref` 或标签指定一个组件，并给出该组件 `actions` 中的一个操作以及参数。
+`act()` 按顺序执行步骤。每个步骤通过 `ref`、标签或所在表格行、列表项的文本指定一个组件，并给出该组件 `actions` 中的一个操作以及参数。
 
 ```tsx
 const result = await agent.act({
@@ -114,7 +118,57 @@ const result = await agent.act({
 });
 ```
 
-列表接受选项的标签或值。弹出层会替你处理：带上菜单项标签的 `press` 会打开菜单、按下该项，并让菜单关闭。选择器会短暂打开列表，确认该选项未被禁用且没有标记，然后再关闭。无论字段以何种格式显示，日期和时间都使用 ISO 文本：日期选择器或日期范围无需打开弹出层即可设置。
+列表接受选项的标签或值。只能选一个选项的列表会拒绝传入列表。弹出层会替你处理：带上菜单项标签的 `press` 会打开菜单、按下该项，并让菜单关闭。选择器会短暂打开列表，确认该选项未被禁用且没有标记，然后再关闭，并让焦点留在原处。无论字段以何种格式显示，日期和时间都使用 ISO 文本：日期选择器或日期范围无需打开弹出层即可设置。
+
+按钮的 `press` 接受它自己的文本，所以用行的文本加按钮的文本就能找到那一行上的按钮：
+
+```tsx
+await agent.act({steps: [{ref: "Jane Doe", action: "press", args: ["Remove"]}]});
+```
+
+`setValue`、`setChecked`、`setOpen`、`setPressed`、`clear` 或 `toggle` 步骤必须改变它所设置的状态。当应用保留了旧值时，例如一个忽略这次更改的受控字段，该步骤会以 `didn't take: it is still "europe"` 失败。桥接层会先稍等片刻，以便应用在请求完成后再接受更改。如果步骤要设置的值组件已经拥有，该步骤会成功，并在 `result` 中说明。字段也会在输入任何内容之前进行检查：超过字段 `maxLength` 的文本、传给文本字段的对象，以及传给数字字段或滑块的非数字都会被拒绝。
+
+### 找到标签页或区块后面的组件
+
+步骤可以指定位于已关闭手风琴区块中或其他标签页上的组件。当页面上没有该标签时，桥接层会依次打开每个已关闭的区块，然后是其他每个标签页来查找它，并再关闭它们。之后它会打开唯一包含该组件的位置，并在那里执行该步骤：
+
+```tsx
+await agent.act({
+  steps: [
+    {ref: "Recovery email", action: "setValue", args: ["ada@example.com"]}, // 在已关闭的 Security 区块中
+    {ref: "Slack > Deploy failures", action: "setChecked", args: [true]}, // 在 Slack 标签页上
+  ],
+});
+```
+
+当两个位置有相同的标签时，用 `>` 把位置写在前面。当 "Deploy failures" 是完整标签时，`"Slack Deploy failures"` 也可以。两个已关闭位置都有的标签会被拒绝，而不是猜测：`"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` 找不到的名称会失败，并列出已关闭位置中的内容。
+
+为查找而打开一个位置本身就是一个步骤，所以会先询问 `allow`，被拒绝的位置保持关闭。带有 `data-agent-confirm` 标记的位置，以及切换时会经过已标记标签页的标签页，永远不会为查找而打开。步骤的 `changes` 会包含它打开的标签页或区块。
+
+<Callout type="warning">
+  在标签页后面查找时会切换标签页再切换回来。隐藏时会卸载的标签面板会丢失其中已输入但未保存的内容。请把表单状态放在标签页之上，或用 `shouldForceMount` 让面板保持挂载。
+</Callout>
+
+### 保存前检查值
+
+`expect` 检查组件而不改变它。当组件的值、该值的标签，或组件的标签或行文本匹配时通过。不匹配时该步骤失败，后续步骤不会执行，因此最后的保存只会在你预期的页面状态下执行：
+
+```tsx
+await agent.act({
+  steps: [
+    {ref: "Plan", action: "setValue", args: ["Pro"]},
+    {ref: "Total", action: "expect", args: ["$49.00"]},
+    {ref: "Confirm", action: "press"},
+  ],
+});
+// {ok: false, error: {step: 1, message: 'Total (c8) is "$59.00", not "$49.00".'}, …}
+```
+
+每个组件都接受 `expect`，即使它的 `actions` 没有列出。它不会询问 `allow`，并拒绝检查保密的值。
+
+### 检查调用
+
+`act` 会在执行任何步骤之前检查调用的结构。缺少 `ref` 或 `action`、包含未知键、`args` 不是列表，或没有 `args` 的设置类步骤和 `expect` 步骤都会失败，并说明应该传入什么。
 
 结果会说明发生了什么，因此智能体很少需要再取一次快照：
 
@@ -143,21 +197,21 @@ const result = await agent.act({
 | 组件 | 操作 |
 | --- | --- |
 | `text-field`、`textarea`、`input`、`search-field`、`number-field`、`color-field`、`input-otp` | `setValue(text)`、`clear()` |
-| `select`、`autocomplete`、`list-box`、`radio-group`、`tabs` | `setValue(labelOrValue)`。多选时接受多个参数。Select 带有清除按钮时还会提供 `clear()`。 |
-| `combo-box` | `setValue(label)`、`clear()` |
+| `select`、`autocomplete`、`list-box`、`radio-group`、`tabs` | `setValue(labelOrValue)`。多选时接受多个参数或一个列表。Select 带有清除按钮时还会提供 `clear()`。单选的 `ToggleButtonGroup` 是一个 `radio-group`，其值为各按钮的标签。 |
+| `combo-box` | `setValue(label)`、`clear()`。只读时没有操作。设置 `selectionMode="multiple"` 时，`setValue` 接受要保留的所有选项，可以是多个参数或一个列表：它会添加缺少的选项并移除其余选项。 |
 | `checkbox`、`switch`、`radio` | `setChecked(boolean)`、`toggle()` |
-| `slider` | `setValue(number)` |
+| `slider` | `setValue(number)`，以拖动结束的方式提交，因此会触发 `onChangeEnd` |
 | `date-field`、`date-picker` | `setValue("2026-03-01")`，字段包含时间时为 `"2026-03-01T09:30"` |
-| `date-range-picker` | `setValue({start: "2026-04-02", end: "2026-04-09"})` |
+| `date-range-picker` | `setValue({start: "2026-04-02", end: "2026-04-09"})`，或 `["2026-04-02", "2026-04-09"]`。只传一个日期会被拒绝。 |
 | `time-field` | `setValue("14:05")` |
 | `menu`（下拉菜单触发器） | `press(itemLabel)`、`setOpen(boolean)` |
 | `accordion`、`disclosure` | `setOpen(boolean)`、`press()` |
 | `toggle-button` | `setPressed(boolean)`、`press()` |
-| `button`、`link` | `press()` |
+| `button`、`link` | `press()`，或 `press(ownText)` |
 | `modal`、`alert-dialog`、`drawer`、`sheet`、`popover`、`toast` | `close()` |
 | `alert`、`status` | 只读 |
 
-请始终以快照中的 `actions` 数组为准，而不是这张表：只读字段不会列出任何操作，被禁用的组件会拒绝所有操作。
+每个组件还接受 `expect(value)`。请始终以快照中的 `actions` 数组为准，而不是这张表：只读字段不会列出任何操作，被禁用的组件会拒绝所有操作。
 
 ## 无需快照即可查找
 
@@ -172,9 +226,17 @@ await agent.query({text: "billing"});
 
 // 某一类型的所有组件
 await agent.query({kind: "switch"});
+
+// 长列表的下一批 50 个选项
+await agent.query({within: "Country", from: 50});
+
+// 同时包含已关闭的标签页和区块中的内容
+await agent.query({text: "deploy", closed: true});
 ```
 
-`text` 按整词匹配，忽略大小写和重音符号。结果最多返回 50 条，并附带其余结果的数量。
+`text` 按整词匹配，忽略大小写和重音符号。`within` 最多返回 50 个选项，其他查询最多返回 100 个组件，并都附带其余结果的数量。
+
+使用 `closed: true` 时，桥接层会打开每个已关闭的区块和标签页，读取其内容，然后再关闭，就像 `act` 查找时那样。找到的组件带有 `offPage: true` 和所在的 `section`，后续步骤可以通过它的 `ref` 找到它。没有 `text` 或 `kind` 时，每个已关闭的位置只显示前 3 行。
 
 ## 权限
 
@@ -199,13 +261,23 @@ const agent = createAgent({
 
 未提供 `allow` 时，除需要确认的操作外，所有操作都会执行。
 
+### 取消调用
+
+传入 `signal` 即可停止一次调用，例如在用户关闭聊天时。正在等待 `allow` 的步骤会以已取消失败，它的 `allow` 会收到已中止的 `signal`，后续步骤不会执行，仍在排队等待的调用会立即结束而不执行。
+
+```tsx
+const controller = new AbortController();
+const result = await agent.act({steps}, {signal: controller.signal});
+// {ok: false, error: {step: 0, message: "press on Delete project was cancelled."}, …}
+```
+
 ### 在标记中添加属性
 
 可以把这些属性添加到任意元素上。它们对该元素内部的所有内容生效。
 
 | 属性 | 效果 |
 | --- | --- |
-| `data-agent-confirm="Deletes the project"` | 对它执行的步骤需要由用户确认。`allow` 会以 `action.confirm` 收到这段文本。未提供 `allow` 时，该步骤会被拒绝，并告知智能体去询问用户。 |
+| `data-agent-confirm="Deletes the project"` | 对它执行的步骤需要由用户确认。`allow` 会以 `action.confirm` 收到这段文本。未提供 `allow` 时，该步骤会被拒绝，并告知智能体去询问用户。用在列表项、菜单项、单选按钮或标签页上时，步骤选中该项以及把它从值中移除时都会生效。 |
 | `data-agent-hidden` | 智能体永远看不到它，也无法操作它。 |
 | `data-agent-secret` | 智能体能看到该字段并可以填写，但永远读不到它的值。 |
 
@@ -225,6 +297,8 @@ const agent = createAgent({
 ```
 
 密码字段、一次性验证码和信用卡字段无需任何属性即为保密。它们的值显示为 `"[redacted]"`。
+
+弹出层中选项上的标记是从打开的列表中读取的。当列表只渲染部分选项时，例如虚拟化或已过滤的列表，请同时把标记加在触发器或组件外层的元素上。
 
 ### 区分智能体的更改与用户的更改
 
@@ -308,7 +382,7 @@ const unregister = registerTools(agent, {
 });
 ```
 
-`allow` 在这里是必填的。浏览器的智能体不是你编写的，所以要明确说明它可以做什么。它在智能体实例自身的 `allow` 之后运行。当页面注册了其他同名工具时，请传入 `prefix`。
+`allow` 在这里是必填的。浏览器的智能体不是你编写的，所以要明确说明它可以做什么。它在智能体实例自身的 `allow` 之后运行，被它拒绝的步骤会以 `The app doesn't allow …` 失败，即使目标带有标记也是如此：只有智能体实例自身的 `allow` 代表用户。浏览器取消调用时，调用会像[上文](#取消调用)那样被取消；失败的调用会以失败结果返回，而不是抛出错误。当页面注册了其他同名工具时，请传入 `prefix`。
 
 ## 好标签成就好智能体
 
@@ -321,6 +395,7 @@ const unregister = registerTools(agent, {
 ## 限制
 
 - 日期和时间以公历读写。
+- 可选多个选项的组合框从其列表读取选项，而列表只在打开时渲染。在桥接层看到列表之前，它的值是 `ComboBox.Value` 显示的文本。
 - 富文本编辑器和其他 `contenteditable` 区域不在支持范围内。请用 `useAgentComponent` 包装它们。
 - Canvas 内容、拖放和文件上传不在支持范围内。
 - 桥接层需要已渲染的页面。它在服务端渲染期间不可用。
