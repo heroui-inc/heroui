@@ -1,0 +1,289 @@
+---
+title: Agent Bridge Reference
+description: Every function, option, and type in @heroui/react/agent
+---
+
+Everything on this page is imported from `@heroui/react/agent`. For a walkthrough, start with the [Agent Bridge](/docs/react/getting-started/agent-bridge) guide.
+
+```tsx
+import {
+  createAgent,
+  agentTools,
+  callAgentTool,
+  registerTools,
+  useAgentComponent,
+  registerAgentComponent,
+  getChangeSource,
+} from "@heroui/react/agent";
+```
+
+## createAgent
+
+```tsx
+const agent = createAgent(options?);
+```
+
+Creates a bridge to the page. Call it in the browser.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow` | `(action: AgentAction, context: {signal: AbortSignal}) => boolean \| Promise<boolean>` | Allow all, except steps that need confirmation | Decides whether a resolved action may run. |
+| `timeout` | `number` | `300000` | How long a step waits for `allow`, in milliseconds. The `signal` aborts when it runs out, and the step fails. |
+| `root` | `Element \| (() => Element \| null \| undefined)` | `document` | Limits the bridge to part of the page. |
+
+It returns an `Agent` with four methods.
+
+### agent.snapshot
+
+```tsx
+agent.snapshot(): AgentComponent[]
+```
+
+Lists the components on the page in page order. At most 100 are returned; when there are more, an entry with `component: "more"` and a `more` count follows them. A page with closed tabs or accordion sections ends with an entry `{ref: "closed", component: "closed", closed, note}`, where `closed` names them.
+
+### agent.act
+
+```tsx
+agent.act(input: {steps: AgentStep[]}, options?: AgentActOptions): Promise<AgentActResult>
+```
+
+Runs steps in order and stops at the first failure. Earlier steps stay applied. Calls are queued, so two `act` calls never interleave.
+
+Before any step runs, the call's shape is checked: each step needs a `ref` and an `action`, takes no other keys, and passes `args` as a list. A set step and an `expect` step need at least one argument.
+
+A step whose component isn't on the page looks for it behind closed places: each closed accordion or disclosure section first, then each other tab, one level of places inside places deep, at most 24 in all. Each is opened as the agent, after `allow` agrees, and closed again. When exactly one place holds the component, that place opens and the step runs there. A tab is opened to look only when every tab of its list has its panel in the page (`shouldForceMount`), or when the step's ref names the tab, like `"Slack > Digest"` or `"Slack Digest"`: leaving a panel that unmounts loses what was typed in it. A place marked with `data-agent-confirm` is never opened to look, nor is any other tab of a list whose shown tab is marked.
+
+An `expect` step changes nothing and asks no `allow`. It passes when the component's value, the label of that value, or the component's label or row text matches its argument, and fails otherwise, so the steps after it don't run.
+
+A set step (`setValue`, `setChecked`, `setOpen`, `setPressed`, `clear`, `toggle`) must change the state it sets. If the state is unchanged after about a second, the step fails, unless it already held what the step asked for: then the step succeeds and its `result` says so. A custom action that returns `false` and changes nothing fails too.
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `allow` | `AgentAllow` | Decides each step of this call, after the agent's own `allow`. A refusal reads as the app's, not the person's. |
+| `signal` | `AbortSignal` | Cancels the call. A step waiting on `allow` fails as cancelled, later steps don't run, and a call still waiting for its turn settles at once without running. |
+
+### agent.query
+
+```tsx
+agent.query(input: AgentQuery, options?: AgentActOptions): Promise<AgentComponent[] | {error: string}>
+```
+
+Finds components, or the choices of one list. `within` returns at most 50 choices, with `more` counting the rest. Other queries return at most 100 components, followed by a `more` entry. `options` decides the steps that open closed places for `closed: true`, as for `act`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | Words to look for in labels, groups, rows, and list choices. Matches whole words, ignoring case and accents. |
+| `within` | `string` | Ref or label of one list. Returns its choices, filtered by `text`. |
+| `kind` | `string` | Keeps one kind of component, such as `"select"`. |
+| `from` | `number` | With `within`, how many choices to skip, to page through a long list. |
+| `closed` | `boolean` | Also opens each closed section, and each tab whose panels stay in the page, lists what it holds with `offPage: true` and its `section`, and closes it again. Without `text` or `kind`, each place shows its first 3 rows. Tabs left closed are named in a last `closed` entry. |
+
+### agent.subscribe
+
+```tsx
+agent.subscribe(listener: (change: AgentChange) => void): () => void
+```
+
+Reports changes to `value`, `checked`, `open`, and `pressed`, whoever made them. Returns a function that stops the subscription.
+
+## Tools for models
+
+### agentTools
+
+An array of three tool definitions, in this order: `act`, `query`, and `snapshot`. Each has a `name`, a `description`, an `inputSchema` (JSON Schema), and `annotations`. The `act` description asks the model to do a whole task in one call, with the save as the last step, and shows an example.
+
+| Tool | `readOnlyHint` | `consequentialHint` | `untrustedContentHint` |
+| --- | --- | --- | --- |
+| `act` | `false` | `true` | `true` |
+| `query` | `true` | | `true` |
+| `snapshot` | `true` | | `true` |
+
+### callAgentTool
+
+```tsx
+callAgentTool(agent: Agent, name: string, input: unknown, options?: AgentActOptions): Promise<unknown>
+```
+
+Runs one tool call from a model and returns its output. `options` is passed to `act`. Throws for a name other than `snapshot`, `act`, or `query`.
+
+### registerTools
+
+```tsx
+registerTools(agent: Agent, options: {allow: AgentAllow; prefix?: string}): () => void
+```
+
+Publishes the three tools to the browser's agent through WebMCP (`document.modelContext` or `navigator.modelContext`). Does nothing where WebMCP is missing. Returns a function that removes the tools.
+
+A tool call's `signal` from the browser cancels it. A call that throws is answered as a failed one: `{ok: false, error: {step: 0, message}}` for `act`, `{error}` for the others.
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `allow` | `AgentAllow` | Required. Decides each step the browser's agent asks for. A refusal reads `The app doesn't allow …`, even on a marked control. |
+| `prefix` | `string` | Prefix for the tool names, such as `"settings_"`. |
+
+## Custom components
+
+### useAgentComponent
+
+```tsx
+useAgentComponent(ref: RefObject<Element | null>, options: AgentComponentOptions): void
+```
+
+Describes a component you built to the bridge. The options are read fresh on every snapshot, so `state` always sees the current render.
+
+### registerAgentComponent
+
+```tsx
+registerAgentComponent(element: Element, options: AgentComponentOptions | (() => AgentComponentOptions)): () => void
+```
+
+The same, without React. Returns a function that removes the component.
+
+### AgentComponentOptions
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `component` | `string` | Required. The kind reported in snapshots, such as `"rating"`. |
+| `label` | `string` | Accessible name. Defaults to the element's own. |
+| `state` | `() => Record<string, unknown>` | Current state. `value`, `checked`, `open`, and `pressed` are tracked for changes. |
+| `actions` | `Record<string, (...args) => unknown>` | Methods an agent may call. A returned value is passed back as the step's `result`. |
+| `items` | `() => AgentItem[]` | Choices, when the component is a list. |
+| `closed` | `boolean` | The value is always one of `items`. Other values are refused, and labels are resolved to values. |
+| `secret` | `boolean` | The value is never shown to the agent. |
+| `shown` | `() => boolean` | Whether the agent sees the component right now. |
+| `exposeChildren` | `boolean` | Also list the controls inside the element. By default they are part of the component. |
+
+## getChangeSource
+
+```tsx
+getChangeSource(): "agent" | "user"
+```
+
+Returns `"agent"` while a handler runs for a bridge action. Read it synchronously inside the handler; after an `await` it is `"user"` again.
+
+## Markup attributes
+
+| Attribute | Effect |
+| --- | --- |
+| `data-agent-confirm="reason"` | Steps on the element, or anything inside it, need a person. The text reaches `allow` as `action.confirm`. On an item, it applies when a step chooses the item and when a step takes it out of the value. |
+| `data-agent-hidden` | The element and everything inside it is kept from the agent. |
+| `data-agent-secret` | Values inside can be set but never read. They show as `"[redacted]"`. |
+
+Password inputs, inputs with a credit card or one-time-code `autocomplete`, and `InputOTP` are secret without the attribute. Content inside `aria-hidden="true"` or `inert` is left out as `data-agent-hidden` content is.
+
+## Types
+
+### AgentComponent
+
+One entry of a snapshot or query result.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ref` | `string` | Stable while the component stays on the page, such as `"c3"`. |
+| `component` | `string` | The kind, such as `"select"` or a custom name. |
+| `label` | `string` | Accessible name. |
+| `group` | `string` | Label of the fieldset or group around it. |
+| `row` | `string` | Text of the table row or list item around it. |
+| `section` | `string` | The labelled regions around it, outside in, like `"Notifications > Email"`. Included when another component has the same kind, label, and row, and on components read behind a closed place. |
+| `offPage` | `boolean` | True for a component read behind a closed place by `query({closed: true})`. A step reaches it by its `ref`. |
+| `value` | `unknown` | Current value. Dates and times are ISO text. |
+| `checked` | `boolean \| "mixed"` | For checkboxes, switches, and radios. |
+| `open` | `boolean` | For menus, accordions, disclosures, and dialogs. |
+| `pressed` | `boolean` | For toggle buttons. |
+| `items` | `AgentItem[]` | Choices, when there are 10 or fewer. |
+| `itemCount` | `number` | How many choices exist when they are not listed. |
+| `description` | `string` | Help and error text connected to the component. |
+| `text` | `string` | Visible text of an alert or status, or the body of a dialog or toast without its heading and buttons, up to 1500 characters. |
+| `placeholder` | `string` | Included while the field is empty. |
+| `href`, `min`, `max`, `step` | | Included when the component has them. |
+| `multiple`, `required`, `readOnly`, `invalid`, `disabled` | `boolean` | Included only when true. A combo box with `multiple` has the labels of its items as `value`. |
+| `confirm` | `string` | Text of a `data-agent-confirm` mark. |
+| `note` | `string` | Extra guidance for the agent, such as the `{start, end}` a date range takes. |
+| `actions` | `string[]` | Action names available right now. |
+
+Custom components may add their own state keys.
+
+### AgentItem
+
+```tsx
+{value: string; label: string; disabled?: boolean}
+```
+
+### AgentStep
+
+```tsx
+{ref: string; action: string; args?: unknown[]}
+```
+
+`ref` is a ref from a snapshot, or words from the component's label. Whole words are matched, ignoring case and accents, against the label, the group, and the text of the table row or list item around the component, then the component kind, then a place written before a whole label, like `"Slack Digest"`. Put a place first with `>`, like `"Billing > Auto renew"`, to name the component within that tab, section, labelled region, or component around it. When several components match a `press`, its argument picks the button with that text, so `{ref: "Jane Doe", action: "press", args: ["Remove"]}` presses the Remove button on Jane Doe's row. When several components still match, the step fails and lists them with their refs.
+
+### AgentActOptions
+
+```tsx
+{allow?: AgentAllow; signal?: AbortSignal}
+```
+
+### AgentAction
+
+What `allow` receives.
+
+```tsx
+{ref: string; component: string; label?: string; action: string; args: unknown[]; confirm?: string}
+```
+
+### AgentActResult
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `ok` | `boolean` | Whether every step ran. |
+| `error` | `{step: number; message: string}` | The failing step and why. |
+| `steps` | `AgentStepResult[]` | Steps that ran: `{step, ref, result?, changes}`. `result` is a custom action's return value, or a note that a set step found the value already there. |
+| `values` | `Record<string, unknown>` | Current field values, keyed by ref and label, such as `"c1 Project name"`. |
+| `appeared` | `AgentComponent[]` | Components that appeared during the call and are still on the page. |
+| `gone` | `string[]` | Refs of components that left the page. |
+
+### AgentChange
+
+```tsx
+{
+  ref: string;
+  component: string;
+  label?: string;
+  key: string; // "value" | "checked" | "open" | "pressed"
+  previous: unknown;
+  value: unknown;
+  source: "agent" | "user";
+}
+```
+
+## Error messages
+
+Errors are written for the model, with what to do next.
+
+| Situation | Message |
+| --- | --- |
+| No component matches | `No component "Regoin" on the page. Behind what is closed: Billing: Auto renew, Download. Take a snapshot to see what is there.` |
+| Several components match | `"Email" names 2 components: c3 text-field Email (Billing), c9 text-field Email (Shipping). Use a ref. …` |
+| Two closed places hold it | `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` |
+| Only on a tab not opened | `… It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` |
+| Not in the named place | `No "Go live" in a section or tab named like "Billing".` |
+| `expect` doesn't match | `Total (c8) is "$59.00", not "$49.00".` |
+| `expect` on a private value | `Password (c2) is private, so expect can't check it.` |
+| Malformed step | `Step 2 needs a ref: a component's ref from snapshot, or its label.` |
+| Choice not in a list | `No item "Mars" in Region. Its items: United States, Europe, Asia.` |
+| A list for a one-choice list | `Plan (c5) takes one item, not a list.` |
+| Wrong action | `Save (c4) takes no setValue now. It takes: press.` |
+| Other text for a button | `Save (c4) is a button: press takes no "Remove". Name the button to press in ref.` |
+| The app kept its value | `setValue on Region (c2) didn't take: it is still "europe".` |
+| A custom action changed nothing | `rate on Your rating (c7) changed nothing.` |
+| Disabled | `Save (c4) is disabled.` |
+| Text too long, or not text | `Code takes at most 5 characters, not 6.` / `Code takes text, not object.` |
+| Not a number | `Seats takes a number.` / `Volume takes a number from 0 to 100.` |
+| Refused by the person | `The person said no to "Deletes the project".` |
+| Nobody answered `allow` in time | `Nobody answered within 300s, so the step didn't run. Tell the person it is waiting for them.` |
+| Cancelled | `press on Delete project was cancelled.` |
+| Needs confirmation, no `allow` | `Needs a person: "Deletes the project". Ask them to use "Delete project" themselves.` |
+| Refused by `allow` | `The app doesn't allow press on "Delete project".` |
+| Hidden from agents | `"Recovery code" is kept from agents. Ask the person to do this themselves.` |
+| A date range given one date | `Trip dates setValue takes {start, end}, like {"start": "2026-04-02", "end": "2026-04-09"}.` |
+| Bad date or time | `Due date takes a date such as 2026-01-31.` |

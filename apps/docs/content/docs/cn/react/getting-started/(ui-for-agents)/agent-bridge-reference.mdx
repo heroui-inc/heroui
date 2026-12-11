@@ -1,0 +1,289 @@
+---
+title: Agent Bridge 参考
+description: "@heroui/react/agent 中的全部函数、选项和类型"
+---
+
+本页的所有内容均从 `@heroui/react/agent` 导入。如需循序渐进的讲解，请从 [Agent Bridge](/docs/react/getting-started/agent-bridge) 指南开始。
+
+```tsx
+import {
+  createAgent,
+  agentTools,
+  callAgentTool,
+  registerTools,
+  useAgentComponent,
+  registerAgentComponent,
+  getChangeSource,
+} from "@heroui/react/agent";
+```
+
+## createAgent
+
+```tsx
+const agent = createAgent(options?);
+```
+
+创建一个通往页面的桥接。请在浏览器中调用它。
+
+| 选项 | 类型 | 默认值 | 描述 |
+| --- | --- | --- | --- |
+| `allow` | `(action: AgentAction, context: {signal: AbortSignal}) => boolean \| Promise<boolean>` | 全部允许，需要确认的步骤除外 | 决定解析后的操作是否可以执行。 |
+| `timeout` | `number` | `300000` | 一个步骤等待 `allow` 的时长，单位为毫秒。超时后 `signal` 会中止，该步骤失败。 |
+| `root` | `Element \| (() => Element \| null \| undefined)` | `document` | 将桥接层限定在页面的某一部分。 |
+
+它返回一个带有四个方法的 `Agent`。
+
+### agent.snapshot
+
+```tsx
+agent.snapshot(): AgentComponent[]
+```
+
+按页面顺序列出页面上的组件。最多返回 100 个；超出时，其后跟一个带有 `component: "more"` 和 `more` 计数的条目。页面上有已关闭的标签页或手风琴区块时，最后一个条目为 `{ref: "closed", component: "closed", closed, note}`，其中 `closed` 列出它们的名称。
+
+### agent.act
+
+```tsx
+agent.act(input: {steps: AgentStep[]}, options?: AgentActOptions): Promise<AgentActResult>
+```
+
+按顺序执行步骤，并在第一次失败时停止。此前的步骤保持已应用状态。调用会排队执行，因此两次 `act` 调用永远不会交错。
+
+在执行任何步骤之前，会先检查调用的结构：每个步骤都需要 `ref` 和 `action`，不接受其他键，`args` 必须是列表。设置类步骤和 `expect` 步骤至少需要一个参数。
+
+当步骤的组件不在页面上时，会在已关闭的位置后面查找：先是每个已关闭的手风琴或折叠区块，然后是其他每个标签页，最多深入一层嵌套位置，总共最多 24 个。每个位置都会在 `allow` 同意后以智能体身份打开，再关闭。恰好只有一个位置包含该组件时，会打开该位置并在那里执行步骤。只有当同一列表的每个标签页的面板都在页面中（`shouldForceMount`），或者步骤的 ref 指明了该标签页，例如 `"Slack > Digest"` 或 `"Slack Digest"` 时，才会为查找而打开标签页：离开会卸载的面板会丢失其中输入的内容。带有 `data-agent-confirm` 标记的位置永远不会为查找而打开，当前显示的标签页已标记时，同一列表中的其他标签页也不会。
+
+`expect` 步骤不改变任何内容，也不询问 `allow`。当组件的值、该值的标签，或组件的标签或行文本与参数匹配时通过，否则失败，后续步骤不会执行。
+
+设置类步骤（`setValue`、`setChecked`、`setOpen`、`setPressed`、`clear`、`toggle`）必须改变它所设置的状态。约一秒后状态仍未改变时，该步骤会失败，除非组件原本就是步骤要求的状态：此时步骤成功，并在 `result` 中说明。返回 `false` 且没有改变任何内容的自定义操作同样会失败。
+
+| 选项 | 类型 | 说明 |
+| --- | --- | --- |
+| `allow` | `AgentAllow` | 决定本次调用的每个步骤，在智能体实例自身的 `allow` 之后运行。它的拒绝会被视为应用的拒绝，而不是用户的。 |
+| `signal` | `AbortSignal` | 取消本次调用。正在等待 `allow` 的步骤会以已取消失败，后续步骤不会执行，仍在排队的调用会立即结束而不执行。 |
+
+### agent.query
+
+```tsx
+agent.query(input: AgentQuery, options?: AgentActOptions): Promise<AgentComponent[] | {error: string}>
+```
+
+查找组件，或某个列表的选项。`within` 最多返回 50 个选项，并用 `more` 计数其余部分。其他查询最多返回 100 个组件，其后跟一个 `more` 条目。对于 `closed: true`，`options` 像在 `act` 中一样决定打开已关闭位置的步骤。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| `text` | `string` | 要在标签、分组、行和列表选项中查找的词。按整词匹配，忽略大小写和重音符号。 |
+| `within` | `string` | 某个列表的 ref 或标签。返回其选项，并按 `text` 过滤。 |
+| `kind` | `string` | 只保留某一类型的组件，例如 `"select"`。 |
+| `from` | `number` | 与 `within` 一起使用，表示要跳过的选项数，用于翻阅长列表。 |
+| `closed` | `boolean` | 同时打开每个已关闭的区块，以及面板保持在页面中的每个标签页，用 `offPage: true` 和所在的 `section` 列出其中的内容，然后再关闭。没有 `text` 或 `kind` 时，每个位置只显示前 3 行。未打开的标签页会在最后一个 `closed` 条目中列出。 |
+
+### agent.subscribe
+
+```tsx
+agent.subscribe(listener: (change: AgentChange) => void): () => void
+```
+
+报告 `value`、`checked`、`open` 和 `pressed` 的变化，无论由谁引起。返回一个用于停止订阅的函数。
+
+## 面向模型的工具
+
+### agentTools
+
+由三个工具定义组成的数组，顺序为：`act`、`query` 和 `snapshot`。每个定义都有 `name`、`description`、`inputSchema`（JSON Schema）和 `annotations`。`act` 的描述要求模型在一次调用中完成整个任务，把保存放在最后一步，并附带一个示例。
+
+| 工具 | `readOnlyHint` | `consequentialHint` | `untrustedContentHint` |
+| --- | --- | --- | --- |
+| `act` | `false` | `true` | `true` |
+| `query` | `true` | | `true` |
+| `snapshot` | `true` | | `true` |
+
+### callAgentTool
+
+```tsx
+callAgentTool(agent: Agent, name: string, input: unknown, options?: AgentActOptions): Promise<unknown>
+```
+
+执行来自模型的一次工具调用并返回其输出。`options` 会传给 `act`。名称不是 `snapshot`、`act` 或 `query` 时会抛出错误。
+
+### registerTools
+
+```tsx
+registerTools(agent: Agent, options: {allow: AgentAllow; prefix?: string}): () => void
+```
+
+通过 WebMCP（`document.modelContext` 或 `navigator.modelContext`）把这三个工具发布给浏览器的智能体。在没有 WebMCP 的环境中什么也不做。返回一个用于移除这些工具的函数。
+
+浏览器传来的工具调用 `signal` 可以取消该调用。抛出错误的调用会以失败结果返回：`act` 为 `{ok: false, error: {step: 0, message}}`，其他工具为 `{error}`。
+
+| 选项 | 类型 | 描述 |
+| --- | --- | --- |
+| `allow` | `AgentAllow` | 必填。决定浏览器的智能体请求的每个步骤。它的拒绝显示为 `The app doesn't allow …`，即使目标带有标记也是如此。 |
+| `prefix` | `string` | 工具名称的前缀，例如 `"settings_"`。 |
+
+## 自定义组件
+
+### useAgentComponent
+
+```tsx
+useAgentComponent(ref: RefObject<Element | null>, options: AgentComponentOptions): void
+```
+
+向桥接层描述一个你自己构建的组件。每次快照都会重新读取这些选项，因此 `state` 看到的始终是当前这次渲染。
+
+### registerAgentComponent
+
+```tsx
+registerAgentComponent(element: Element, options: AgentComponentOptions | (() => AgentComponentOptions)): () => void
+```
+
+作用相同，但不依赖 React。返回一个用于移除该组件的函数。
+
+### AgentComponentOptions
+
+| 选项 | 类型 | 描述 |
+| --- | --- | --- |
+| `component` | `string` | 必填。在快照中报告的类型，例如 `"rating"`。 |
+| `label` | `string` | 无障碍名称。默认使用元素自身的名称。 |
+| `state` | `() => Record<string, unknown>` | 当前状态。`value`、`checked`、`open` 和 `pressed` 的变化会被跟踪。 |
+| `actions` | `Record<string, (...args) => unknown>` | 智能体可以调用的方法。返回值会作为该步骤的 `result` 传回。 |
+| `items` | `() => AgentItem[]` | 选项，适用于组件是列表的情况。 |
+| `closed` | `boolean` | 值始终是 `items` 中的一项。其他值会被拒绝，标签会被解析为值。 |
+| `secret` | `boolean` | 值永远不会展示给智能体。 |
+| `shown` | `() => boolean` | 智能体此刻是否能看到该组件。 |
+| `exposeChildren` | `boolean` | 同时列出元素内部的控件。默认情况下它们属于该组件的一部分。 |
+
+## getChangeSource
+
+```tsx
+getChangeSource(): "agent" | "user"
+```
+
+当处理函数因桥接操作而运行时返回 `"agent"`。请在处理函数内同步读取它；在 `await` 之后它会重新变为 `"user"`。
+
+## 标记属性
+
+| 属性 | 效果 |
+| --- | --- |
+| `data-agent-confirm="reason"` | 对该元素或其内部任何内容执行的步骤需要由用户确认。这段文本会作为 `action.confirm` 传给 `allow`。用在选项上时，步骤选中该项以及把它从值中移除时都会生效。 |
+| `data-agent-hidden` | 该元素及其内部的所有内容都对智能体不可见。 |
+| `data-agent-secret` | 内部的值可以被设置，但永远无法读取。它们显示为 `"[redacted]"`。 |
+
+密码输入框、`autocomplete` 为信用卡或一次性验证码的输入框，以及 `InputOTP`，无需该属性即为保密。位于 `aria-hidden="true"` 或 `inert` 中的内容会像 `data-agent-hidden` 的内容一样被排除。
+
+## 类型
+
+### AgentComponent
+
+快照或查询结果中的一个条目。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| `ref` | `string` | 只要组件还在页面上就保持稳定，例如 `"c3"`。 |
+| `component` | `string` | 类型，例如 `"select"` 或某个自定义名称。 |
+| `label` | `string` | 无障碍名称。 |
+| `group` | `string` | 包裹它的 fieldset 或分组的标签。 |
+| `row` | `string` | 包裹它的表格行或列表项的文本。 |
+| `section` | `string` | 包裹它的带标签区域，由外到内，例如 `"Notifications > Email"`。当另一个组件的类型、标签和行都相同时包含，在已关闭位置后面读取的组件上也包含。 |
+| `offPage` | `boolean` | 对 `query({closed: true})` 在已关闭位置后面读取的组件为 true。步骤可以通过它的 `ref` 找到它。 |
+| `value` | `unknown` | 当前值。日期和时间为 ISO 文本。 |
+| `checked` | `boolean \| "mixed"` | 用于复选框、开关和单选框。 |
+| `open` | `boolean` | 用于菜单、手风琴、折叠面板和对话框。 |
+| `pressed` | `boolean` | 用于切换按钮。 |
+| `items` | `AgentItem[]` | 选项，不超过 10 个时列出。 |
+| `itemCount` | `number` | 选项未列出时的选项总数。 |
+| `description` | `string` | 与该组件关联的帮助文本和错误文本。 |
+| `text` | `string` | 警告或状态的可见文本，或对话框、toast 不含标题和按钮的正文，最多 1500 个字符。 |
+| `placeholder` | `string` | 字段为空时包含。 |
+| `href`、`min`、`max`、`step` | | 组件具有这些属性时包含。 |
+| `multiple`、`required`、`readOnly`、`invalid`、`disabled` | `boolean` | 仅在为 true 时包含。带有 `multiple` 的组合框以其选项的标签作为 `value`。 |
+| `confirm` | `string` | `data-agent-confirm` 标记的文本。 |
+| `note` | `string` | 给智能体的额外指引，例如日期范围接受的 `{start, end}`。 |
+| `actions` | `string[]` | 此刻可用的操作名称。 |
+
+自定义组件可以添加它们自己的状态键。
+
+### AgentItem
+
+```tsx
+{value: string; label: string; disabled?: boolean}
+```
+
+### AgentStep
+
+```tsx
+{ref: string; action: string; args?: unknown[]}
+```
+
+`ref` 是来自快照的 ref，或组件标签中的词。匹配按整词进行，忽略大小写和重音符号，比对标签、分组，以及组件所在表格行或列表项的文本，然后是组件类型，再然后是写在完整标签前面的位置，例如 `"Slack Digest"`。用 `>` 把位置写在前面，例如 `"Billing > Auto renew"`，即可指定该标签页、区块、带标签区域或外围组件中的组件。当多个组件匹配一个 `press` 时，它的参数会选出带有该文本的按钮，因此 `{ref: "Jane Doe", action: "press", args: ["Remove"]}` 会按下 Jane Doe 那一行上的 Remove 按钮。仍有多个组件匹配时，该步骤会失败，并列出这些组件及其 ref。
+
+### AgentActOptions
+
+```tsx
+{allow?: AgentAllow; signal?: AbortSignal}
+```
+
+### AgentAction
+
+`allow` 收到的内容。
+
+```tsx
+{ref: string; component: string; label?: string; action: string; args: unknown[]; confirm?: string}
+```
+
+### AgentActResult
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| `ok` | `boolean` | 是否每个步骤都已执行。 |
+| `error` | `{step: number; message: string}` | 失败的步骤及原因。 |
+| `steps` | `AgentStepResult[]` | 已执行的步骤：`{step, ref, result?, changes}`。`result` 是自定义操作的返回值，或说明设置类步骤发现值已是所需值的提示。 |
+| `values` | `Record<string, unknown>` | 当前的字段值，以 ref 和标签为键，例如 `"c1 Project name"`。 |
+| `appeared` | `AgentComponent[]` | 在本次调用期间出现且仍在页面上的组件。 |
+| `gone` | `string[]` | 已离开页面的组件的 ref。 |
+
+### AgentChange
+
+```tsx
+{
+  ref: string;
+  component: string;
+  label?: string;
+  key: string; // "value" | "checked" | "open" | "pressed"
+  previous: unknown;
+  value: unknown;
+  source: "agent" | "user";
+}
+```
+
+## 错误消息
+
+错误消息是写给模型看的，并说明下一步该怎么做。
+
+| 情况 | 消息 |
+| --- | --- |
+| 没有匹配的组件 | `No component "Regoin" on the page. Behind what is closed: Billing: Auto renew, Download. Take a snapshot to see what is there.` |
+| 多个组件匹配 | `"Email" names 2 components: c3 text-field Email (Billing), c9 text-field Email (Shipping). Use a ref. …` |
+| 两个已关闭位置都有它 | `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` |
+| 只在未打开的标签页上 | `… It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` |
+| 不在指定的位置中 | `No "Go live" in a section or tab named like "Billing".` |
+| `expect` 不匹配 | `Total (c8) is "$59.00", not "$49.00".` |
+| 对保密的值使用 `expect` | `Password (c2) is private, so expect can't check it.` |
+| 步骤结构有误 | `Step 2 needs a ref: a component's ref from snapshot, or its label.` |
+| 选项不在列表中 | `No item "Mars" in Region. Its items: United States, Europe, Asia.` |
+| 给单选列表传入列表 | `Plan (c5) takes one item, not a list.` |
+| 操作不正确 | `Save (c4) takes no setValue now. It takes: press.` |
+| 给按钮传入其他文本 | `Save (c4) is a button: press takes no "Remove". Name the button to press in ref.` |
+| 应用保留了原值 | `setValue on Region (c2) didn't take: it is still "europe".` |
+| 自定义操作没有改变任何内容 | `rate on Your rating (c7) changed nothing.` |
+| 已禁用 | `Save (c4) is disabled.` |
+| 文本过长或不是文本 | `Code takes at most 5 characters, not 6.` / `Code takes text, not object.` |
+| 不是数字 | `Seats takes a number.` / `Volume takes a number from 0 to 100.` |
+| 被用户拒绝 | `The person said no to "Deletes the project".` |
+| 无人及时响应 `allow` | `Nobody answered within 300s, so the step didn't run. Tell the person it is waiting for them.` |
+| 已取消 | `press on Delete project was cancelled.` |
+| 需要确认，但未提供 `allow` | `Needs a person: "Deletes the project". Ask them to use "Delete project" themselves.` |
+| 被 `allow` 拒绝 | `The app doesn't allow press on "Delete project".` |
+| 对智能体隐藏 | `"Recovery code" is kept from agents. Ask the person to do this themselves.` |
+| 日期范围只传了一个日期 | `Trip dates setValue takes {start, end}, like {"start": "2026-04-02", "end": "2026-04-09"}.` |
+| 无效的日期或时间 | `Due date takes a date such as 2026-01-31.` |
