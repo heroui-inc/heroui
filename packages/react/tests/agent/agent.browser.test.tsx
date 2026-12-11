@@ -5,7 +5,14 @@ import {page} from "vitest/browser";
 
 import {createAgent} from "@/agent";
 
-import {PickersFixture, SettingsFixture} from "./fixtures";
+import {
+  AnimalsFixture,
+  PickersFixture,
+  PlacesFixture,
+  RatingFixture,
+  SettingsFixture,
+  SyncFixture,
+} from "./fixtures";
 
 import "@/styles.css";
 
@@ -145,5 +152,93 @@ describe("Agent bridge (browser)", () => {
     expect(String(onTimeChange.mock.calls.at(-1)?.[0])).toBe("14:05:00");
     expect(onStateChange.mock.calls.at(-1)?.[0]).toBe("texas");
     expect(String((onRangeChange.mock.calls.at(-1)?.[0] as {end: unknown}).end)).toBe("2026-04-09");
+  });
+
+  it("supports synced rules with real layout: a slider commit, row presses, and marks", async () => {
+    const onBudgetCommit = vi.fn();
+    const onRemove = vi.fn();
+
+    await render(<SyncFixture onBudgetCommit={onBudgetCommit} onRemove={onRemove} />);
+
+    const agent = createAgent();
+    const result = await agent.act({
+      steps: [
+        {action: "setValue", args: [3200], ref: "Budget"},
+        {action: "press", args: ["Remove"], ref: "John Roe"},
+        {action: "setValue", args: ["Center"], ref: "Alignment"},
+      ],
+    });
+
+    expect(result.error).toBeUndefined();
+    expect(onBudgetCommit).toHaveBeenCalledWith(3200);
+    expect(onRemove).toHaveBeenCalledWith("John Roe");
+    expect(byLabel(agent.snapshot(), "Alignment")?.value).toBe("Center");
+
+    const refused = await agent.act({
+      steps: [{action: "setValue", args: ["Asia Pacific"], ref: "Locked region"}],
+    });
+
+    expect(refused.error?.message).toMatch(/didn't take: it is still "europe"/);
+    expect(JSON.stringify(agent.snapshot())).not.toContain("Hidden from assistive technology");
+  });
+
+  it("supports a registered component whose root is display: contents", async () => {
+    await render(
+      <div style={{display: "contents"}}>
+        <RatingFixture />
+      </div>,
+    );
+
+    const rating = document.querySelector('[aria-label="Your rating"]') as HTMLElement;
+
+    rating.style.display = "contents";
+    expect(byLabel(createAgent().snapshot(), "Your rating")).toMatchObject({component: "rating"});
+
+    for (const star of Array.from(rating.children)) (star as HTMLElement).hidden = true;
+    expect(byLabel(createAgent().snapshot(), "Your rating")).toBeUndefined();
+  });
+
+  it("supports reaching components behind closed tabs and animated sections", async () => {
+    await render(<PlacesFixture />);
+
+    const agent = createAgent();
+    const result = await agent.act({
+      steps: [
+        {action: "setValue", args: ["ada@example.com"], ref: "Recovery email"},
+        {action: "setChecked", args: [true], ref: "Slack > Deploy failures"},
+        {action: "expect", args: [true], ref: "Slack > Deploy failures"},
+      ],
+    });
+
+    expect(result.error).toBeUndefined();
+    await expect
+      .element(page.getByRole("textbox", {name: "Recovery email"}))
+      .toHaveValue("ada@example.com");
+    await expect
+      .element(page.getByRole("tab", {name: "Slack"}))
+      .toHaveAttribute("aria-selected", "true");
+
+    const listed = (await agent.query({closed: true, text: "Digest"})) as AgentComponent[];
+
+    expect(listed.map((component) => component.section ?? null)).toEqual([null, "Email"]);
+    await expect
+      .element(page.getByRole("tab", {name: "Slack"}))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("supports a combo box that holds several items", async () => {
+    const onChange = vi.fn();
+
+    await render(<AnimalsFixture onChange={onChange} />);
+
+    const agent = createAgent();
+    const result = await agent.act({
+      steps: [{action: "setValue", args: [["Dog", "Panda"]], ref: "Animals"}],
+    });
+
+    expect(result.error).toBeUndefined();
+    expect(onChange).toHaveBeenLastCalledWith(["dog", "panda"]);
+    expect(byLabel(agent.snapshot(), "Animals")?.value).toEqual(["Dog", "Panda"]);
+    await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
   });
 });

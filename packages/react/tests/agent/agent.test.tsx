@@ -1,16 +1,20 @@
 import type {Agent, AgentChange, AgentComponent} from "@/agent";
 
 import {cleanup, render, screen, setupUser} from "@heroui/testing/helpers";
+import {useRef} from "react";
 
-import {createAgent, getChangeSource} from "@/agent";
+import {createAgent, getChangeSource, useAgentComponent} from "@/agent";
 
 import {
+  AnimalsFixture,
   MarksFixture,
   PickersFixture,
+  PlacesFixture,
   RatingFixture,
   SettingsFixture,
   StateFixture,
   SwappingRatingFixture,
+  SyncFixture,
 } from "./fixtures";
 
 const byLabel = (components: AgentComponent[], label: string) =>
@@ -42,9 +46,10 @@ describe("Agent bridge", () => {
         actions: ["clear", "setValue"],
         component: "text-field",
         description: "Shown to your team",
-        placeholder: "Name your project",
         value: "Apollo",
       });
+      // A placeholder is listed only while the field is empty, where it tells what goes in.
+      expect(byLabel(components, "Project name")).not.toHaveProperty("placeholder");
       expect(byLabel(components, "Region")).toMatchObject({
         actions: ["setValue"],
         component: "select",
@@ -376,7 +381,8 @@ describe("Agent bridge", () => {
       );
 
       expect(result.error).toEqual({
-        message: "Trip dates takes a date such as 2026-01-31.",
+        message:
+          'Trip dates setValue takes {start, end}, like {"start": "2026-04-02", "end": "2026-04-09"}.',
         step: 0,
       });
 
@@ -678,7 +684,9 @@ describe("Agent bridge", () => {
 
       const agent = createAgent();
 
-      expect(await agent.query({})).toEqual({error: "Pass text, within, or kind."});
+      expect(await agent.query({})).toEqual({
+        error: "Pass text, within, kind, or closed. snapshot lists what is on the page.",
+      });
       expect(await agent.query({within: "Nope"})).toEqual({
         error: expect.stringContaining('No component "Nope"'),
       });
@@ -799,6 +807,583 @@ describe("Agent bridge", () => {
       const agent = createAgent({root: () => screen.getByTestId("panel")});
 
       expect(agent.snapshot().map((component) => component.label)).toEqual(["Help"]);
+    });
+  });
+
+  describe("checks on a call", () => {
+    it("exposes what a malformed call is missing before any step runs", async () => {
+      const onSave = vi.fn();
+
+      render(<SettingsFixture onSave={onSave} />);
+
+      const agent = createAgent();
+      const act = (steps: unknown) => agent.act({steps} as Parameters<Agent["act"]>[0]);
+
+      expect((await act([{action: "press", ref: "Save"}, {action: "press"}])).error).toEqual({
+        message: "Step 2 needs a ref: a component's ref from snapshot, or its label.",
+        step: 1,
+      });
+      expect(onSave).not.toHaveBeenCalled();
+      expect((await act([{ref: "Save"}])).error?.message).toBe(
+        'Step 1, on "Save", needs an action, like "press".',
+      );
+      expect(
+        (await act([{action: "setValue", args: "Atlas", ref: "Project name"}])).error?.message,
+      ).toBe('Step 1, setValue on "Project name", takes args as a list, like ["Europe"].');
+      expect((await act([{action: "press", ref: "Save", wait: true}])).error?.message).toBe(
+        'Step 1 has "wait". A step takes ref, action, and args.',
+      );
+      expect((await act([])).ok).toBe(false);
+    });
+
+    it("refuses inherited names as actions", async () => {
+      const allow = vi.fn(() => true);
+
+      render(<SettingsFixture />);
+
+      const result = await run(createAgent({allow}), {action: "constructor", ref: "Project name"});
+
+      expect(result.error?.message).toMatch(/takes no constructor now/);
+      expect(allow).not.toHaveBeenCalled();
+    });
+
+    it("supports pressing a button named by its row and its own text", async () => {
+      const onRemove = vi.fn();
+
+      render(<SyncFixture onRemove={onRemove} />);
+
+      const agent = createAgent();
+
+      expect((await run(agent, {action: "press", args: ["Remove"], ref: "Jane Doe"})).ok).toBe(
+        true,
+      );
+      expect(onRemove).toHaveBeenCalledWith("Jane Doe");
+
+      // Text that isn't the button's own would press the wrong one, so it's refused.
+      const other = await run(agent, {action: "press", args: ["Remove"], ref: "Team"});
+
+      expect(other.error?.message).toMatch(/^Team \(c\d+\) is a button: press takes no "Remove"\./);
+    });
+
+    it("calls a set that the app refuses a failure, and one already done a success", async () => {
+      render(<SyncFixture />);
+
+      const agent = createAgent();
+      const refused = await run(agent, {
+        action: "setValue",
+        args: ["Asia Pacific"],
+        ref: "Locked region",
+      });
+
+      expect(refused.error?.message).toMatch(
+        /^setValue on Locked region \(c\d+\) didn't take: it is still "europe"\.$/,
+      );
+
+      const done = await run(agent, {action: "setValue", args: ["Europe"], ref: "Locked region"});
+
+      expect(done.ok).toBe(true);
+      expect(done.steps[0]?.result).toMatch(/is already "europe", so nothing changed\./);
+    });
+
+    it("calls a custom action that returns false and changed nothing a failure", async () => {
+      render(<RatingFixture actions={{rate: () => false}} />);
+
+      const result = await run(createAgent(), {action: "rate", args: [4], ref: "Your rating"});
+
+      expect(result.error?.message).toMatch(/rate on Your rating \(c\d+\) changed nothing\./);
+    });
+
+    it("refuses a list for a list that holds one item", async () => {
+      render(<SettingsFixture />);
+
+      const result = await run(createAgent(), {
+        action: "setValue",
+        args: [["free", "pro"]],
+        ref: "Plan",
+      });
+
+      expect(result.error?.message).toMatch(/takes one item, not a list\./);
+    });
+  });
+
+  describe("synced field rules", () => {
+    it("supports a slider value as one number and commits it", async () => {
+      const onBudgetCommit = vi.fn();
+
+      render(<SyncFixture onBudgetCommit={onBudgetCommit} />);
+
+      const agent = createAgent();
+      const grouped = await run(agent, {action: "setValue", args: ["1,500"], ref: "Budget"});
+
+      expect(grouped.error?.message).toBe("Budget takes a number from 0 to 5000.");
+      expect(byLabel(agent.snapshot(), "Budget")?.value).toBe(1000);
+
+      expect((await run(agent, {action: "setValue", args: [2500], ref: "Budget"})).ok).toBe(true);
+      expect(onBudgetCommit).toHaveBeenCalledTimes(1);
+      expect(onBudgetCommit).toHaveBeenCalledWith(2500);
+    });
+
+    it("supports text within a field's limits and refuses anything else", async () => {
+      render(<SyncFixture />);
+
+      const agent = createAgent();
+
+      expect(
+        (await run(agent, {action: "setValue", args: ["abcdef"], ref: "Code"})).error?.message,
+      ).toBe("Code takes at most 5 characters, not 6.");
+      expect((await run(agent, {action: "setValue", args: [{}], ref: "Code"})).error?.message).toBe(
+        "Code takes text, not object.",
+      );
+      expect((await run(agent, {action: "setValue", args: [42], ref: "Code"})).ok).toBe(true);
+      expect(byLabel(agent.snapshot(), "Code")?.value).toBe("42");
+    });
+
+    it("refuses anything but a number for a number field", async () => {
+      render(<SettingsFixture />);
+
+      const result = await run(createAgent(), {action: "setValue", args: [true], ref: "Seats"});
+
+      expect(result.error?.message).toBe("Seats takes a number.");
+    });
+
+    it("exposes no actions on a read-only combo box", () => {
+      render(<SyncFixture />);
+
+      expect(byLabel(createAgent().snapshot(), "Reviewer")).toMatchObject({
+        actions: [],
+        readOnly: true,
+        value: "Ada Lovelace",
+      });
+    });
+
+    it("exposes an empty field's placeholder", () => {
+      render(<SettingsFixture />);
+
+      expect(byLabel(createAgent().snapshot(), "Owner")?.placeholder).toBe("Search people");
+    });
+
+    it("supports a date range as [start, end]", async () => {
+      const onRangeChange = vi.fn();
+
+      render(<PickersFixture onRangeChange={onRangeChange} />);
+
+      const agent = createAgent();
+      const result = await run(agent, {
+        action: "setValue",
+        args: [["2026-04-02", "2026-04-09"]],
+        ref: "Trip dates",
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(byLabel(agent.snapshot(), "Trip dates")).toMatchObject({
+        note: expect.stringContaining("{start, end}"),
+        value: {end: "2026-04-09", start: "2026-04-02"},
+      });
+    });
+
+    it("supports choosing a toggle in a single-selection group by its label", async () => {
+      render(<SyncFixture />);
+
+      const agent = createAgent();
+
+      expect((await run(agent, {action: "setValue", args: ["Right"], ref: "Alignment"})).ok).toBe(
+        true,
+      );
+      // React Aria renders no key on a toggle button, so its label is its value.
+      expect(byLabel(agent.snapshot(), "Alignment")?.value).toBe("Right");
+    });
+  });
+
+  describe("synced marks and hidden content", () => {
+    it("asks before a step releases a marked radio", async () => {
+      const onStatusChange = vi.fn();
+
+      render(<SyncFixture onStatusChange={onStatusChange} />);
+
+      const result = await run(createAgent(), {action: "setValue", args: ["Draft"], ref: "Status"});
+
+      // The mark is on the radio the step releases, so the person is asked about that one.
+      expect(result.error?.message).toBe(
+        'Needs a person: "Unpublishes the post". Ask them to use "Published" themselves.',
+      );
+      expect(onStatusChange).not.toHaveBeenCalled();
+    });
+
+    it("asks before a step takes a marked item out of a select", async () => {
+      render(<SyncFixture />);
+
+      const agent = createAgent();
+      const result = await run(agent, {action: "setValue", args: [["Viewer"]], ref: "Roles"});
+
+      expect(result.error?.message).toMatch(/^Needs a person: "Removes admin access"\./);
+      expect(byLabel(agent.snapshot(), "Roles")?.value).toEqual(["viewer", "admin"]);
+    });
+
+    it("leaves out radios kept from agents and content under aria-hidden", async () => {
+      render(<SyncFixture />);
+
+      const agent = createAgent();
+      const json = JSON.stringify(agent.snapshot());
+
+      expect(byLabel(agent.snapshot(), "Status")?.items).toEqual([
+        {label: "Published", value: "published"},
+        {label: "Draft", value: "draft"},
+      ]);
+      expect(json).not.toContain("9931");
+      expect(json).not.toContain("Payroll");
+      expect(json).not.toContain("Hidden from assistive technology");
+      expect(byLabel(agent.snapshot(), "Team")?.component).toBe("button");
+    });
+
+    it("exposes a dialog's body text without its buttons, heading, or secret values", () => {
+      render(<SyncFixture />);
+
+      const dialog = byLabel(createAgent().snapshot(), "Delete workspace");
+      const text = String(dialog?.text);
+
+      expect(text.length).toBeGreaterThan(240);
+      expect(text).toContain("Everything in the workspace is removed.");
+      expect(text).not.toMatch(/sk-123|Cancel|^Delete workspace/);
+    });
+  });
+  describe("closed tabs and sections", () => {
+    const tabValue = () =>
+      screen.getAllByRole("tab").find((tab) => tab.getAttribute("aria-selected") === "true")
+        ?.textContent;
+
+    it("exposes closed places last and a section on components that share a label", () => {
+      render(<PlacesFixture />);
+
+      const components = createAgent().snapshot();
+
+      expect(components.at(-1)).toMatchObject({
+        closed: ["Slack", "Publish", "Billing", "Security"],
+        component: "closed",
+        ref: "closed",
+      });
+      expect(
+        components.filter((component) => component.label === "Enabled").map((c) => c.section),
+      ).toEqual(["Push", "SMS"]);
+      expect(byLabel(components, "Deploy failures")?.section).toBeUndefined();
+    });
+
+    it("supports reaching a component on another tab with its place first", async () => {
+      const onSlackDeploys = vi.fn();
+
+      render(<PlacesFixture onSlackDeploys={onSlackDeploys} />);
+
+      const result = await run(createAgent(), {
+        action: "setChecked",
+        args: [true],
+        ref: "Slack > Deploy failures",
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(onSlackDeploys).toHaveBeenCalledWith(true);
+      expect(tabValue()).toBe("Slack");
+      expect(result.steps[0]?.changes).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({key: "value", previous: "email", value: "slack"}),
+          expect.objectContaining({key: "checked", label: "Deploy failures", value: true}),
+        ]),
+      );
+    });
+
+    it("supports a place written before a whole label, without >", async () => {
+      render(<PlacesFixture />);
+
+      const result = await run(createAgent(), {
+        action: "setChecked",
+        args: [true],
+        ref: "Slack digest",
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(tabValue()).toBe("Slack");
+      expect(screen.getByRole("switch", {name: "Digest"})).toBeChecked();
+    });
+
+    it("supports opening a closed section to reach a component by its label", async () => {
+      render(<PlacesFixture />);
+
+      const result = await run(createAgent(), {
+        action: "setValue",
+        args: ["ada@example.com"],
+        ref: "Recovery email",
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(screen.getByRole("textbox", {name: "Recovery email"})).toHaveValue("ada@example.com");
+      expect(screen.getByRole("button", {name: "Security"})).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      // Sections come first, so no tab was left.
+      expect(tabValue()).toBe("Email");
+    });
+
+    it("supports refusing a label two closed places hold, and taking it with its place", async () => {
+      render(<PlacesFixture />);
+
+      const agent = createAgent();
+
+      expect(
+        (await run(agent, {action: "setChecked", args: [true], ref: "Auto renew"})).error,
+      ).toMatchObject({
+        message:
+          '"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".',
+      });
+      // Looking closed what it opened.
+      expect(screen.getByRole("button", {name: "Billing"})).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+
+      const result = await run(agent, {
+        action: "setChecked",
+        args: [true],
+        ref: "Billing > Auto renew",
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(screen.getByRole("switch", {name: "Auto renew"})).toBeChecked();
+      expect(screen.getByRole("button", {name: "Security"})).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+    });
+
+    it("supports reporting what closed places hold, and puts everything back, when nothing matches", async () => {
+      const onTab = vi.fn();
+
+      render(<PlacesFixture onTab={onTab} />);
+
+      const result = await run(createAgent(), {action: "press", ref: "Launch rocket"});
+
+      expect(result.error?.message).toBe(
+        'No component "Launch rocket" on the page. Behind what is closed: Billing: Auto renew, Download. Security: Auto renew, Recovery email. Slack: Deploy failures, Digest. Take a snapshot to see what is there.',
+      );
+      expect(tabValue()).toBe("Email");
+      expect(screen.queryByRole("switch", {name: "Auto renew"})).toBeNull();
+      // A tab marked for a person is never opened to look.
+      expect(onTab.mock.calls.flat()).not.toContain("publish");
+    });
+
+    it("supports keeping what was set on a tab whose panels stay mounted while it looks", async () => {
+      render(<PlacesFixture forceMount />);
+
+      const agent = createAgent();
+
+      expect((await run(agent, {action: "setChecked", args: [true], ref: "Digest"})).ok).toBe(true);
+      expect(
+        (await run(agent, {action: "setChecked", args: [true], ref: "Slack > Deploy failures"}))
+          .error,
+      ).toBeUndefined();
+      expect((await run(agent, {action: "press", ref: "Launch rocket"})).ok).toBe(false);
+      expect(
+        (await run(agent, {action: "expect", args: [true], ref: "Email > Digest"})).error,
+      ).toBeUndefined();
+    });
+
+    it("supports a scoped name that no place holds", async () => {
+      render(<PlacesFixture />);
+
+      expect(
+        (await run(createAgent(), {action: "setChecked", args: [true], ref: "Billing > Go live"}))
+          .error?.message,
+      ).toMatch(/^No "Go live" in a section or tab named like "Billing"\./);
+    });
+
+    it("calls allow before opening a place to look, and leaves a refused one closed", async () => {
+      const allow = vi.fn((action: {action: string}) => action.action !== "setOpen");
+
+      render(<PlacesFixture />);
+
+      const result = await createAgent({allow}).act({
+        steps: [{action: "setValue", args: ["ada@example.com"], ref: "Recovery email"}],
+      });
+
+      expect(allow).toHaveBeenCalledWith(
+        expect.objectContaining({action: "setOpen", args: [true], label: "Billing"}),
+        expect.anything(),
+      );
+      expect(result.error?.message).toMatch(/^No component "Recovery email"/);
+      expect(screen.queryByRole("textbox", {name: "Recovery email"})).toBeNull();
+    });
+
+    it("supports listing what closed places hold with query closed", async () => {
+      render(<PlacesFixture />);
+
+      const agent = createAgent();
+      const found = await agent.query({closed: true, text: "Deploy failures"});
+
+      expect(found).toEqual([
+        expect.objectContaining({label: "Deploy failures"}),
+        expect.objectContaining({label: "Deploy failures", offPage: true, section: "Slack"}),
+      ]);
+      expect(tabValue()).toBe("Email");
+
+      const all = (await agent.query({closed: true})) as AgentComponent[];
+      const downloads = all.filter((component) => component.label === "Download");
+
+      // A listing of the whole page shows a closed place's first rows.
+      expect(downloads.map((component) => component.row)).toEqual([
+        "Invoice 1001",
+        "Invoice 1002",
+        "Invoice 1003",
+      ]);
+
+      // A ref read behind a closed place reaches it again.
+      const slack = (found as AgentComponent[])[1]!;
+      const result = await run(agent, {action: "setChecked", args: [true], ref: slack.ref});
+
+      expect(result.error).toBeUndefined();
+      expect(tabValue()).toBe("Slack");
+    });
+  });
+
+  describe("expect steps", () => {
+    it("supports checking a value, a label, or row text, and stops the steps after a miss", async () => {
+      const onNameChange = vi.fn();
+
+      render(<SettingsFixture onNameChange={onNameChange} />);
+
+      const agent = createAgent();
+
+      expect(
+        (
+          await run(
+            agent,
+            {action: "expect", args: ["Europe"], ref: "Region"},
+            {action: "expect", args: ["europe"], ref: "Region"},
+            {action: "expect", args: ["Apollo"], ref: "Project name"},
+          )
+        ).ok,
+      ).toBe(true);
+
+      const missed = await run(
+        agent,
+        {action: "expect", args: ["Asia Pacific"], ref: "Region"},
+        {action: "setValue", args: ["Atlas"], ref: "Project name"},
+      );
+
+      expect(missed.error).toEqual({
+        message: 'Region (c3) is "europe", not "Asia Pacific".',
+        step: 0,
+      });
+      expect(missed.steps).toHaveLength(0);
+      expect(onNameChange).not.toHaveBeenCalled();
+    });
+
+    it("supports a custom set action that takes no value", async () => {
+      const setDefault = vi.fn();
+      const Custom = () => {
+        const ref = useRef<HTMLDivElement>(null);
+
+        useAgentComponent(ref, {actions: {setDefault}, component: "theme", label: "Theme"});
+
+        return <div ref={ref} />;
+      };
+
+      render(<Custom />);
+
+      expect(
+        (await run(createAgent(), {action: "setDefault", ref: "Theme"})).error,
+      ).toBeUndefined();
+      expect(setDefault).toHaveBeenCalledOnce();
+    });
+
+    it("supports refusing to check a private value or a step without what to check", async () => {
+      render(<SettingsFixture />);
+
+      const agent = createAgent();
+
+      await run(agent, {action: "setValue", args: ["hunter22"], ref: "Password"});
+
+      expect(
+        (await run(agent, {action: "expect", args: ["hunter22"], ref: "Password"})).error?.message,
+      ).toMatch(/^Password \(c\d+\) is private, so expect can't check it\.$/);
+      expect((await run(agent, {action: "expect", ref: "Region"})).error?.message).toBe(
+        'Step 1, expect on "Region", needs what to check, as "args": [value].',
+      );
+    });
+
+    it("supports checking a component behind a closed section", async () => {
+      render(<PlacesFixture />);
+
+      const result = await run(createAgent(), {
+        action: "expect",
+        args: [false],
+        ref: "Security > Auto renew",
+      });
+
+      expect(result.ok).toBe(true);
+    });
+  });
+
+  describe("query paging", () => {
+    it("supports skipping choices with from, and refuses from without within", async () => {
+      render(<SettingsFixture />);
+
+      const agent = createAgent();
+      const [region] = (await agent.query({from: 1, within: "Region"})) as AgentComponent[];
+
+      expect(region?.items?.map((item) => item.label)).toEqual(["North America", "Asia Pacific"]);
+      expect(await agent.query({from: 1, text: "Region"})).toEqual({
+        error:
+          'from goes with within and counts the choices to skip, like {"within": "Country", "from": 50}.',
+      });
+    });
+  });
+
+  describe("a combo box that holds several items", () => {
+    it("supports setting, re-setting, and clearing its items", async () => {
+      const onChange = vi.fn();
+
+      render(<AnimalsFixture onChange={onChange} />);
+
+      const agent = createAgent();
+
+      expect(byLabel(agent.snapshot(), "Animals")).toMatchObject({
+        component: "combo-box",
+        multiple: true,
+        value: "Cat",
+      });
+
+      const result = await run(agent, {
+        action: "setValue",
+        args: [["Dog", "Panda"]],
+        ref: "Animals",
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(onChange).toHaveBeenLastCalledWith(["dog", "panda"]);
+      expect(result.values).toEqual({[`${result.steps[0]!.ref} Animals`]: ["Dog", "Panda"]});
+
+      const again = await run(agent, {action: "setValue", args: ["Dog", "Panda"], ref: "Animals"});
+
+      expect(again.steps[0]?.result).toMatch(/is already \["Dog","Panda"\], so nothing changed\./);
+      expect(onChange).toHaveBeenCalledTimes(3);
+
+      expect((await run(agent, {action: "clear", ref: "Animals"})).ok).toBe(true);
+      expect(byLabel(agent.snapshot(), "Animals")?.value).toEqual([]);
+    });
+
+    it("supports refusing an unknown item, and asking before a marked one", async () => {
+      const onChange = vi.fn();
+
+      render(<AnimalsFixture onChange={onChange} />);
+
+      const agent = createAgent();
+
+      expect(
+        (await run(agent, {action: "setValue", args: ["Mars"], ref: "Animals"})).error?.message,
+      ).toBe('No item "Mars" in Animals. Its items: Cat, Dog, Panda, Snake.');
+      expect(
+        (await run(agent, {action: "setValue", args: ["Cat", "Snake"], ref: "Animals"})).error
+          ?.message,
+      ).toBe('Needs a person: "Adopts a snake". Ask them to use "Snake" themselves.');
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });

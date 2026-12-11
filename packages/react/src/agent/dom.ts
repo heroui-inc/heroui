@@ -60,7 +60,16 @@ export const clip = (text: string, max = MAX_TEXT): string => {
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 };
 
-const SKIPPED_TEXT_TAGS = new Set(["SVG", "SELECT", "SCRIPT", "STYLE", "TEMPLATE", "OPTION"]);
+// A textarea's text child is its value, so it is a field's content, not text on the page.
+const SKIPPED_TEXT_TAGS = new Set([
+  "SVG",
+  "SELECT",
+  "SCRIPT",
+  "STYLE",
+  "TEMPLATE",
+  "OPTION",
+  "TEXTAREA",
+]);
 
 /** Areas whose values must never reach the agent. */
 const SECRET_AREA = '[data-agent-secret], [data-slot="input-otp"], [data-input-otp]';
@@ -72,7 +81,7 @@ const VALUE_TEXT = '[data-slot$="-value"], [role="spinbutton"]';
  * Visible text of a node, skipping decorative and hidden descendants, descendants marked
  * `data-agent-hidden`, and the values shown inside secret areas.
  */
-export const textOf = (node: Node | null | undefined, max = MAX_TEXT): string => {
+export const textOf = (node: Node | null | undefined, max = MAX_TEXT, skip?: string): string => {
   if (!node) return "";
 
   const parts: string[] = [];
@@ -94,6 +103,7 @@ export const textOf = (node: Node | null | undefined, max = MAX_TEXT): string =>
     if (
       current !== node &&
       (element.hasAttribute("data-agent-hidden") ||
+        (skip !== undefined && element.matches(skip)) ||
         (element.matches(VALUE_TEXT) && element.closest(SECRET_AREA)))
     ) {
       // Keep the words on either side apart.
@@ -141,8 +151,16 @@ export const labelOf = (element: Element): string | undefined => {
 
       const node = byId(element, id);
 
-      // The current value (a select's choice or placeholder) is not the control's name.
-      if (!node || element.contains(node) || node.matches('[data-slot$="-value"]')) return "";
+      // The current value (a select's choice or placeholder) is not the control's name, and
+      // text kept from agents doesn't reach them as another control's name.
+      if (
+        !node ||
+        element.contains(node) ||
+        node.matches('[data-slot$="-value"]') ||
+        (isAgentHidden(node) && !isAgentHidden(element))
+      ) {
+        return "";
+      }
 
       return textOf(node);
     });
@@ -238,17 +256,49 @@ export const groupOf = (element: Element, ownLabel?: string): string | undefined
   return undefined;
 };
 
+const REGION_SELECTOR =
+  '[role="tabpanel"], [role="region"], [role="group"], [role="radiogroup"], fieldset, section, [data-slot="fieldset"]';
+
+/**
+ * Names of the labelled regions around an element, from the outside in, like a tab panel and an
+ * accordion section, so two switches labelled "Enabled" are told apart by where they are.
+ */
+export const sectionsOf = (element: Element): string[] => {
+  const names: string[] = [];
+  let current = element.parentElement?.closest(REGION_SELECTOR) ?? null;
+
+  while (current) {
+    const name = rootLabelOf(current);
+
+    if (name && names[0] !== name) names.unshift(clip(name));
+    current = current.parentElement?.closest(REGION_SELECTOR) ?? null;
+  }
+
+  return names;
+};
+
 const ROW_SELECTOR = 'tr, [role="row"], li, [role="listitem"]';
 const ROW_HEADER_SELECTOR = 'th, [role="rowheader"], td, [role="gridcell"], [role="cell"]';
 
-/** Identifying text of the table row or list item around an element. */
+/** Controls are named on their own, so a row's text leaves them out. */
+const ROW_TEXT_SKIP =
+  'button, input, select, textarea, a[href], [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="combobox"], [role="menu"], [role="listbox"], [role="dialog"]';
+
+/**
+ * Identifying text of the table row or list item around an element: its first cell, or for
+ * a list item the item's own text, like the name beside a member's buttons.
+ */
 export const rowOf = (element: Element, ownLabel?: string): string | undefined => {
   const row = element.parentElement?.closest(ROW_SELECTOR);
 
   if (!row) return undefined;
 
   const header = row.querySelector(ROW_HEADER_SELECTOR);
-  const text = header && !header.contains(element) ? textOf(header, 60) : "";
+  const text = header
+    ? header.contains(element)
+      ? ""
+      : textOf(header, 60)
+    : textOf(row, 60, ROW_TEXT_SKIP);
 
   return text && text !== ownLabel ? text : undefined;
 };
@@ -257,7 +307,12 @@ export const rowOf = (element: Element, ownLabel?: string): string | undefined =
 export const descriptionOf = (element: Element): string | undefined => {
   const text = clip(
     referenced(element, "aria-describedby")
-      .filter((node) => !node.id.startsWith("react-aria-description"))
+      // A combo box's selected items describe it, but they are its value, read on their own.
+      .filter(
+        (node) =>
+          !node.id.startsWith("react-aria-description") &&
+          !node.matches('[data-slot="combo-box-value"]'),
+      )
       .map((node) => textOf(node, 160))
       .filter(Boolean)
       .join(" "),
@@ -275,10 +330,19 @@ export const isDisabled = (element: Element): boolean =>
 /** Whether the element is part of the rendered page. */
 export const isRendered = (element: Element): boolean => {
   if (!element.isConnected) return false;
-  // Inert content sits behind a modal; exiting content is animating out and already closed.
-  if (element.closest("[inert], [data-exiting]")) return false;
+  // Inert or aria-hidden content sits behind a modal or popup (React Aria uses `aria-hidden`
+  // where `inert` isn't supported) or is kept from assistive technology, and so from agents.
+  // Exiting content is animating out and already closed.
+  if (element.closest('[inert], [aria-hidden="true"], [data-exiting]')) return false;
 
   if (typeof element.checkVisibility === "function") {
+    // A `display: contents` box draws nothing itself, so it shows when a child does.
+    const view = element.ownerDocument.defaultView;
+
+    if (view?.getComputedStyle(element).display === "contents") {
+      return Array.from(element.children).some(isRendered);
+    }
+
     return element.checkVisibility({contentVisibilityAuto: true, visibilityProperty: true});
   }
 
@@ -350,6 +414,15 @@ export const fire = (element: Element, type: string): void => {
   const view = element.ownerDocument.defaultView ?? window;
 
   asAgent(() => element.dispatchEvent(new view.Event(type, {bubbles: true, cancelable: true})));
+};
+
+/** Dispatches a primary-button mouse event, such as the start and end of a drag. */
+export const fireMouse = (target: Element | Window, type: string): void => {
+  const view = (
+    "ownerDocument" in target ? (target.ownerDocument.defaultView ?? window) : target
+  ) as typeof window;
+
+  asAgent(() => target.dispatchEvent(new view.MouseEvent(type, {bubbles: true, button: 0})));
 };
 
 export const click = (element: Element): void => {

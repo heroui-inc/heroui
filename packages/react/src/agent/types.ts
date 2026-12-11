@@ -18,6 +18,11 @@ export interface AgentComponent {
   label?: string;
   /** Label of the group or fieldset the component sits in. */
   group?: string;
+  /**
+   * Where the component is, as labelled regions from the outside in, like `"Notifications > Email"`.
+   * Included when another component shares its label, and on components behind a closed place.
+   */
+  section?: string;
   /** Text of the table row or list item the component sits in. */
   row?: string;
   value?: unknown;
@@ -48,6 +53,10 @@ export interface AgentComponent {
   note?: string;
   /** Number of matches left out of a capped list. */
   more?: number;
+  /** True for a component read behind a closed tab or section, which a step opens to reach. */
+  offPage?: boolean;
+  /** On the final `closed` entry: the closed tabs and sections a step can open by itself. */
+  closed?: string[];
   /** Action names the agent may request right now. */
   actions: string[];
   /** Custom components may expose additional state keys. */
@@ -97,7 +106,10 @@ export interface AgentStepResult {
   step: number;
   /** The ref the step acted on. */
   ref: string;
-  /** Value returned by a custom action, when it returned one. */
+  /**
+   * Value returned by a custom action, when it returned one, or a note that a set step
+   * found the component already in the state it asked for.
+   */
   result?: unknown;
   /** State changes observed on the page after the step. */
   changes: Omit<AgentChange, "source">[];
@@ -125,6 +137,10 @@ export interface AgentQuery {
   within?: string;
   /** Keep one kind of component, such as `"select"`. */
   kind?: string;
+  /** With `within`: how many choices to skip, to page through a long list. */
+  from?: number;
+  /** Also open each closed tab and section to list what it holds, then close it again. */
+  closed?: boolean;
 }
 
 export interface AgentOptions {
@@ -136,13 +152,27 @@ export interface AgentOptions {
   root?: Element | (() => Element | null | undefined);
 }
 
+export interface AgentActOptions {
+  /** Decides each step of this call, after the agent's own `allow`. */
+  allow?: AgentAllow;
+  /**
+   * Cancels the call. A step waiting on `allow` fails as cancelled, later steps don't run,
+   * and a call still waiting for its turn settles at once without running.
+   */
+  signal?: AbortSignal;
+}
+
 export interface Agent {
   /** Lists the components on the page with their state and available actions. */
   snapshot: () => AgentComponent[];
   /** Runs actions in order. Stops at the first failure; earlier steps stay applied. */
-  act: (input: {steps: AgentStep[]}, options?: {allow?: AgentAllow}) => Promise<AgentActResult>;
+  act: (input: {steps: AgentStep[]}, options?: AgentActOptions) => Promise<AgentActResult>;
   /** Finds components and list choices without listing the whole page. */
-  query: (input: AgentQuery) => Promise<AgentComponent[] | {error: string}>;
+  /** Finds components or one list's choices. `options` decides the steps that open closed places. */
+  query: (
+    input: AgentQuery,
+    options?: AgentActOptions,
+  ) => Promise<AgentComponent[] | {error: string}>;
   /** Reports state changes made by people, the app, and the agent. */
   subscribe: (listener: (change: AgentChange) => void) => () => void;
 }

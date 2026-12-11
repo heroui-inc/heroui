@@ -6,7 +6,9 @@ import {agentTools, callAgentTool, createAgent, registerTools} from "@/agent";
 
 import {SettingsFixture} from "./fixtures";
 
-type RegisteredTool = AgentTool & {execute: (input: unknown) => Promise<unknown>};
+type RegisteredTool = AgentTool & {
+  execute: (input: unknown, context?: {signal?: AbortSignal}) => Promise<unknown>;
+};
 
 const environment = globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean};
 
@@ -40,7 +42,7 @@ describe("Agent tools", () => {
   });
 
   it("exposes snapshot, act, and query definitions with JSON Schemas", () => {
-    expect(agentTools.map((tool) => tool.name)).toEqual(["snapshot", "act", "query"]);
+    expect(agentTools.map((tool) => tool.name)).toEqual(["act", "query", "snapshot"]);
 
     for (const tool of agentTools) {
       expect(tool.description.length).toBeGreaterThan(40);
@@ -84,7 +86,7 @@ describe("Agent tools", () => {
       allow: (action) => action.action !== "press",
     });
 
-    expect([...tools.keys()]).toEqual(["snapshot", "act", "query"]);
+    expect([...tools.keys()]).toEqual(["act", "query", "snapshot"]);
     expect(await tools.get("snapshot")?.execute({})).toEqual(
       expect.arrayContaining([expect.objectContaining({label: "Project name"})]),
     );
@@ -105,8 +107,90 @@ describe("Agent tools", () => {
     const {tools, uninstall} = installModelContext(document);
     const unregister = registerTools(createAgent(), {allow: () => true, prefix: "app_"});
 
-    expect([...tools.keys()]).toEqual(["app_snapshot", "app_act", "app_query"]);
+    expect([...tools.keys()]).toEqual(["app_act", "app_query", "app_snapshot"]);
     unregister();
+    uninstall();
+  });
+
+  it("supports cancelling a call whose step waits on allow, and one waiting for its turn", async () => {
+    const onDelete = vi.fn();
+    const onSave = vi.fn();
+
+    render(<SettingsFixture onDelete={onDelete} onSave={onSave} />);
+
+    const agent = createAgent({allow: () => new Promise<boolean>(() => {})});
+    const first = new AbortController();
+    const second = new AbortController();
+    const waiting = agent.act({steps: [{action: "press", ref: "Delete project"}]}, first);
+    const queued = agent.act({steps: [{action: "press", ref: "Save"}]}, second);
+
+    second.abort();
+    expect(await queued).toEqual({
+      error: {message: "press on Save was cancelled.", step: 0},
+      ok: false,
+      steps: [],
+      values: {},
+    });
+
+    first.abort();
+    expect((await waiting).error?.message).toBe("press on Delete project was cancelled.");
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+
+    // The queue moves on.
+    expect(await agent.query({within: "Region"})).toEqual([
+      expect.objectContaining({label: "Region"}),
+    ]);
+  });
+
+  it("calls a refusal by registerTools' allow the app's, not the person's", async () => {
+    const onDelete = vi.fn();
+    const {tools, uninstall} = installModelContext(document);
+
+    render(<SettingsFixture onDelete={onDelete} />);
+
+    const unregister = registerTools(createAgent({allow: () => true}), {
+      allow: (action) => action.action !== "press",
+    });
+
+    expect(
+      await tools.get("act")?.execute({steps: [{action: "press", ref: "Delete project"}]}),
+    ).toMatchObject({
+      error: {message: `The app doesn't allow press on "Delete project".`},
+      ok: false,
+    });
+    expect(onDelete).not.toHaveBeenCalled();
+
+    unregister();
+    uninstall();
+  });
+
+  it("forwards a WebMCP call's signal and answers a thrown call as a failed one", async () => {
+    const {tools, uninstall} = installModelContext(document);
+
+    render(<SettingsFixture />);
+
+    const controller = new AbortController();
+    const unregister = registerTools(createAgent(), {
+      allow: () => new Promise<boolean>(() => {}),
+    });
+    const pending = tools
+      .get("act")
+      ?.execute({steps: [{action: "press", ref: "Save"}]}, {signal: controller.signal});
+
+    controller.abort();
+    expect(await pending).toMatchObject({error: {message: /was cancelled/}, ok: false});
+
+    const throwing = createAgent();
+
+    throwing.query = () => Promise.reject(new Error("Boom"));
+    unregister();
+
+    const unregisterThrowing = registerTools(throwing, {allow: () => true});
+
+    expect(await tools.get("query")?.execute({text: "Region"})).toEqual({error: "Boom"});
+
+    unregisterThrowing();
     uninstall();
   });
 });

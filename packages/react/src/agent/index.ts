@@ -8,6 +8,7 @@ export type {AgentTool, RegisterToolsOptions} from "./tools";
 export type {
   Agent,
   AgentAction,
+  AgentActOptions,
   AgentActResult,
   AgentAllow,
   AgentChange,

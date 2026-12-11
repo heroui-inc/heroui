@@ -26,8 +26,11 @@ import {Select} from "@/components/select";
 import {Slider} from "@/components/slider";
 import {Switch} from "@/components/switch";
 import {Tabs} from "@/components/tabs";
+import {TextArea} from "@/components/textarea";
 import {TextField} from "@/components/textfield";
 import {TimeField} from "@/components/time-field";
+import {ToggleButton} from "@/components/toggle-button";
+import {ToggleButtonGroup} from "@/components/toggle-button-group";
 
 export type SettingsFixtureProps = {
   onDelete?: () => void;
@@ -482,3 +485,290 @@ export const StateFixture = ({onCurrencyChange}: StateFixtureProps) => {
     </main>
   );
 };
+
+export type SyncFixtureProps = {
+  onBudgetCommit?: (value: unknown) => void;
+  onRemove?: (name: string) => void;
+  onStatusChange?: (value: unknown) => void;
+};
+
+const MEMBERS = ["Jane Doe", "John Roe"];
+
+/**
+ * Behaviors synced from upstream: a change the app refuses, buttons named by their row,
+ * marks on chosen and released items, limits on text, and content kept from agents.
+ */
+export const SyncFixture = (props: SyncFixtureProps) => {
+  const [align, setAlign] = useState(new Set<string | number>(["left"]));
+
+  return (
+    <main>
+      {/* The app keeps its value, whatever is chosen. */}
+      <Select value="europe" onChange={() => {}}>
+        <Label>Locked region</Label>
+        <Select.Trigger>
+          <Select.Value />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox>
+            {REGIONS.map((region) => (
+              <ListBox.Item key={region.id} id={region.id} textValue={region.name}>
+                {region.name}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+
+      <ul aria-label="Members">
+        {MEMBERS.map((name) => (
+          <li key={name}>
+            <span>{name}</span>
+            <Button>Edit</Button>
+            <Button onPress={() => props.onRemove?.(name)}>Remove</Button>
+          </li>
+        ))}
+      </ul>
+
+      <Slider defaultValue={1000} maxValue={5000} onChangeEnd={props.onBudgetCommit}>
+        <Label>Budget</Label>
+        <Slider.Output />
+        <Slider.Track>
+          <Slider.Fill />
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider>
+
+      <RadioGroup defaultValue="published" onChange={props.onStatusChange}>
+        <Label>Status</Label>
+        <Radio data-agent-confirm="Unpublishes the post" value="published">
+          <Radio.Content>
+            <Radio.Control>
+              <Radio.Indicator />
+            </Radio.Control>
+            Published
+          </Radio.Content>
+        </Radio>
+        <Radio value="draft">
+          <Radio.Content>
+            <Radio.Control>
+              <Radio.Indicator />
+            </Radio.Control>
+            Draft
+          </Radio.Content>
+        </Radio>
+        <div data-agent-hidden>
+          <Radio value="vault">
+            <Radio.Content>
+              <Radio.Control>
+                <Radio.Indicator />
+              </Radio.Control>
+              Vault 9931
+            </Radio.Content>
+          </Radio>
+        </div>
+      </RadioGroup>
+
+      <ToggleButtonGroup
+        aria-label="Alignment"
+        selectedKeys={align}
+        selectionMode="single"
+        onSelectionChange={(keys) => setAlign(new Set(keys))}
+      >
+        <ToggleButton id="left">Left</ToggleButton>
+        <ToggleButton id="center">Center</ToggleButton>
+        <ToggleButton id="right">Right</ToggleButton>
+      </ToggleButtonGroup>
+
+      <Select defaultValue={["viewer", "admin"]} selectionMode="multiple">
+        <Label>Roles</Label>
+        <Select.Trigger>
+          <Select.Value />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox selectionMode="multiple">
+            <ListBox.Item id="viewer" textValue="Viewer">
+              Viewer
+            </ListBox.Item>
+            <ListBox.Item data-agent-confirm="Removes admin access" id="admin" textValue="Admin">
+              Admin
+            </ListBox.Item>
+          </ListBox>
+        </Select.Popover>
+      </Select>
+
+      <TextField name="code">
+        <Label>Code</Label>
+        <Input maxLength={5} />
+      </TextField>
+
+      <ComboBox isReadOnly defaultInputValue="Ada Lovelace">
+        <Label>Reviewer</Label>
+        <ComboBox.InputGroup>
+          <Input />
+          <ComboBox.Trigger />
+        </ComboBox.InputGroup>
+        <ComboBox.Popover>
+          <ListBox>
+            <ListBox.Item id="ada" textValue="Ada Lovelace">
+              Ada Lovelace
+            </ListBox.Item>
+          </ListBox>
+        </ComboBox.Popover>
+      </ComboBox>
+
+      <span data-agent-hidden id="payroll-name">
+        Payroll 2210
+      </span>
+      <Button aria-label="Team" aria-labelledby="payroll-name">
+        Open
+      </Button>
+
+      <div aria-hidden="true">
+        <Checkbox>
+          <Checkbox.Content>
+            <Checkbox.Control>
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+            Hidden from assistive technology
+          </Checkbox.Content>
+        </Checkbox>
+      </div>
+
+      <div aria-label="Delete workspace" role="dialog">
+        <h2>Delete workspace</h2>
+        <p>{"Everything in the workspace is removed. ".repeat(12)}</p>
+        <div data-agent-secret>
+          <TextField defaultValue="sk-123" name="key">
+            <Label>API key</Label>
+            <TextArea />
+          </TextField>
+        </div>
+        <Button>Cancel</Button>
+        <Button>Delete</Button>
+      </div>
+    </main>
+  );
+};
+
+const LabelledSwitch = ({
+  label,
+  onChange,
+}: {
+  label: string;
+  onChange?: (isSelected: boolean) => void;
+}) => (
+  <Switch onChange={onChange}>
+    <Switch.Content>
+      <Switch.Control>
+        <Switch.Thumb />
+      </Switch.Control>
+      {label}
+    </Switch.Content>
+  </Switch>
+);
+
+interface PlacesFixtureProps {
+  forceMount?: boolean;
+  onTab?: (key: unknown) => void;
+  onSlackDeploys?: (isSelected: boolean) => void;
+}
+
+/** Fields behind tabs and accordion sections, some sharing a label. */
+export const PlacesFixture = ({forceMount, onSlackDeploys, onTab}: PlacesFixtureProps) => (
+  <main>
+    <Tabs defaultSelectedKey="email" onSelectionChange={onTab}>
+      <Tabs.ListContainer>
+        <Tabs.List aria-label="Channels">
+          <Tabs.Tab id="email">Email</Tabs.Tab>
+          <Tabs.Tab id="slack">Slack</Tabs.Tab>
+          <Tabs.Tab data-agent-confirm="Publishes the channel" id="publish">
+            Publish
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs.ListContainer>
+      <Tabs.Panel id="email" shouldForceMount={forceMount}>
+        <LabelledSwitch label="Deploy failures" />
+        <LabelledSwitch label="Digest" />
+      </Tabs.Panel>
+      <Tabs.Panel id="slack" shouldForceMount={forceMount}>
+        <LabelledSwitch label="Deploy failures" onChange={onSlackDeploys} />
+        <LabelledSwitch label="Digest" />
+      </Tabs.Panel>
+      <Tabs.Panel id="publish">
+        <LabelledSwitch label="Go live" />
+      </Tabs.Panel>
+    </Tabs>
+
+    <Accordion allowsMultipleExpanded>
+      <Accordion.Item id="billing">
+        <Accordion.Heading>
+          <Accordion.Trigger>Billing</Accordion.Trigger>
+        </Accordion.Heading>
+        <Accordion.Panel>
+          <Accordion.Body>
+            <LabelledSwitch label="Auto renew" />
+            <ul>
+              {["Invoice 1001", "Invoice 1002", "Invoice 1003", "Invoice 1004"].map((name) => (
+                <li key={name}>
+                  {name} <Button>Download</Button>
+                </li>
+              ))}
+            </ul>
+          </Accordion.Body>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item id="security">
+        <Accordion.Heading>
+          <Accordion.Trigger>Security</Accordion.Trigger>
+        </Accordion.Heading>
+        <Accordion.Panel>
+          <Accordion.Body>
+            <LabelledSwitch label="Auto renew" />
+            <TextField>
+              <Label>Recovery email</Label>
+              <Input />
+            </TextField>
+          </Accordion.Body>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+
+    <section aria-label="Push">
+      <LabelledSwitch label="Enabled" />
+    </section>
+    <section aria-label="SMS">
+      <LabelledSwitch label="Enabled" />
+    </section>
+  </main>
+);
+
+/** A combo box that holds several items, one of them marked. */
+export const AnimalsFixture = ({onChange}: {onChange?: (keys: unknown) => void}) => (
+  <ComboBox defaultValue={["cat"]} selectionMode="multiple" onChange={onChange}>
+    <Label>Animals</Label>
+    <ComboBox.InputGroup>
+      <Input placeholder="Search animals" />
+      <ComboBox.Trigger />
+    </ComboBox.InputGroup>
+    <ComboBox.Value placeholder="No animals" />
+    <ComboBox.Popover>
+      <ListBox selectionMode="multiple">
+        <ListBox.Item id="cat" textValue="Cat">
+          Cat
+        </ListBox.Item>
+        <ListBox.Item id="dog" textValue="Dog">
+          Dog
+        </ListBox.Item>
+        <ListBox.Item id="panda" textValue="Panda">
+          Panda
+        </ListBox.Item>
+        <ListBox.Item data-agent-confirm="Adopts a snake" id="snake" textValue="Snake">
+          Snake
+        </ListBox.Item>
+      </ListBox>
+    </ComboBox.Popover>
+  </ComboBox>
+);

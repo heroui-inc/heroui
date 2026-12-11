@@ -4,9 +4,11 @@ import {
   click,
   clip,
   fire,
+  fireMouse,
   fold,
   inDocumentOrder,
   isAgentHidden,
+  isDisabled,
   isInternal,
   isRendered,
   isSecret,
@@ -162,6 +164,7 @@ const withRenderedOptions = async <T>(
   inspect: (options: Element[]) => Promise<T>,
 ): Promise<T> => {
   const wasOpen = isExpanded(trigger);
+  const active = trigger.ownerDocument.activeElement as HTMLElement | null;
 
   if (!wasOpen) click(trigger);
 
@@ -173,6 +176,10 @@ const withRenderedOptions = async <T>(
     if (!wasOpen && popup) {
       pressKey(popup, "Escape");
       await settle();
+      // Opening the list moved focus into it; looking leaves focus where the person had it.
+      if (active && active !== trigger.ownerDocument.body && active.isConnected) {
+        active.focus({preventScroll: true});
+      }
     }
   }
 };
@@ -199,22 +206,56 @@ const chooseOptions = (
   for (const type of events) fire(select, type);
 };
 
-/** The two ends of a range argument: `{start, end}`, or the start and end as two arguments. */
-const rangeEnds = ([first, second]: unknown[]): [unknown, unknown] => {
+const RANGE_NOTE =
+  'setValue takes {start, end}, like {"start": "2026-04-02", "end": "2026-04-09"}.';
+
+/**
+ * The two ends of a range argument: `{start, end}`, `[start, end]`, or the start and end as two
+ * arguments. One date alone is refused before anything is typed, so no half-set range is left.
+ */
+const rangeEnds = ([first, second]: unknown[], name: string): [unknown, unknown] => {
+  if (Array.isArray(first)) return [first[0], first[1]];
+
   if (first !== null && typeof first === "object") {
     const {end, start} = first as {end?: unknown; start?: unknown};
 
     return [start, end];
   }
 
+  if (typeof first === "string" && first !== "" && second === undefined) {
+    throw new AgentError(`${name} ${RANGE_NOTE}`);
+  }
+
   return [first, second];
 };
 
+/**
+ * A number, or text that is one number and nothing else. Grouped digits such as "1,000" are
+ * refused rather than read as 1, and so are lists, objects, and flags.
+ */
 const toNumber = (arg: unknown): number => {
   if (typeof arg === "number") return arg;
-  if (typeof arg === "string") return Number.parseFloat(arg);
+  if (typeof arg === "string" && /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(arg)) {
+    return Number.parseFloat(arg);
+  }
 
   return Number.NaN;
+};
+
+/** Text for a field: a string, or a number written out. Anything else is refused. */
+const toText = (arg: unknown, name: string, maxLength?: number): string => {
+  if (arg === null || arg === undefined) return "";
+  if (typeof arg !== "string" && typeof arg !== "number") {
+    throw new AgentError(`${name} takes text, not ${Array.isArray(arg) ? "a list" : typeof arg}.`);
+  }
+
+  const text = String(arg);
+
+  if (maxLength !== undefined && maxLength >= 0 && text.length > maxLength) {
+    throw new AgentError(`${name} takes at most ${maxLength} characters, not ${text.length}.`);
+  }
+
+  return text;
 };
 
 const toBoolean = (arg: unknown, name: string): boolean => {
@@ -237,6 +278,10 @@ const FIELD_KINDS: Record<string, string> = {
 const FIELD_ROOTS = Object.keys(FIELD_KINDS)
   .map((slot) => `[data-slot="${slot}"]`)
   .join(", ");
+
+const DIALOG_TEXT = 1500;
+const DIALOG_HEADING = '[data-slot$="heading"], [data-slot$="title"], h1, h2, h3, [role="heading"]';
+const DIALOG_TEXT_SKIP = `button, [role="button"], ${DIALOG_HEADING}`;
 
 const DIALOG_KINDS: Record<string, string> = {
   "alert-dialog-dialog": "alert-dialog",
@@ -380,6 +425,131 @@ const SKIPPED_INPUT_TYPES = new Set([
  * -----------------------------------------------------------------------------------------------*/
 
 /**
+ * The selected labels of a combo box that holds several items, read from its list while it's open.
+ * React Aria renders the list only then, so the last reading is kept and trusted while the
+ * `ComboBox.Value` text still shows what it showed then.
+ */
+const comboReadings = new WeakMap<Element, {labels: string[]; text: string}>();
+
+const multipleComboBox = (
+  input: HTMLInputElement,
+  comboRoot: Element | null,
+  trigger: HTMLElement | null | undefined,
+  options: () => Element[],
+  name: () => string,
+  checkItem?: CheckItem,
+): Omit<Found, "el"> & {el: Element} => {
+  const valueText = () => {
+    const shown = comboRoot?.querySelector('[data-slot="combo-box-value"]');
+
+    if (!shown) return {placeholder: false, text: ""};
+
+    // Raw text: an open list hides the rest of the page from assistive technology, this included.
+    return {
+      placeholder: shown.hasAttribute("data-placeholder"),
+      text: (shown.textContent ?? "").replace(/\s+/g, " ").trim(),
+    };
+  };
+  const isSelected = (option: Element) => option.getAttribute("aria-selected") === "true";
+  const read = (): string[] | string | undefined => {
+    const shown = valueText();
+    const list = options();
+
+    if (isExpanded(input) && list.length > 0) {
+      const labels = list.filter(isSelected).map((option) => optionItem(option).label);
+
+      comboReadings.set(input, {labels, text: shown.text});
+
+      return labels;
+    }
+    if (shown.placeholder) return [];
+
+    const last = comboReadings.get(input);
+
+    if (last && last.text === shown.text) return last.labels;
+
+    return shown.text || undefined;
+  };
+  const open = async () => {
+    if (!isExpanded(input)) {
+      typeInto(input, "", {blur: false});
+      if (trigger) click(trigger);
+      else pressKey(input, "ArrowDown");
+    }
+
+    await waitFor(() => options().length > 0, 600);
+    // The list renders its items before it marks the selected ones.
+    await settle();
+
+    return options();
+  };
+  const close = async () => {
+    if (isExpanded(input)) pressKey(input, "Escape");
+    await settle();
+    input.blur();
+    await settle();
+  };
+  const setValues = async (...args: unknown[]) => {
+    // Named before the list opens: an open list hides the rest of the page, its label included.
+    const title = name();
+    const wanted = args.flat().map((arg) => toText(arg, title));
+    const all = await open();
+
+    try {
+      const keyOf = (option: Element) => optionItem(option).value;
+      const chosen = wanted.map((text) => {
+        const option = all.find(
+          (candidate) =>
+            candidate.getAttribute("data-key") === text || fold(textOf(candidate)) === fold(text),
+        );
+
+        if (!option) {
+          throw new AgentError(
+            `No item "${text}" in ${title}. Its items: ${listItems(all.map(optionItem))}.`,
+          );
+        }
+        if (option.getAttribute("aria-disabled") === "true") {
+          throw new AgentError(`"${textOf(option)}" is disabled in ${title}.`);
+        }
+
+        return keyOf(option);
+      });
+      const toggled = all.filter((option) => isSelected(option) !== chosen.includes(keyOf(option)));
+
+      // Every item a step adds or takes out is checked before any of them changes.
+      for (const option of toggled) await checkItem?.(option);
+
+      for (const key of toggled.map(keyOf)) {
+        const option = (await open()).find((candidate) => keyOf(candidate) === key);
+
+        if (option) click(option);
+        await settle();
+      }
+
+      read();
+    } finally {
+      await close();
+    }
+  };
+
+  return {
+    actions: (): Record<string, Action> =>
+      input.readOnly ? {} : {clear: () => setValues(), setValue: setValues},
+    el: input,
+    items: () => options().map(optionItem),
+    kind: comboRoot?.getAttribute("data-slot") ?? "combo-box",
+    note: "setValue takes every item to hold, as labels: it opens the list, adds the missing ones, and takes out the rest.",
+    rank: 0,
+    state: () => ({
+      multiple: true,
+      open: isExpanded(input),
+      readOnly: input.readOnly || undefined,
+      value: read(),
+    }),
+  };
+};
+
+/**
  * Finds the components under `root`. HeroUI components render the semantics the bridge
  * relies on (roles, labels, `data-slot`, and the hidden native controls React Aria keeps
  * for forms), so they are read from the page. Custom components join through the registry.
@@ -477,11 +647,25 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
     };
     const clearButton = selectRoot.querySelector('[data-slot$="clear-button"]');
 
-    /** The native twin knows nothing of disabled items or marks, so the rendered list is checked. */
-    const checkChoices = (values: string[]) =>
-      withRenderedOptions(trigger, async (options) => {
-        for (const value of values) {
-          const option = options.find((candidate) => candidate.getAttribute("data-key") === value);
+    const selectedValues = () =>
+      Array.from(select.selectedOptions, (option) => option.value).filter(Boolean);
+
+    /**
+     * The native twin knows nothing of disabled items or marks, so the rendered list is checked:
+     * the items a step chooses, and the chosen items it takes out of the value.
+     */
+    const checkChoices = (values: string[]) => {
+      const dropped = selectedValues().filter((value) => !values.includes(value));
+      const added = values.filter((value) => !selectedValues().includes(value));
+
+      if (added.length === 0 && dropped.length === 0) return Promise.resolve();
+
+      return withRenderedOptions(trigger, async (options) => {
+        const optionOf = (value: string) =>
+          options.find((candidate) => candidate.getAttribute("data-key") === value);
+
+        for (const value of added) {
+          const option = optionOf(value);
 
           if (!option) continue;
 
@@ -493,7 +677,14 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
           }
           await checkItem?.(option);
         }
+
+        for (const value of dropped) {
+          const option = optionOf(value);
+
+          if (option) await checkItem?.(option);
+        }
       });
+    };
 
     add(
       {
@@ -506,7 +697,12 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
             },
           };
 
-          if (clearButton && isRendered(clearButton)) actions["clear"] = () => click(clearButton);
+          if (clearButton && isRendered(clearButton)) {
+            actions["clear"] = async () => {
+              if (listTrigger) await checkChoices([]);
+              click(clearButton);
+            };
+          }
 
           return actions;
         },
@@ -574,7 +770,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
           setValue: (...args) => {
             if (inputs.length === 1) return write(inputs[0], args[0]);
 
-            const [start, end] = rangeEnds(args);
+            const [start, end] = rangeEnds(args, name());
 
             write(inputs[0], start);
             write(inputs[1], end);
@@ -583,6 +779,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
         el: group,
         kind: dateRoot.getAttribute("data-slot") ?? "date-field",
         label: rootLabelOf(group) ?? rootLabelOf(dateRoot),
+        note: inputs.length > 1 ? RANGE_NOTE : undefined,
         rank: 0,
         state: () => ({
           value:
@@ -610,7 +807,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
         actions: () => ({
           setValue: async (...args) => {
             const active = group.ownerDocument.activeElement as HTMLElement | null;
-            const values = inputs.length === 1 ? [args[0]] : rangeEnds(args);
+            const values = inputs.length === 1 ? [args[0]] : rangeEnds(args, name());
 
             for (const [index, input] of inputs.entries()) {
               await writeSegments(input, String(values[index] ?? ""), name());
@@ -627,6 +824,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
         el: group,
         kind: fieldRoot.getAttribute("data-slot") ?? "date-field",
         label: rootLabelOf(group) ?? rootLabelOf(fieldRoot),
+        note: inputs.length > 1 ? RANGE_NOTE : undefined,
         rank: 0,
         state: () => ({
           value:
@@ -647,60 +845,82 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
     const options = () =>
       referenced(input, "aria-controls").flatMap((list) => listed(list, '[role="option"]'));
     const name = () => labelOf(input) ?? "this list";
+    const trigger = comboRoot?.querySelector<HTMLElement>('button[aria-haspopup="listbox"]');
+    const isMultiple = () =>
+      comboRoot?.getAttribute("data-selection-mode") === "multiple" ||
+      referenced(input, "aria-controls").some(
+        (list) => list.getAttribute("aria-multiselectable") === "true",
+      );
+
+    if (isMultiple()) {
+      add(multipleComboBox(input, comboRoot, trigger, options, name, checkItem), [
+        ...Array.from(comboRoot?.querySelectorAll('button[aria-haspopup="listbox"]') ?? []),
+        ...referenced(input, "aria-controls"),
+      ]);
+      continue;
+    }
 
     add(
       {
-        actions: () => ({
-          clear: () => typeInto(input, ""),
-          setValue: async (arg) => {
-            const text = String(arg ?? "");
-            const previous = input.value;
+        actions: (): Record<string, Action> =>
+          input.readOnly
+            ? {}
+            : {
+                clear: () => typeInto(input, ""),
+                setValue: async (arg) => {
+                  const text = toText(arg, name());
+                  const previous = input.value;
 
-            typeInto(input, text, {blur: false});
+                  typeInto(input, text, {blur: false});
 
-            const option = text
-              ? await waitFor(
-                  () =>
-                    options().find(
-                      (candidate) =>
-                        candidate.getAttribute("data-key") === text ||
-                        fold(textOf(candidate)) === fold(text),
-                    ),
-                  600,
-                )
-              : undefined;
-            const seen = options().map(optionItem);
+                  const option = text
+                    ? await waitFor(
+                        () =>
+                          options().find(
+                            (candidate) =>
+                              candidate.getAttribute("data-key") === text ||
+                              fold(textOf(candidate)) === fold(text),
+                          ),
+                        600,
+                      )
+                    : undefined;
+                  const seen = options().map(optionItem);
 
-            if (option) {
-              try {
-                await checkItem?.(option);
-              } catch (error) {
-                // Put the field back the way it was, so a refused choice leaves no trace.
-                typeInto(input, previous);
-                await settle();
-                throw error;
-              }
-              click(option);
-            }
-            await settle();
-            input.blur();
-            await settle();
+                  if (option) {
+                    try {
+                      await checkItem?.(option);
+                    } catch (error) {
+                      // Put the field back the way it was, so a refused choice leaves no trace.
+                      typeInto(input, previous);
+                      await settle();
+                      throw error;
+                    }
+                    click(option);
+                  }
+                  await settle();
+                  input.blur();
+                  await settle();
 
-            if (!option && fold(input.value) !== fold(text)) {
-              throw new AgentError(
-                seen.length > 0
-                  ? `No item "${text}" in ${name()}. Matching items: ${listItems(seen)}.`
-                  : `No item "${text}" in ${name()}.`,
-              );
-            }
-          },
-        }),
+                  if (!option && fold(input.value) !== fold(text)) {
+                    throw new AgentError(
+                      seen.length > 0
+                        ? `No item "${text}" in ${name()}. Matching items: ${listItems(seen)}.`
+                        : `No item "${text}" in ${name()}.`,
+                    );
+                  }
+                },
+              },
         el: input,
         items: () => options().map(optionItem),
         kind: comboRoot?.getAttribute("data-slot") ?? "combo-box",
         note: "setValue takes an item's label and opens the list to find it.",
         rank: 0,
-        state: () => ({open: isExpanded(input), value: input.value}),
+        state: () => ({
+          open: isExpanded(input),
+          placeholder: (!input.value && input.placeholder) || undefined,
+          readOnly: input.readOnly || undefined,
+          value: input.value,
+        }),
       },
       [
         ...Array.from(comboRoot?.querySelectorAll('button[aria-haspopup="listbox"]') ?? []),
@@ -769,22 +989,45 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
   for (const group of all('[role="radiogroup"]')) {
     if (!free(group)) continue;
 
+    // Items a person can't reach, hidden or kept from agents, are neither listed nor chosen.
     const radios = () =>
-      Array.from(group.querySelectorAll<HTMLElement>('input[type="radio"], [role="radio"]'));
+      Array.from(group.querySelectorAll<HTMLElement>('input[type="radio"], [role="radio"]')).filter(
+        (radio) => !isAgentHidden(radio) && isRendered(radio),
+      );
+    // A toggle button group renders its items as buttons with the radio role: their `value` is
+    // empty, so the key or label names them.
     const valueOf = (radio: Element) =>
-      (radio as HTMLInputElement).value ?? radio.getAttribute("data-key") ?? labelOf(radio) ?? "";
+      (radio.tagName === "INPUT" ? (radio as HTMLInputElement).value : "") ||
+      radio.getAttribute("data-key") ||
+      labelOf(radio) ||
+      "";
     const isChecked = (radio: Element) =>
       radio.tagName === "INPUT"
         ? (radio as HTMLInputElement).checked
         : radio.getAttribute("aria-checked") === "true";
+    const name = () => rootLabelOf(group) ?? "this group";
 
     add(
       {
         actions: () => ({
-          setValue: (arg) => {
-            const radio = radios().find((candidate) => valueOf(candidate) === String(arg));
+          setValue: async (arg) => {
+            const all = radios();
+            const radio = all.find((candidate) => valueOf(candidate) === String(arg));
 
-            if (radio && !isChecked(radio)) click(radio);
+            if (!radio) {
+              throw new AgentError(
+                `No item "${String(arg)}" in ${name()}. Its items: ${listItems(all.map((r) => ({label: labelOf(r) ?? valueOf(r), value: valueOf(r)})))}.`,
+              );
+            }
+            if (isChecked(radio)) return;
+
+            // Choosing one releases another: a mark on either needs its say.
+            await checkItem?.(radio);
+
+            const released = all.find(isChecked);
+
+            if (released) await checkItem?.(released);
+            click(radio);
           },
         }),
         closed: true,
@@ -793,7 +1036,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
           radios().map((radio) => ({
             label: labelOf(radio) ?? valueOf(radio),
             value: valueOf(radio),
-            ...((radio as HTMLInputElement).disabled ? {disabled: true} : {}),
+            ...(isDisabled(radio) ? {disabled: true} : {}),
           })),
         kind: "radio-group",
         label: rootLabelOf(group),
@@ -804,7 +1047,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
           return {value: checked ? valueOf(checked) : null};
         },
       },
-      radios(),
+      Array.from(group.querySelectorAll('input[type="radio"], [role="radio"]')),
     );
   }
 
@@ -828,9 +1071,22 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
               `${labelOf(input) ?? "This slider"} takes a number from ${min} to ${max}.`,
             );
           }
+          // React Aria commits (`onChangeEnd`) when a drag ends, so the change is made inside
+          // one, as a person's would be.
+          const thumb = input.closest('[data-slot$="slider-thumb"]') ?? input.parentElement;
+          const active = input.ownerDocument.activeElement as HTMLElement | null;
+
+          if (thumb) fireMouse(thumb, "mousedown");
           setNativeValue(input, String(value));
           fire(input, "input");
           fire(input, "change");
+          if (thumb) fireMouse(input.ownerDocument.defaultView ?? window, "mouseup");
+          // The drag focused the thumb; give focus back to wherever the person left it.
+          if (active && active !== input && active !== input.ownerDocument.body) {
+            active.focus({preventScroll: true});
+          } else if (active !== input) {
+            input.blur();
+          }
         },
       }),
       el: input,
@@ -910,14 +1166,31 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
             ? {}
             : {
                 clear: () => typeInto(control, ""),
-                setValue: (arg) => typeInto(control, String(arg ?? "")),
+                setValue: (arg) => {
+                  const name = labelOf(control) ?? "This field";
+
+                  // React Aria parses a number field's text in the page's locale, so a number
+                  // or numeric text is passed on and anything else is refused here.
+                  if (
+                    kind === "number-field" &&
+                    !(typeof arg === "number" && Number.isFinite(arg)) &&
+                    !(typeof arg === "string" && /\d/.test(arg))
+                  ) {
+                    throw new AgentError(`${name} takes a number.`);
+                  }
+
+                  typeInto(
+                    control,
+                    toText(arg, name, control.maxLength > 0 ? control.maxLength : undefined),
+                  );
+                },
               },
         el: control,
         kind,
         rank: 0,
         secret: isSecret(control),
         state: () => ({
-          placeholder: control.placeholder || undefined,
+          placeholder: (!control.value && control.placeholder) || undefined,
           readOnly: control.readOnly || undefined,
           value: control.value,
         }),
@@ -932,16 +1205,30 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
   for (const list of all('[role="tablist"]')) {
     if (!free(list)) continue;
 
-    const tabs = () => Array.from(list.querySelectorAll('[role="tab"]'));
+    const tabs = () =>
+      Array.from(list.querySelectorAll('[role="tab"]')).filter(
+        (tab) => !isAgentHidden(tab) && isRendered(tab),
+      );
     const valueOf = (tab: Element) => tab.getAttribute("data-key") ?? textOf(tab);
+    const isSelected = (tab: Element) => tab.getAttribute("aria-selected") === "true";
 
     add(
       {
         actions: () => ({
-          setValue: (arg) => {
-            const tab = tabs().find((candidate) => valueOf(candidate) === String(arg));
+          setValue: async (arg) => {
+            const all = tabs();
+            const tab = all.find((candidate) => valueOf(candidate) === String(arg));
 
-            if (tab && tab.getAttribute("aria-selected") !== "true") click(tab);
+            if (!tab)
+              throw new AgentError(`No tab "${String(arg)}" in ${labelOf(list) ?? "these tabs"}.`);
+            if (isSelected(tab)) return;
+
+            await checkItem?.(tab);
+
+            const released = all.find(isSelected);
+
+            if (released) await checkItem?.(released);
+            click(tab);
           },
         }),
         closed: true,
@@ -961,7 +1248,7 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
         },
       },
       [
-        ...tabs(),
+        ...Array.from(list.querySelectorAll('[role="tab"]')),
         ...Array.from(
           list.closest('[data-slot="tabs-list-container"]')?.querySelectorAll("button") ?? [],
         ),
@@ -1032,16 +1319,10 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
       }),
       el: dialog,
       kind: DIALOG_KINDS[slot] ?? dialog.getAttribute("role") ?? "dialog",
-      label:
-        labelOf(dialog) ??
-        (textOf(
-          dialog.querySelector(
-            '[data-slot$="heading"], [data-slot$="title"], h1, h2, h3, [role="heading"]',
-          ),
-        ) ||
-          undefined),
+      label: labelOf(dialog) ?? (textOf(dialog.querySelector(DIALOG_HEADING)) || undefined),
       rank: 0,
-      state: () => ({open: true, text: textOf(dialog, 240) || undefined}),
+      // Its body text, without what the snapshot names elsewhere: the heading and the buttons.
+      state: () => ({open: true, text: textOf(dialog, DIALOG_TEXT, DIALOG_TEXT_SKIP) || undefined}),
     });
   }
 
@@ -1057,14 +1338,15 @@ export const discover = (root: ParentNode, options: DiscoverOptions = {}): Found
       actions: () => ({
         setValue: async (...args) => {
           const values = args.flat().map(String);
+          const changing = options().filter(
+            (option) => values.includes(optionItem(option).value) !== isSelected(option),
+          );
 
-          for (const option of options()) {
-            const wanted = values.includes(optionItem(option).value);
+          // Every item a step chooses or takes out of the value has its say first.
+          for (const option of changing) await checkItem?.(option);
 
-            if (wanted !== isSelected(option) && (wanted || multiple)) {
-              await checkItem?.(option);
-              click(option);
-            }
+          for (const option of changing) {
+            if (values.includes(optionItem(option).value) || multiple) click(option);
           }
         },
       }),
