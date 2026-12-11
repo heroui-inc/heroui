@@ -696,8 +696,12 @@ export const PlacesFixture = ({forceMount, onSlackDeploys, onTab}: PlacesFixture
       <Tabs.Panel id="slack" shouldForceMount={forceMount}>
         <LabelledSwitch label="Deploy failures" onChange={onSlackDeploys} />
         <LabelledSwitch label="Digest" />
+        <TextField>
+          <Label>Channel webhook</Label>
+          <Input />
+        </TextField>
       </Tabs.Panel>
-      <Tabs.Panel id="publish">
+      <Tabs.Panel id="publish" shouldForceMount={forceMount}>
         <LabelledSwitch label="Go live" />
       </Tabs.Panel>
     </Tabs>

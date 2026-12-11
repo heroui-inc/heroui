@@ -30,6 +30,7 @@ import {
   rowOf,
   sectionsOf,
   settle,
+  textOf,
   waitFor,
 } from "./dom";
 
@@ -41,7 +42,11 @@ const MAX_LOOKS = 24;
 /** The rows of each closed place a `query({closed: true})` with no text shows. */
 const SAMPLED_ROWS = 3;
 const CLOSED_NOTE =
-  "act finds a component in these by its label and opens the tab or section itself, so one act can hold every step. query with closed: true lists what they hold.";
+  'act opens a closed section by itself to reach a component in it by its label, and a tab when the step names it first, like "Slack > Digest", so one act can hold every step. query with closed: true lists what they hold.';
+const TABS_NOTE =
+  'These tabs were not opened: leaving the tab shown would lose what was typed on it. A step that names a tab first, like "Slack > Digest", opens it.';
+const TABS_ROOT = '[data-slot="tabs"]';
+const TAB_PANEL = '[data-slot="tabs-panel"], [role="tabpanel"]';
 /** Kinds that hide what they hold until they open. Tabs swap theirs instead. */
 const SECTION_KINDS = new Set(["accordion", "disclosure"]);
 /** Keys an `expect` step checks, in order: the first one a component has is its value. */
@@ -60,7 +65,26 @@ interface Place {
   /** A tab's value. Tabs swap what is shown; sections only add to it. */
   value?: string;
   swaps: boolean;
+  /**
+   * Whether opening it to look loses nothing: always for a section, and for a tab only when its
+   * hidden panels stay in the page, since leaving a panel that unmounts drops what was typed there.
+   */
+  safe: boolean;
 }
+
+/** Whether every tab of a tab list has its panel in the page, shown or hidden. */
+const keepsPanels = (list: Element): boolean => {
+  const root = list.closest(TABS_ROOT);
+  const tabs = list.querySelectorAll('[role="tab"]').length;
+
+  if (!root || tabs === 0) return false;
+
+  const panels = Array.from(root.querySelectorAll(TAB_PANEL)).filter(
+    (panel) => panel.closest(TABS_ROOT) === root,
+  );
+
+  return panels.length >= tabs;
+};
 
 /** What one step or query learned while looking behind closed places. */
 interface Survey {
@@ -73,6 +97,10 @@ interface Survey {
   held: Map<string, string[]>;
   /** The components a query read behind each place. */
   noted?: AgentComponent[];
+  /** Which places that aren't safe to look in the step names, so it may open them. */
+  names?: (label: string) => boolean;
+  /** Tabs left closed because leaving the tab shown could lose what was typed there. */
+  skipped: Set<string>;
 }
 
 /** A ref written with its place first, like "Billing > Auto renew". */
@@ -84,6 +112,18 @@ const scopeOf = (ref: string): {name: string; place: string} | undefined => {
   const place = names.filter(Boolean).join(" > ");
 
   return name && fold(place) ? {name, place} : undefined;
+};
+
+/**
+ * Whether a step's ref names a place before its component, like "Slack" in "Slack > Digest" or
+ * "Slack Digest".
+ */
+const namesPlace = (ref: string, label: string): boolean => {
+  const scope = scopeOf(ref);
+
+  if (scope) return hasWords(scope.place, label);
+
+  return fold(ref) !== fold(label) && hasWords(ref, label);
 };
 const DEFAULT_TIMEOUT = 5 * 60 * 1000;
 const TRACKED_KEYS = ["value", "checked", "open", "pressed"] as const;
@@ -613,15 +653,28 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
 
       if (SECTION_KINDS.has(found.kind)) {
         return state["open"] === false
-          ? [{label: nameOf(found) ?? found.kind, ref, swaps: false}]
+          ? [{label: nameOf(found) ?? found.kind, ref, safe: true, swaps: false}]
           : [];
       }
       if (found.kind !== "tabs" || !found.items) return [];
 
+      const safe = keepsPanels(found.el);
+      const tabs = Array.from(found.el.querySelectorAll('[role="tab"]'));
+      // A tab marked for a person takes a step of its own, which asks them, and so does leaving one.
+      const marked = new Set(
+        tabs
+          .filter((tab) => tab.closest("[data-agent-confirm]"))
+          .map((tab) => tab.getAttribute("data-key") ?? textOf(tab)),
+      );
+
+      if (marked.has(String(state["value"]))) return [];
+
       return found
         .items()
-        .filter((item) => !item.disabled && item.value !== state["value"])
-        .map((item) => ({label: item.label, ref, swaps: true, value: item.value}));
+        .filter(
+          (item) => !item.disabled && !marked.has(item.value) && item.value !== state["value"],
+        )
+        .map((item) => ({label: item.label, ref, safe, swaps: true, value: item.value}));
     });
 
   /** Asks the app's checks quietly: a refusal means the place stays closed, not that a step failed. */
@@ -694,12 +747,15 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
     extra?: AgentAllow,
     signal?: AbortSignal,
     noted?: AgentComponent[],
+    names?: (label: string) => boolean,
   ): Survey => ({
     extra,
     held: new Map(),
+    names,
     noted,
     partial: false,
     signal,
+    skipped: new Set(),
     tries: MAX_LOOKS,
   });
 
@@ -721,6 +777,10 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
 
     for (const swaps of [false, true]) {
       for (const place of closed.filter((candidate) => candidate.swaps === swaps)) {
+        if (!place.safe && !survey.names?.(place.label)) {
+          survey.skipped.add(place.label);
+          continue;
+        }
         if (survey.tries-- <= 0 || survey.signal?.aborted) {
           survey.partial = true;
           break;
@@ -823,7 +883,7 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
 
     const scope = scopeOf(ref);
     const name = scope?.name ?? ref;
-    const survey = newSurvey(extra, signal);
+    const survey = newSurvey(extra, signal, undefined, (label) => namesPlace(ref, label));
     const ways = await quietly(() => behind(survey, () => candidates(find(), ref).length > 0));
     const [way, ...others] = ways;
     const pathOf = (places: Place[]) => places.map((place) => place.label).join(" > ");
@@ -837,14 +897,19 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
     }
 
     if (!way) {
+      const [tab] = survey.skipped;
+      const tabs = tab
+        ? ` It may be on another tab: ${[...survey.skipped].join(", ")}. Name the tab first, like "${tab} > ${name}".`
+        : "";
+
       if (scope) {
         throw new AgentError(
-          `No "${scope.name}" in a section or tab named like "${scope.place}".${outline(survey)}`,
+          `No "${scope.name}" in a section or tab named like "${scope.place}".${outline(survey)}${tabs}`,
         );
       }
 
       throw new NotFoundError(
-        `No component "${asked}" on the page.${outline(survey)} Take a snapshot to see what is there.`,
+        `No component "${asked}" on the page.${outline(survey)}${tabs} Take a snapshot to see what is there.`,
       );
     }
 
@@ -1406,13 +1471,12 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
     keep: (component: AgentComponent) => boolean,
     sample: boolean,
   ): Promise<AgentComponent[]> => {
-    await quietly(() =>
-      behind(newSurvey(queryOptions?.allow, queryOptions?.signal, noted), () => false),
-    );
+    const survey = newSurvey(queryOptions?.allow, queryOptions?.signal, noted);
+
+    await quietly(() => behind(survey, () => false));
 
     const rows = new Map<string, Set<string>>();
-
-    return noted.filter((component) => {
+    const kept = noted.filter((component) => {
       if (!keep(component)) return false;
       if (!sample || !component.row) return true;
 
@@ -1425,6 +1489,19 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
 
       return true;
     });
+
+    // Tabs whose panels unmount stay closed, and say how a step reaches them.
+    if (survey.skipped.size > 0) {
+      kept.push({
+        actions: [],
+        closed: [...survey.skipped],
+        component: "closed",
+        note: TABS_NOTE,
+        ref: "closed",
+      });
+    }
+
+    return kept;
   };
 
   const query: Agent["query"] = (input: AgentQuery, queryOptions?: AgentActOptions) =>

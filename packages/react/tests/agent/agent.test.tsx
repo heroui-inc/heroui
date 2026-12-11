@@ -1057,7 +1057,7 @@ describe("Agent bridge", () => {
       const components = createAgent().snapshot();
 
       expect(components.at(-1)).toMatchObject({
-        closed: ["Slack", "Publish", "Billing", "Security"],
+        closed: ["Slack", "Billing", "Security"],
         component: "closed",
         ref: "closed",
       });
@@ -1153,7 +1153,7 @@ describe("Agent bridge", () => {
       );
     });
 
-    it("supports reporting what closed places hold, and puts everything back, when nothing matches", async () => {
+    it("supports reporting what closed places hold, and puts sections back, when nothing matches", async () => {
       const onTab = vi.fn();
 
       render(<PlacesFixture onTab={onTab} />);
@@ -1161,12 +1161,56 @@ describe("Agent bridge", () => {
       const result = await run(createAgent(), {action: "press", ref: "Launch rocket"});
 
       expect(result.error?.message).toBe(
-        'No component "Launch rocket" on the page. Behind what is closed: Billing: Auto renew, Download. Security: Auto renew, Recovery email. Slack: Deploy failures, Digest. Take a snapshot to see what is there.',
+        'No component "Launch rocket" on the page. Behind what is closed: Billing: Auto renew, Download. Security: Auto renew, Recovery email. It may be on another tab: Slack. Name the tab first, like "Slack > Launch rocket". Take a snapshot to see what is there.',
       );
-      expect(tabValue()).toBe("Email");
       expect(screen.queryByRole("switch", {name: "Auto renew"})).toBeNull();
-      // A tab marked for a person is never opened to look.
-      expect(onTab.mock.calls.flat()).not.toContain("publish");
+      // Its panels unmount, so the tab shown is never left to look.
+      expect(onTab).not.toHaveBeenCalled();
+    });
+
+    it("supports leaving the tab shown when its panels unmount, unless the step names a tab", async () => {
+      const onTab = vi.fn();
+
+      render(<PlacesFixture onTab={onTab} />);
+
+      const agent = createAgent();
+
+      expect((await run(agent, {action: "setChecked", args: [true], ref: "Digest"})).ok).toBe(true);
+      expect(
+        (await run(agent, {action: "setValue", args: ["https://hooks"], ref: "Channel webhook"}))
+          .error?.message,
+      ).toBe(
+        'No component "Channel webhook" on the page. Behind what is closed: Billing: Auto renew, Download. Security: Auto renew, Recovery email. It may be on another tab: Slack. Name the tab first, like "Slack > Channel webhook". Take a snapshot to see what is there.',
+      );
+      expect(onTab).not.toHaveBeenCalled();
+      expect(screen.getByRole("switch", {name: "Digest"})).toBeChecked();
+
+      const named = await run(agent, {
+        action: "setValue",
+        args: ["https://hooks"],
+        ref: "Slack > Channel webhook",
+      });
+
+      expect(named.error).toBeUndefined();
+      expect(tabValue()).toBe("Slack");
+      expect(screen.getByRole("textbox", {name: "Channel webhook"})).toHaveValue("https://hooks");
+    });
+
+    it("supports listing tabs whose panels unmount as closed, without opening them, in query closed", async () => {
+      const onTab = vi.fn();
+
+      render(<PlacesFixture onTab={onTab} />);
+
+      const found = (await createAgent().query({
+        closed: true,
+        text: "Deploy failures",
+      })) as AgentComponent[];
+
+      expect(found).toEqual([
+        expect.objectContaining({label: "Deploy failures"}),
+        expect.objectContaining({closed: ["Slack"], component: "closed", ref: "closed"}),
+      ]);
+      expect(onTab).not.toHaveBeenCalled();
     });
 
     it("supports keeping what was set on a tab whose panels stay mounted while it looks", async () => {
@@ -1212,7 +1256,7 @@ describe("Agent bridge", () => {
     });
 
     it("supports listing what closed places hold with query closed", async () => {
-      render(<PlacesFixture />);
+      render(<PlacesFixture forceMount />);
 
       const agent = createAgent();
       const found = await agent.query({closed: true, text: "Deploy failures"});

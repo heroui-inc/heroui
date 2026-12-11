@@ -220,7 +220,11 @@ describe("Agent bridge (browser)", () => {
 
     const listed = (await agent.query({closed: true, text: "Digest"})) as AgentComponent[];
 
-    expect(listed.map((component) => component.section ?? null)).toEqual([null, "Email"]);
+    // The tab left behind unmounts its panel, so a query doesn't leave the tab shown to read it.
+    expect(listed).toEqual([
+      expect.objectContaining({label: "Digest"}),
+      expect.objectContaining({closed: ["Email"], component: "closed"}),
+    ]);
     await expect
       .element(page.getByRole("tab", {name: "Slack"}))
       .toHaveAttribute("aria-selected", "true");
