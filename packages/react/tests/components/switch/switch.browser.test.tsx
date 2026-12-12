@@ -1,7 +1,7 @@
 import type {CSSProperties} from "react";
 
 import {render} from "@heroui/testing/browser";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
 import {Switch} from "@/components/switch";
 
@@ -79,6 +79,37 @@ describe("Switch (browser)", () => {
       }
     });
   }
+
+  it.each([false, true])("respects reduced motion (%s) while Space is held", async (reduce) => {
+    await render(
+      <div data-reduce-motion={reduce}>
+        <SwitchFixture dir="ltr" direction="ltr" size="md" />
+      </div>,
+    );
+
+    const control = page.getByRole("switch", {name: "Enable notifications"});
+    const thumb = page.getByTestId("thumb").element();
+    const width = () => thumb.getBoundingClientRect().width;
+    const initialWidth = width();
+
+    await userEvent.tab();
+    await expect.element(control).toHaveFocus();
+    await userEvent.keyboard("[Space>]");
+
+    try {
+      await expect.element(control).not.toBeChecked();
+      if (reduce) {
+        expect(width()).toBe(initialWidth);
+      } else {
+        await expect.poll(width).toBeLessThan(initialWidth);
+      }
+    } finally {
+      await userEvent.keyboard("[/Space]");
+    }
+
+    await expect.element(control).toBeChecked();
+    await expect.poll(width).toBe(initialWidth);
+  });
 
   it("supports resizing a selected track with inherited CSS RTL", async () => {
     await render(<SwitchFixture defaultSelected dir="ltr" direction="rtl" size="md" />);

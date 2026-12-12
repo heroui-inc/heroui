@@ -182,7 +182,8 @@
    */
   transition:
     inset-inline-start 300ms var(--ease-out-fluid),
-    background-color 200ms var(--ease-out);
+    background-color 200ms var(--ease-out),
+    scale 150ms var(--ease-in-out);
   @apply motion-reduce:transition-none;
 
   /* Selected/checked state - slide to the end of the track */
@@ -196,8 +197,8 @@
       0px 0px 1px 0px rgb(0 0 0 / 0.3);
   }
 
-  .switch:active &,
-  .switch[data-pressed="true"] & {
+  .switch [data-slot="switch-content"][data-pressed="true"] & {
+    @apply motion-safe:scale-90;
   }
 }
 
