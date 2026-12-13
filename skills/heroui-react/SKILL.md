@@ -228,7 +228,7 @@ HeroUI uses semantic naming to communicate functional intent:
 
 ## Letting an AI Agent Operate the App
 
-When the task is to let an in-app assistant or browser agent **use** the UI (fill forms, pick options, press buttons), do not script clicks or add `data-testid` hooks. Use the bridge in `@heroui/react/agent`: it reads HeroUI components from the roles, labels and `data-slot` hooks they already render, so the app needs no extra markup.
+When the task is to let an in-app assistant or browser agent **use** the UI (fill forms, pick options, press buttons), do not script clicks or add `data-testid` hooks. Use the bridge in `@heroui/react/agent`: it reads HeroUI components from the roles, labels and `data-slot` hooks they already render, so the app needs no extra markup. The bridge is experimental: its API may change in a minor release.
 
 ```tsx
 import {agentTools, callAgentTool, createAgent} from "@heroui/react/agent";

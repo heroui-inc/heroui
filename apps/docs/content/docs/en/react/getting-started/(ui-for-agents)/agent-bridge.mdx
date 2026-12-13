@@ -3,6 +3,10 @@ title: Agent Bridge
 description: Let an AI agent read and operate your HeroUI app through its components instead of screenshots and clicks
 ---
 
+<Callout type="warning">
+  **Experimental.** The agent bridge and `@heroui/react/agent` may change in a minor release, including the tool definitions and WebMCP support. Pin your `@heroui/react` version if you depend on them, and check the release notes when you upgrade.
+</Callout>
+
 The agent bridge gives an AI agent three tools for your running app: `snapshot` to see the components on the page, `act` to use them, and `query` to search them. The agent works with labels, values, and actions such as `setValue`, so it fills a form in one call instead of clicking through it.
 
 It needs no changes to your components. The bridge reads what HeroUI already renders for accessibility: roles, labels, and state.
