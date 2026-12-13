@@ -72,7 +72,10 @@ interface Place {
   safe: boolean;
 }
 
-/** Whether every tab of a tab list has its panel in the page, shown or hidden. */
+/**
+ * Whether every panel of a tab list stays in the page while its tab isn't selected. The shown
+ * panel is in the page either way, so each panel has to say it is force mounted.
+ */
 const keepsPanels = (list: Element): boolean => {
   const root = list.closest(TABS_ROOT);
   const tabs = list.querySelectorAll('[role="tab"]').length;
@@ -83,7 +86,10 @@ const keepsPanels = (list: Element): boolean => {
     (panel) => panel.closest(TABS_ROOT) === root,
   );
 
-  return panels.length >= tabs;
+  return (
+    panels.length >= tabs &&
+    panels.every((panel) => panel.getAttribute("data-force-mount") === "true")
+  );
 };
 
 /** What one step or query learned while looking behind closed places. */
@@ -101,6 +107,8 @@ interface Survey {
   names?: (label: string) => boolean;
   /** Tabs left closed because leaving the tab shown could lose what was typed there. */
   skipped: Set<string>;
+  /** Closes the place a step's one way ends in, left open so it isn't opened a second time. */
+  open?: () => Promise<void>;
 }
 
 /** A ref written with its place first, like "Billing > Auto renew". */
@@ -115,15 +123,13 @@ const scopeOf = (ref: string): {name: string; place: string} | undefined => {
 };
 
 /**
- * Whether a step's ref names a place before its component, like "Slack" in "Slack > Digest" or
- * "Slack Digest".
+ * Whether a step's ref names a place before its component, like "Slack" in "Slack > Digest". Only
+ * a whole place before ">" counts: a label that merely shares a word with a tab doesn't open it.
  */
 const namesPlace = (ref: string, label: string): boolean => {
   const scope = scopeOf(ref);
 
-  if (scope) return hasWords(scope.place, label);
-
-  return fold(ref) !== fold(label) && hasWords(ref, label);
+  return !!scope && scope.place.split(">").some((part) => fold(part) === fold(label));
 };
 const DEFAULT_TIMEOUT = 5 * 60 * 1000;
 const TRACKED_KEYS = ["value", "checked", "open", "pressed"] as const;
@@ -774,6 +780,14 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
     const list = find();
     const before = new Set(list.map((found) => refOf(found.el)));
     const closed = places(list, known);
+    // Only a top-level place a way ends in stays open, and only while no other place is entered.
+    const top = trail.length === 0 && !known;
+    const shut = async () => {
+      const close = survey.open;
+
+      survey.open = undefined;
+      await close?.();
+    };
 
     for (const swaps of [false, true]) {
       for (const place of closed.filter((candidate) => candidate.swaps === swaps)) {
@@ -786,12 +800,16 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
           break;
         }
 
+        if (top) await shut();
+
         const back = await enter(place, survey.extra, survey.signal);
 
         if (!back) {
           survey.partial = true;
           continue;
         }
+
+        let keep = false;
 
         // A look that stops part way, like an `allow` nobody answers, closes the place too.
         try {
@@ -820,15 +838,20 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
             survey.noted.push({...rest, offPage: true, section, actions});
           }
 
-          if (look()) ways.push(way);
-          else if (!known) ways.push(...(await behind(survey, look, before, way)));
+          if (look()) {
+            ways.push(way);
+            keep = top;
+          } else if (!known) ways.push(...(await behind(survey, look, before, way)));
         } finally {
-          await back();
+          if (keep) survey.open = back;
+          else await back();
         }
       }
 
       if (ways.length > 0) break;
     }
+
+    if (top && ways.length !== 1) await shut();
 
     return ways;
   };
@@ -884,7 +907,17 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
     const scope = scopeOf(ref);
     const name = scope?.name ?? ref;
     const survey = newSurvey(extra, signal, undefined, (label) => namesPlace(ref, label));
-    const ways = await quietly(() => behind(survey, () => candidates(find(), ref).length > 0));
+    const ways = await quietly(async () => {
+      try {
+        return await behind(survey, () => candidates(find(), ref).length > 0);
+      } catch (error) {
+        const close = survey.open;
+
+        survey.open = undefined;
+        await close?.();
+        throw error;
+      }
+    });
     const [way, ...others] = ways;
     const pathOf = (places: Place[]) => places.map((place) => place.label).join(" > ");
 
@@ -913,7 +946,9 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
       );
     }
 
+    // The look left the one way open when it ended in a top-level place, so it isn't opened twice.
     await quietly(async () => {
+      if (survey.open) return;
       for (const place of way) {
         if (!(await enter(place, extra, signal))) {
           throw new AgentError(`${place.label} didn't open, so "${name}" can't be reached.`);
@@ -1596,12 +1631,16 @@ export const createAgent = (options: AgentOptions = {}): Agent => {
           }
         }
 
+        // The tabs a closed query left closed come last, past the cap, so they're never cut.
+        const tabs = results.at(-1)?.component === "closed" ? results.pop() : undefined;
+
         if (results.length > MAX_COMPONENTS) {
           const more = results.length - MAX_COMPONENTS;
 
           results.length = MAX_COMPONENTS;
           results.push({actions: [], component: "more", more, ref: "more"});
         }
+        if (tabs) results.push(tabs);
 
         return results;
       },

@@ -7,6 +7,7 @@ import {createAgent, getChangeSource, useAgentComponent} from "@/agent";
 
 import {
   AnimalsFixture,
+  LabelledSwitch,
   MarksFixture,
   PickersFixture,
   PlacesFixture,
@@ -1089,18 +1090,27 @@ describe("Agent bridge", () => {
       );
     });
 
-    it("supports a place written before a whole label, without >", async () => {
-      render(<PlacesFixture />);
+    it("supports a section written before a whole label, without >, but not a tab", async () => {
+      const onTab = vi.fn();
 
-      const result = await run(createAgent(), {
-        action: "setChecked",
-        args: [true],
-        ref: "Slack digest",
+      render(<PlacesFixture onTab={onTab} />);
+
+      const agent = createAgent();
+      const section = await run(agent, {
+        action: "setValue",
+        args: ["ada@example.com"],
+        ref: "Security recovery email",
       });
 
-      expect(result.error).toBeUndefined();
-      expect(tabValue()).toBe("Slack");
-      expect(screen.getByRole("switch", {name: "Digest"})).toBeChecked();
+      expect(section.error).toBeUndefined();
+      expect(screen.getByRole("textbox", {name: "Recovery email"})).toHaveValue("ada@example.com");
+
+      const tab = await run(agent, {action: "setValue", args: ["x"], ref: "Slack channel webhook"});
+
+      expect(tab.error?.message).toContain(
+        'Name the tab first, like "Slack > Slack channel webhook".',
+      );
+      expect(onTab).not.toHaveBeenCalled();
     });
 
     it("supports opening a closed section to reach a component by its label", async () => {
@@ -1194,6 +1204,52 @@ describe("Agent bridge", () => {
       expect(named.error).toBeUndefined();
       expect(tabValue()).toBe("Slack");
       expect(screen.getByRole("textbox", {name: "Channel webhook"})).toHaveValue("https://hooks");
+      // The look leaves the named tab open, so it's selected once, not left and selected again.
+      expect(onTab.mock.calls).toEqual([["slack"]]);
+    });
+
+    it("supports leaving the tab shown when only the hidden panels stay mounted", async () => {
+      const onTab = vi.fn();
+
+      render(<PlacesFixture forceMount="hidden" onTab={onTab} />);
+
+      const result = await run(createAgent(), {action: "press", ref: "Launch rocket"});
+
+      expect(result.error?.message).toContain("It may be on another tab: Slack.");
+      expect(onTab).not.toHaveBeenCalled();
+    });
+
+    it("supports leaving the tab shown when a label only shares a word with a tab", async () => {
+      const onTab = vi.fn();
+
+      render(<PlacesFixture onTab={onTab} />);
+
+      const result = await run(createAgent(), {
+        action: "setValue",
+        args: ["https://hooks"],
+        ref: "Slack hook",
+      });
+
+      expect(result.error?.message).toContain('Name the tab first, like "Slack > Slack hook".');
+      expect(onTab).not.toHaveBeenCalled();
+    });
+
+    it("supports keeping the closed entry past the query cap", async () => {
+      render(
+        <>
+          <PlacesFixture />
+          {Array.from({length: 110}, (_, index) => (
+            <LabelledSwitch key={index} label={`Extra ${index}`} />
+          ))}
+        </>,
+      );
+
+      const found = (await createAgent().query({closed: true})) as AgentComponent[];
+
+      expect(found.at(-2)).toEqual(expect.objectContaining({component: "more"}));
+      expect(found.at(-1)).toEqual(
+        expect.objectContaining({closed: ["Slack"], component: "closed"}),
+      );
     });
 
     it("supports listing tabs whose panels unmount as closed, without opening them, in query closed", async () => {

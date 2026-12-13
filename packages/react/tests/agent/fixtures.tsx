@@ -653,7 +653,7 @@ export const SyncFixture = (props: SyncFixtureProps) => {
   );
 };
 
-const LabelledSwitch = ({
+export const LabelledSwitch = ({
   label,
   onChange,
 }: {
@@ -671,7 +671,8 @@ const LabelledSwitch = ({
 );
 
 interface PlacesFixtureProps {
-  forceMount?: boolean;
+  /** `"hidden"` force mounts every panel but the one shown at first. */
+  forceMount?: boolean | "hidden";
   onTab?: (key: unknown) => void;
   onSlackDeploys?: (isSelected: boolean) => void;
 }
@@ -689,11 +690,11 @@ export const PlacesFixture = ({forceMount, onSlackDeploys, onTab}: PlacesFixture
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel id="email" shouldForceMount={forceMount}>
+      <Tabs.Panel id="email" shouldForceMount={forceMount === true}>
         <LabelledSwitch label="Deploy failures" />
         <LabelledSwitch label="Digest" />
       </Tabs.Panel>
-      <Tabs.Panel id="slack" shouldForceMount={forceMount}>
+      <Tabs.Panel id="slack" shouldForceMount={!!forceMount}>
         <LabelledSwitch label="Deploy failures" onChange={onSlackDeploys} />
         <LabelledSwitch label="Digest" />
         <TextField>
@@ -701,7 +702,7 @@ export const PlacesFixture = ({forceMount, onSlackDeploys, onTab}: PlacesFixture
           <Input />
         </TextField>
       </Tabs.Panel>
-      <Tabs.Panel id="publish" shouldForceMount={forceMount}>
+      <Tabs.Panel id="publish" shouldForceMount={!!forceMount}>
         <LabelledSwitch label="Go live" />
       </Tabs.Panel>
     </Tabs>
