@@ -265,6 +265,133 @@ const agent = createAgent({
 
 未提供 `allow` 时，除需要确认的操作外，所有操作都会执行。
 
+### 用警告对话框询问用户
+
+HeroUI 没有专门的审批组件：`allow` 返回一个 Promise，因此任何对话框都可以给出答复。下面这个 hook 会打开一个 [AlertDialog](/docs/react/components/alert-dialog)，并以用户的选择来 resolve。
+
+```tsx title="use-agent-approval.tsx"
+"use client";
+
+import type {AgentAction, AgentAllow} from "@heroui/react/agent";
+
+import {AlertDialog, Button} from "@heroui/react";
+import {useCallback, useState} from "react";
+
+// "press Publish", "set Region to "europe"", "turn on Public"
+function describe({action, args, label, ref}: AgentAction) {
+  const target = label ?? ref;
+  const values = args.map((arg) => JSON.stringify(arg)).join(", ");
+
+  switch (action) {
+    case "press":
+      return values ? `press ${values} in ${target}` : `press ${target}`;
+    case "setChecked":
+      return `turn ${args[0] ? "on" : "off"} ${target}`;
+    case "setOpen":
+      return `${args[0] ? "open" : "close"} ${target}`;
+    case "setValue":
+      return `set ${target} to ${values}`;
+    default:
+      return values ? `${action} ${target} with ${values}` : `${action} ${target}`;
+  }
+}
+
+type Request = {action: AgentAction; answer: (allowed: boolean) => void};
+
+export function useAgentApproval() {
+  const [request, setRequest] = useState<Request | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const ask = useCallback<AgentAllow>(async (action, {signal}) => {
+    if (signal.aborted) return false;
+
+    const allowed = await new Promise<boolean>((resolve) => {
+      // 步骤超时或调用被取消：回答“否”。
+      signal.addEventListener("abort", () => resolve(false), {once: true});
+      setRequest({action, answer: resolve});
+      setIsOpen(true);
+    });
+
+    setIsOpen(false);
+
+    return allowed;
+  }, []);
+
+  const dialog = (
+    <AlertDialog.Backdrop
+      data-agent-hidden
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) request?.answer(false);
+      }}
+    >
+      <AlertDialog.Container>
+        <AlertDialog.Dialog className="sm:max-w-[400px]">
+          <AlertDialog.Header>
+            <AlertDialog.Icon status="warning" />
+            <AlertDialog.Heading>
+              The assistant wants to {request ? describe(request.action) : "act"}
+            </AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Body>
+            <p>{request?.action.confirm ?? "Allow this step?"}</p>
+          </AlertDialog.Body>
+          <AlertDialog.Footer>
+            <Button variant="tertiary" onPress={() => request?.answer(false)}>
+              Don't allow
+            </Button>
+            <Button onPress={() => request?.answer(true)}>Allow</Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
+  );
+
+  return {ask, dialog};
+}
+```
+
+在对话框旁边创建智能体，并把需要用户确认的步骤交给 `ask`：
+
+```tsx
+"use client";
+
+import {createAgent} from "@heroui/react/agent";
+import {useMemo} from "react";
+
+import {useAgentApproval} from "./use-agent-approval";
+
+export function Assistant() {
+  const {ask, dialog} = useAgentApproval();
+  const agent = useMemo(
+    () => createAgent({allow: (action, context) => (action.confirm ? ask(action, context) : true)}),
+    [ask],
+  );
+
+  return (
+    <>
+      <Chat agent={agent} />
+      {dialog}
+    </>
+  );
+}
+```
+
+给需要用户确认的控件加上标记：
+
+```tsx
+<Button data-agent-confirm="Publishes the post to everyone" onPress={publish}>
+  Publish
+</Button>
+```
+
+当智能体按下 Publish 时，对话框会显示“The assistant wants to press Publish”，下方是 `data-agent-confirm` 的文本。
+
+- 背景层上的 `data-agent-hidden` 让智能体无法触及这个对话框，因此它不能自己按下 Allow。
+- 当步骤超时或调用被取消时，`signal` 会中止：Promise 以 `false` resolve，对话框随之关闭。
+- 智能体一次只执行一个步骤，因此一个对话框就够了。
+- 列表参数传入的是值，因此选择框会显示 `set Region to "europe"`。如果想显示“Europe”，请在你自己的数据中查找对应的标签。
+
 ### 取消调用
 
 传入 `signal` 即可停止一次调用，例如在用户关闭聊天时。正在等待 `allow` 的步骤会以已取消失败，它的 `allow` 会收到已中止的 `signal`，后续步骤不会执行，仍在排队等待的调用会立即结束而不执行。

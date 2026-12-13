@@ -1,6 +1,7 @@
 import type {
   AgentActResult,
   AgentAction,
+  AgentAllow,
   AgentComponent,
   AgentComponentOptions,
   AgentQuery,
@@ -184,12 +185,16 @@ export const pointerStamp = () => Date.now();
  * -----------------------------------------------------------------------------------------------*/
 
 type AgentPanelProps = {
+  /** Your own `allow`, in place of the panel's. Keep it stable: a new one makes a new agent. */
+  allow?: AgentAllow;
   /** Ask the person before steps marked `data-agent-confirm`, and refuse links. */
   guarded?: boolean;
   tasks: Task[];
+  /** How long a step waits for `allow`, in milliseconds. */
+  timeout?: number;
 };
 
-export const AgentPanel = ({guarded = false, tasks}: AgentPanelProps) => {
+export const AgentPanel = ({allow, guarded = false, tasks, timeout}: AgentPanelProps) => {
   const [pending, setPending] = useState<Pending | null>(null);
   const [snapshot, setSnapshot] = useState<AgentComponent[]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -201,26 +206,28 @@ export const AgentPanel = ({guarded = false, tasks}: AgentPanelProps) => {
   const agent = useMemo(
     () =>
       createAgent(
-        guarded
-          ? {
-              allow: (action, {signal}) => {
-                if (action.component === "link") return false;
-                if (!action.confirm) return true;
+        allow
+          ? {allow, timeout}
+          : guarded
+            ? {
+                allow: (action, {signal}) => {
+                  if (action.component === "link") return false;
+                  if (!action.confirm) return true;
 
-                return new Promise<boolean>((resolve) => {
-                  setPending({action, resolve});
-                  setActivity({pending: action.label ?? action.ref});
-                  signal.addEventListener("abort", () => {
-                    setPending(null);
-                    setActivity({pending: undefined});
-                    resolve(false);
+                  return new Promise<boolean>((resolve) => {
+                    setPending({action, resolve});
+                    setActivity({pending: action.label ?? action.ref});
+                    signal.addEventListener("abort", () => {
+                      setPending(null);
+                      setActivity({pending: undefined});
+                      resolve(false);
+                    });
                   });
-                });
-              },
-            }
-          : {},
+                },
+              }
+            : {},
       ),
-    [guarded],
+    [allow, guarded, timeout],
   );
 
   useEffect(() => {
