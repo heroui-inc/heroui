@@ -1,11 +1,8 @@
 ---
 title: Agent Bridge
 description: 让 AI 智能体通过组件来读取和操作你的 HeroUI 应用，而不是依靠截图和点击
+icon: preview
 ---
-
-<Callout type="warning">
-  **实验性功能。** Agent Bridge 和 `@heroui/react/agent` 可能会在次要版本中发生变化，包括工具定义和 WebMCP 支持。如果你依赖它们，请固定 `@heroui/react` 的版本，并在升级时查看发布说明。
-</Callout>
 
 Agent Bridge 为 AI 智能体提供三个面向运行中应用的工具：`snapshot` 用于查看页面上的组件，`act` 用于操作它们，`query` 用于搜索它们。智能体使用的是标签、值以及 `setValue` 这样的操作，因此一次调用就能填好一个表单，而不必逐项点击。
 
