@@ -1,12 +1,14 @@
 import type {Task} from "./agent-panel.stories.shared";
+import type {AgentAction, AgentAllow} from "./index";
 import type {Meta} from "@storybook/react";
 
 import {Icon} from "@iconify/react";
 import {parseDate} from "@internationalized/date";
-import React, {useRef, useState} from "react";
+import React, {useCallback, useRef, useState} from "react";
 
 import {Accordion} from "../components/accordion";
 import {Alert} from "../components/alert";
+import {AlertDialog} from "../components/alert-dialog";
 import {Button} from "../components/button";
 import {Checkbox} from "../components/checkbox";
 import {ComboBox} from "../components/combo-box";
@@ -461,6 +463,164 @@ export const Permissions = () => {
           </div>
         </div>
       </Section>
+    </Stage>
+  );
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * Approval: `allow` asks the person in an AlertDialog. The hook is the docs recipe as written.
+ * -----------------------------------------------------------------------------------------------*/
+
+// "press Publish", "set Region to "europe"", "turn on Public"
+function describeAction({action, args, label, ref}: AgentAction) {
+  const target = label ?? ref;
+  const values = args.map((arg) => JSON.stringify(arg)).join(", ");
+
+  switch (action) {
+    case "press":
+      return values ? `press ${values} in ${target}` : `press ${target}`;
+    case "setChecked":
+      return `turn ${args[0] ? "on" : "off"} ${target}`;
+    case "setOpen":
+      return `${args[0] ? "open" : "close"} ${target}`;
+    case "setValue":
+      return `set ${target} to ${values}`;
+    default:
+      return values ? `${action} ${target} with ${values}` : `${action} ${target}`;
+  }
+}
+
+type ApprovalRequest = {action: AgentAction; answer: (allowed: boolean) => void};
+
+function useAgentApproval() {
+  const [request, setRequest] = useState<ApprovalRequest | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const ask = useCallback<AgentAllow>(async (action, {signal}) => {
+    if (signal.aborted) return false;
+
+    const allowed = await new Promise<boolean>((resolve) => {
+      // The step timed out or the call was cancelled: answer no.
+      signal.addEventListener("abort", () => resolve(false), {once: true});
+      setRequest({action, answer: resolve});
+      setIsOpen(true);
+    });
+
+    setIsOpen(false);
+
+    return allowed;
+  }, []);
+
+  const dialog = (
+    <AlertDialog.Backdrop
+      data-agent-hidden
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) request?.answer(false);
+      }}
+    >
+      <AlertDialog.Container>
+        <AlertDialog.Dialog className="sm:max-w-[400px]">
+          <AlertDialog.Header>
+            <AlertDialog.Icon status="warning" />
+            <AlertDialog.Heading>
+              The assistant wants to {request ? describeAction(request.action) : "act"}
+            </AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Body>
+            <p>{request?.action.confirm ?? "Allow this step?"}</p>
+          </AlertDialog.Body>
+          <AlertDialog.Footer>
+            <Button variant="tertiary" onPress={() => request?.answer(false)}>
+              Don't allow
+            </Button>
+            <Button onPress={() => request?.answer(true)}>Allow</Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
+  );
+
+  return {ask, dialog};
+}
+
+const APPROVAL_TIMEOUT = 15_000;
+
+const APPROVAL_TASKS: Task[] = [
+  {
+    ask: "Publish the post",
+    label: "Publish",
+    steps: [{action: "press", ref: "Publish"}],
+  },
+  {
+    ask: "Rename the post to Launch notes, list it publicly and publish it",
+    label: "Rename, list and publish",
+    steps: [
+      {action: "setValue", args: ["Launch notes"], ref: "Title"},
+      {action: "setChecked", args: [true], ref: "List publicly"},
+      {action: "press", ref: "Publish"},
+    ],
+  },
+];
+
+export const Approval = () => {
+  const {ask, dialog} = useAgentApproval();
+  const [publishedBy, setPublishedBy] = useState<string | null>(null);
+  const allow = useCallback<AgentAllow>(
+    (action, context) => (action.confirm ? ask(action, context) : true),
+    [ask],
+  );
+
+  return (
+    <Stage
+      description={`allow() opens an AlertDialog and waits for your answer. Leave it for ${APPROVAL_TIMEOUT / 1000} seconds and the step times out: the signal aborts, the dialog closes, and the step doesn't run.`}
+      eyebrow="allow · AlertDialog · signal"
+      panel={<AgentPanel allow={allow} tasks={APPROVAL_TASKS} timeout={APPROVAL_TIMEOUT} />}
+      title="Ask before acting"
+    >
+      <Section title="Post">
+        <div className="flex flex-col items-start gap-5">
+          <TextField className="w-full max-w-sm" defaultValue="Release notes" name="title">
+            <Label>Title</Label>
+            <Input />
+          </TextField>
+
+          <Switch data-agent-confirm="Lists the post on your public profile">
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              List publicly
+            </Switch.Content>
+          </Switch>
+
+          {publishedBy ? (
+            <Alert status="success">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>Published by the {publishedBy}</Alert.Title>
+              </Alert.Content>
+            </Alert>
+          ) : null}
+
+          <div className="flex gap-2">
+            <Button
+              data-agent-confirm="Publishes the post to everyone"
+              isDisabled={publishedBy !== null}
+              onPress={() => setPublishedBy(getChangeSource())}
+            >
+              Publish
+            </Button>
+            {publishedBy ? (
+              <Button variant="tertiary" onPress={() => setPublishedBy(null)}>
+                Unpublish
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </Section>
+
+      {dialog}
     </Stage>
   );
 };

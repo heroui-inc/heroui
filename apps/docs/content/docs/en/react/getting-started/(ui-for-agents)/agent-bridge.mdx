@@ -265,6 +265,133 @@ const agent = createAgent({
 
 Without `allow`, every action runs except those that need confirmation.
 
+### Ask the person with an alert dialog
+
+HeroUI has no approval component: `allow` returns a promise, so any dialog can answer it. This hook opens an [AlertDialog](/docs/react/components/alert-dialog) and resolves with the person's choice.
+
+```tsx title="use-agent-approval.tsx"
+"use client";
+
+import type {AgentAction, AgentAllow} from "@heroui/react/agent";
+
+import {AlertDialog, Button} from "@heroui/react";
+import {useCallback, useState} from "react";
+
+// "press Publish", "set Region to "europe"", "turn on Public"
+function describe({action, args, label, ref}: AgentAction) {
+  const target = label ?? ref;
+  const values = args.map((arg) => JSON.stringify(arg)).join(", ");
+
+  switch (action) {
+    case "press":
+      return values ? `press ${values} in ${target}` : `press ${target}`;
+    case "setChecked":
+      return `turn ${args[0] ? "on" : "off"} ${target}`;
+    case "setOpen":
+      return `${args[0] ? "open" : "close"} ${target}`;
+    case "setValue":
+      return `set ${target} to ${values}`;
+    default:
+      return values ? `${action} ${target} with ${values}` : `${action} ${target}`;
+  }
+}
+
+type Request = {action: AgentAction; answer: (allowed: boolean) => void};
+
+export function useAgentApproval() {
+  const [request, setRequest] = useState<Request | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const ask = useCallback<AgentAllow>(async (action, {signal}) => {
+    if (signal.aborted) return false;
+
+    const allowed = await new Promise<boolean>((resolve) => {
+      // The step timed out or the call was cancelled: answer no.
+      signal.addEventListener("abort", () => resolve(false), {once: true});
+      setRequest({action, answer: resolve});
+      setIsOpen(true);
+    });
+
+    setIsOpen(false);
+
+    return allowed;
+  }, []);
+
+  const dialog = (
+    <AlertDialog.Backdrop
+      data-agent-hidden
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) request?.answer(false);
+      }}
+    >
+      <AlertDialog.Container>
+        <AlertDialog.Dialog className="sm:max-w-[400px]">
+          <AlertDialog.Header>
+            <AlertDialog.Icon status="warning" />
+            <AlertDialog.Heading>
+              The assistant wants to {request ? describe(request.action) : "act"}
+            </AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Body>
+            <p>{request?.action.confirm ?? "Allow this step?"}</p>
+          </AlertDialog.Body>
+          <AlertDialog.Footer>
+            <Button variant="tertiary" onPress={() => request?.answer(false)}>
+              Don't allow
+            </Button>
+            <Button onPress={() => request?.answer(true)}>Allow</Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
+  );
+
+  return {ask, dialog};
+}
+```
+
+Create the agent next to the dialog, and send the steps that need a person to `ask`:
+
+```tsx
+"use client";
+
+import {createAgent} from "@heroui/react/agent";
+import {useMemo} from "react";
+
+import {useAgentApproval} from "./use-agent-approval";
+
+export function Assistant() {
+  const {ask, dialog} = useAgentApproval();
+  const agent = useMemo(
+    () => createAgent({allow: (action, context) => (action.confirm ? ask(action, context) : true)}),
+    [ask],
+  );
+
+  return (
+    <>
+      <Chat agent={agent} />
+      {dialog}
+    </>
+  );
+}
+```
+
+Mark the controls that need a person:
+
+```tsx
+<Button data-agent-confirm="Publishes the post to everyone" onPress={publish}>
+  Publish
+</Button>
+```
+
+When the agent presses Publish, the dialog reads "The assistant wants to press Publish", with the `data-agent-confirm` text below it.
+
+- `data-agent-hidden` on the backdrop keeps the dialog out of the agent's reach, so it can't press Allow itself.
+- When the step times out or the call is cancelled, `signal` aborts: the promise resolves `false` and the dialog closes.
+- The agent runs one step at a time, so one dialog is enough.
+- List arguments arrive as values, so a select reads `set Region to "europe"`. Look the label up in your own data if you'd rather show "Europe".
+
 ### Cancel a call
 
 Pass a `signal` to stop a call, for example when the person closes the chat. A step waiting on `allow` fails as cancelled and its `allow` gets an aborted `signal`, later steps don't run, and a call still waiting behind another settles at once without running.
