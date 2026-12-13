@@ -132,7 +132,7 @@ A `setValue`, `setChecked`, `setOpen`, `setPressed`, `clear`, or `toggle` step m
 
 A step can name a component inside a closed accordion section or on another tab. When the label isn't on the page, the bridge opens each closed section to look for it, and closes it again. It then opens the one section that holds it and runs the step there.
 
-A tab is different: leaving the tab shown unmounts its panel, and what the person typed there and didn't save is lost. So the bridge opens another tab only when the step names it first, with `>` or as the first words:
+A tab is different: leaving the tab shown unmounts its panel, and what the person typed there and didn't save is lost. So the bridge opens another tab only when the step names it first, before `>`:
 
 ```tsx
 await agent.act({
@@ -143,7 +143,7 @@ await agent.act({
 });
 ```
 
-When a step names a label that is only on another tab, it fails and says which tabs to try: `It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` Tabs whose panels stay in the page, with `shouldForceMount`, lose nothing when left, so the bridge looks behind them too, without the tab named.
+When a step names a label that is only on another tab, it fails and says which tabs to try: `It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` Tabs whose panels all stay in the page, with `shouldForceMount` on every `Tabs.Panel` including the one shown, lose nothing when left, so the bridge looks behind them too, without the tab named.
 
 Put the place first, too, when two places hold the same label. A label that two closed places hold is refused, not guessed: `"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` A name that nothing holds fails with a list of what the closed sections hold.
 

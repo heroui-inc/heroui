@@ -132,7 +132,7 @@ await agent.act({steps: [{ref: "Jane Doe", action: "press", args: ["Remove"]}]})
 
 步骤可以指定位于已关闭手风琴区块中或其他标签页上的组件。当页面上没有该标签时，桥接层会打开每个已关闭的区块来查找它，并再关闭它们。之后它会打开唯一包含该组件的区块，并在那里执行该步骤。
 
-标签页则不同：离开当前显示的标签页会卸载其面板，用户在那里输入但未保存的内容会丢失。所以只有当步骤先指明标签页时，桥接层才会打开另一个标签页，可以用 `>`，也可以把标签页名写在最前面：
+标签页则不同：离开当前显示的标签页会卸载其面板，用户在那里输入但未保存的内容会丢失。所以只有当步骤在 `>` 前先指明标签页时，桥接层才会打开另一个标签页：
 
 ```tsx
 await agent.act({
@@ -143,7 +143,7 @@ await agent.act({
 });
 ```
 
-当步骤指定的标签只在另一个标签页上时，它会失败并说明可以尝试哪些标签页：`It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` 面板通过 `shouldForceMount` 保持挂载的标签页在离开时不会丢失任何内容，因此桥接层也会在其中查找，无需指明标签页。
+当步骤指定的标签只在另一个标签页上时，它会失败并说明可以尝试哪些标签页：`It may be on another tab: Slack. Name the tab first, like "Slack > Webhook".` 如果每个 `Tabs.Panel`（包括当前显示的面板）都设置了 `shouldForceMount`，所有面板都会保持挂载，离开时不会丢失任何内容，因此桥接层也会在其中查找，无需指明标签页。
 
 当两个位置有相同的标签时，也要把位置写在前面。两个已关闭位置都有的标签会被拒绝，而不是猜测：`"Auto renew" is in 2 closed places: Billing, Security. Put the one you mean first, like "Billing > Auto renew".` 找不到的名称会失败，并列出已关闭区块中的内容。
 
