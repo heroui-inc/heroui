@@ -38,6 +38,9 @@ overrides:
   cross-spawn@7: "^7.1.0"
   # GHSA-37g9-w4hg-h9qr — via storybook
   ws@8: "^8.23.0"
+  # GHSA-4x64-245j-54h4 — via svgo@2 > css-select@4; 6.x has no fix (affected >=3, <8.1.0).
+  # css-select@4 only uses css-what's parse() and SelectorType, both present in 8.x.
+  css-what@6: "^8.1.0"
 
 saveExact: true
 
