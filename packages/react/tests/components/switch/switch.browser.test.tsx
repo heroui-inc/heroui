@@ -17,17 +17,19 @@ const SwitchFixture = ({
   defaultSelected,
   dir,
   direction,
+  isReadOnly,
   size,
   width,
 }: {
   defaultSelected?: boolean;
   dir: "ltr" | "rtl";
   direction: CSSProperties["direction"];
+  isReadOnly?: boolean;
   size: "sm" | "md" | "lg";
   width?: string;
 }) => (
   <div dir={dir} style={dir === direction ? undefined : {direction}}>
-    <Switch defaultSelected={defaultSelected} size={size}>
+    <Switch defaultSelected={defaultSelected} isReadOnly={isReadOnly} size={size}>
       <Switch.Content>
         <Switch.Control data-testid="track" style={{width}}>
           <Switch.Thumb data-testid="thumb" />
@@ -80,35 +82,78 @@ describe("Switch (browser)", () => {
     });
   }
 
-  it.each([false, true])("respects reduced motion (%s) while Space is held", async (reduce) => {
+  it.each([
+    {isReadOnly: false, reduceMotion: false},
+    {isReadOnly: false, reduceMotion: true},
+    {isReadOnly: true, reduceMotion: false},
+  ])(
+    "renders Space press feedback (read-only $isReadOnly, reduced motion $reduceMotion)",
+    async ({isReadOnly, reduceMotion}) => {
+      await render(
+        <div data-reduce-motion={reduceMotion}>
+          <SwitchFixture dir="ltr" direction="ltr" isReadOnly={isReadOnly} size="md" />
+        </div>,
+      );
+
+      const control = page.getByRole("switch", {name: "Enable notifications"});
+      const content = page.getByText("Enable notifications");
+      const thumb = page.getByTestId("thumb").element();
+      const width = () => thumb.getBoundingClientRect().width;
+      const initialWidth = width();
+
+      await userEvent.tab();
+      await expect.element(control).toHaveFocus();
+      await userEvent.keyboard("[Space>]");
+
+      try {
+        await expect.element(content).toHaveAttribute("data-pressed", "true");
+        expect(control.element()).not.toBeChecked();
+
+        await Promise.all(thumb.getAnimations().map((animation) => animation.finished));
+        if (isReadOnly || reduceMotion) {
+          expect(width()).toBe(initialWidth);
+        } else {
+          expect(width()).toBeCloseTo(initialWidth * 0.9, 1);
+        }
+      } finally {
+        await userEvent.keyboard("[/Space]");
+      }
+
+      await expect.element(content).not.toHaveAttribute("data-pressed");
+      if (isReadOnly) {
+        expect(control.element()).not.toBeChecked();
+      } else {
+        await expect.element(control).toBeChecked();
+      }
+      await expect.poll(width).toBe(initialWidth);
+    },
+  );
+
+  it("supports native press feedback until the pointer leaves the switch", async () => {
+    // Keep the native press but prevent React Aria from setting data-pressed.
     await render(
-      <div data-reduce-motion={reduce}>
+      <div data-reduce-motion="false" onPointerDownCapture={(event) => event.stopPropagation()}>
         <SwitchFixture dir="ltr" direction="ltr" size="md" />
+        <span>Outside</span>
       </div>,
     );
 
-    const control = page.getByRole("switch", {name: "Enable notifications"});
+    const content = page.getByText("Enable notifications");
     const thumb = page.getByTestId("thumb").element();
     const width = () => thumb.getBoundingClientRect().width;
     const initialWidth = width();
 
-    await userEvent.tab();
-    await expect.element(control).toHaveFocus();
-    await userEvent.keyboard("[Space>]");
+    await userEvent.pointer({keys: "[MouseLeft>]", target: content});
 
     try {
-      await expect.element(control).not.toBeChecked();
-      if (reduce) {
-        expect(width()).toBe(initialWidth);
-      } else {
-        await expect.poll(width).toBeLessThan(initialWidth);
-      }
-    } finally {
-      await userEvent.keyboard("[/Space]");
-    }
+      expect(content.element()).not.toHaveAttribute("data-pressed");
+      await expect.poll(width).toBeLessThan(initialWidth);
 
-    await expect.element(control).toBeChecked();
-    await expect.poll(width).toBe(initialWidth);
+      await userEvent.pointer({target: page.getByText("Outside")});
+      await expect.poll(width).toBe(initialWidth);
+    } finally {
+      await userEvent.pointer("[/MouseLeft]");
+    }
   });
 
   it("supports resizing a selected track with inherited CSS RTL", async () => {

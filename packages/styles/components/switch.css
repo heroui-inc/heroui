@@ -197,7 +197,10 @@
       0px 0px 1px 0px rgb(0 0 0 / 0.3);
   }
 
-  .switch [data-slot="switch-content"][data-pressed="true"] & {
+  /* A pointer can leave the label while :active still matches. */
+  .switch:not([data-disabled="true"], [data-readonly="true"])
+    [data-slot="switch-content"]:is(:hover:active, [data-pressed="true"])
+    & {
     @apply motion-safe:scale-90;
   }
 }
