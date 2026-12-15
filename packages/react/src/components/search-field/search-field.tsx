@@ -11,6 +11,7 @@ import {Input as InputPrimitive} from "react-aria-components/Input";
 import {SearchField as SearchFieldPrimitive} from "react-aria-components/SearchField";
 
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
+import {useAutoFocus} from "../../utils/use-auto-focus";
 import {CloseButton} from "../close-button";
 import {IconSearch} from "../icons";
 
@@ -83,11 +84,13 @@ SearchFieldGroup.displayName = "HeroUI.SearchField.Group";
  * -----------------------------------------------------------------------------------------------*/
 interface SearchFieldInputProps extends ComponentPropsWithRef<typeof InputPrimitive> {}
 
-const SearchFieldInput = ({className, ...props}: SearchFieldInputProps) => {
+const SearchFieldInput = ({autoFocus, className, ref, ...props}: SearchFieldInputProps) => {
   const {slots} = use(SearchFieldContext);
+  const inputRef = useAutoFocus(autoFocus, ref);
 
   return (
     <InputPrimitive
+      ref={inputRef}
       className={useResolvedClassName(className, slots?.input())}
       data-slot="search-field-input"
       {...props}

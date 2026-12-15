@@ -1,8 +1,13 @@
+import type {ReactNode} from "react";
+
 import {render} from "@heroui/testing/browser";
 import {isDocumentScrollLocked} from "@heroui/testing/helpers";
 import {page, userEvent} from "vitest/browser";
 
+import {Button} from "@/components/button";
+import {Input} from "@/components/input";
 import {Modal} from "@/components/modal";
+import {TextArea} from "@/components/textarea";
 
 import {animatedProperties, stretchAnimation} from "../../helpers/overlay-motion";
 
@@ -11,6 +16,19 @@ import {ModalFixture} from "./fixtures";
 import "@/styles.css";
 
 const renderModal = () => render(<ModalFixture />);
+
+const NestableModal = ({children, name}: {children: ReactNode; name: string}) => (
+  <Modal>
+    <Button>Open {name}</Button>
+    <Modal.Backdrop>
+      <Modal.Container>
+        <Modal.Dialog aria-label={name}>
+          <Modal.Body>{children}</Modal.Body>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
+  </Modal>
+);
 
 describe("Modal (browser)", () => {
   it("supports reopening a retained backdrop and container with their original opacity", async () => {
@@ -132,5 +150,24 @@ describe("Modal (browser)", () => {
     expect(animation?.animationName).toBe("heroui-overlay-exit");
     expect(getComputedStyle(container!).animationFillMode).toBe("none");
     expect(animatedProperties(container!).properties).toEqual(["opacity", "transform"]);
+  });
+
+  it.each([
+    ["Input", (name: string) => <Input autoFocus aria-label={name} />],
+    ["TextArea", (name: string) => <TextArea autoFocus aria-label={name} />],
+  ])("supports autoFocus on %s inside a nested modal", async (_, renderField) => {
+    await render(
+      <NestableModal name="outer">
+        {renderField("Outer field")}
+        <NestableModal name="inner">{renderField("Inner field")}</NestableModal>
+      </NestableModal>,
+    );
+
+    await page.getByRole("button", {name: "Open outer"}).click();
+    await expect.element(page.getByRole("textbox", {name: "Outer field"})).toHaveFocus();
+
+    await page.getByRole("button", {name: "Open inner"}).click();
+    await expect.element(page.getByRole("dialog", {name: "inner"})).toBeVisible();
+    await expect.element(page.getByRole("textbox", {name: "Inner field"})).toHaveFocus();
   });
 });
