@@ -9,6 +9,7 @@ import React, {createContext, use} from "react";
 import {Group as GroupPrimitive} from "react-aria-components/Group";
 import {Input as InputPrimitive} from "react-aria-components/Input";
 import {SearchField as SearchFieldPrimitive} from "react-aria-components/SearchField";
+import {cx} from "tailwind-variants";
 
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {CloseButton} from "../close-button";
@@ -123,7 +124,10 @@ const SearchFieldSearchIcon = <E extends keyof React.JSX.IntrinsicElements = "sv
       }>,
       {
         ...(props as any),
-        className: composeSlotClassName(slots?.searchIcon, className),
+        className: composeSlotClassName(
+          slots?.searchIcon,
+          cx((children.props as {className?: string}).className, className),
+        ),
         "data-slot": "search-field-search-icon",
       },
     );

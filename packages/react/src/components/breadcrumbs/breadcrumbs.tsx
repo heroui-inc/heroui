@@ -74,7 +74,10 @@ const BreadcrumbsItem = ({
           "data-slot": "breadcrumbs-separator";
         }>,
         {
-          className: slots?.separator(),
+          className: composeSlotClassName(
+            slots?.separator,
+            (separator.props as {className?: string}).className,
+          ),
           "data-slot": "breadcrumbs-separator",
         },
       );
