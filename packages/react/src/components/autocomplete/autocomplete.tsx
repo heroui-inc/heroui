@@ -19,6 +19,7 @@ import {
   SelectStateContext,
   SelectValue as SelectValuePrimitive,
 } from "react-aria-components/Select";
+import {cx} from "tailwind-variants";
 
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
@@ -209,7 +210,10 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
         }>,
         {
           ...(props as any),
-          className: composeSlotClassName(slots?.indicator, className),
+          className: composeSlotClassName(
+            slots?.indicator,
+            cx((children.props as {className?: string}).className, className),
+          ),
           "data-slot": "autocomplete-indicator",
           "data-open": dataAttr(isOpen),
         },

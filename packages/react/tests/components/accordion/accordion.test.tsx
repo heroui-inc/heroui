@@ -174,4 +174,29 @@ describe("Accordion", () => {
       expect(item).toHaveAttribute("data-hide-separator", "true");
     });
   });
+
+  it("keeps the className of a custom indicator child", () => {
+    render(
+      <Accordion>
+        <Accordion.Item id="faq-1">
+          <Accordion.Heading>
+            <Accordion.Trigger>
+              Question
+              <Accordion.Indicator className="rotate-45">
+                <svg className="size-6" data-testid="custom-indicator" />
+              </Accordion.Indicator>
+            </Accordion.Trigger>
+          </Accordion.Heading>
+          <Accordion.Panel>
+            <Accordion.Body>Answer</Accordion.Body>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>,
+    );
+
+    const indicator = screen.getByTestId("custom-indicator");
+
+    expect(indicator).toHaveAttribute("data-slot", "accordion-indicator");
+    expect(indicator).toHaveClass("accordion__indicator", "size-6", "rotate-45");
+  });
 });

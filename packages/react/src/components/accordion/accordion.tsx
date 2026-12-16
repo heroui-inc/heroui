@@ -15,6 +15,7 @@ import {
   DisclosureStateContext,
 } from "react-aria-components/Disclosure";
 import {DisclosureGroup} from "react-aria-components/DisclosureGroup";
+import {cx} from "tailwind-variants";
 
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
@@ -122,7 +123,10 @@ const AccordionIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">
       {
         ...(props as any),
         "data-expanded": dataAttr(isExpanded),
-        className: composeSlotClassName(slots?.indicator, className),
+        className: composeSlotClassName(
+          slots?.indicator,
+          cx((children.props as {className?: string}).className, className),
+        ),
         "data-slot": "accordion-indicator",
       },
     );

@@ -118,4 +118,27 @@ describe("Disclosure", () => {
 
     expect(indicator).toHaveAttribute("data-expanded", "true");
   });
+
+  it("keeps the className of a custom indicator child", () => {
+    render(
+      <Disclosure>
+        <Disclosure.Heading>
+          <Disclosure.Trigger>
+            Toggle
+            <Disclosure.Indicator className="rotate-45">
+              <svg className="size-6" data-testid="custom-indicator" />
+            </Disclosure.Indicator>
+          </Disclosure.Trigger>
+        </Disclosure.Heading>
+        <Disclosure.Content>
+          <Disclosure.Body>Content</Disclosure.Body>
+        </Disclosure.Content>
+      </Disclosure>,
+    );
+
+    const indicator = screen.getByTestId("custom-indicator");
+
+    expect(indicator).toHaveAttribute("data-slot", "disclosure-indicator");
+    expect(indicator).toHaveClass("disclosure__indicator", "size-6", "rotate-45");
+  });
 });

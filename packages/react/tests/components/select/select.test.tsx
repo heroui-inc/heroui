@@ -9,6 +9,9 @@ import {
   setupUser,
 } from "@heroui/testing/helpers";
 
+import {ListBox} from "@/components/list-box";
+import {Select} from "@/components/select";
+
 import {SelectFixture} from "./fixtures";
 
 describe("Select", () => {
@@ -327,5 +330,30 @@ describe("Select", () => {
       expect(onChange).not.toHaveBeenCalled();
       expect(document.querySelector('[data-slot="select-popover"]')).not.toBeNull();
     });
+  });
+
+  it("keeps the className of a custom indicator child", () => {
+    render(
+      <Select data-testid="select" placeholder="Select one">
+        <Select.Trigger>
+          <Select.Value />
+          <Select.Indicator className="rotate-45">
+            <svg className="size-6" data-testid="custom-indicator" />
+          </Select.Indicator>
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox>
+            <ListBox.Item id="a" textValue="A">
+              A
+            </ListBox.Item>
+          </ListBox>
+        </Select.Popover>
+      </Select>,
+    );
+
+    const indicator = screen.getByTestId("custom-indicator");
+
+    expect(indicator).toHaveAttribute("data-slot", "select-indicator");
+    expect(indicator).toHaveClass("select__indicator", "size-6", "rotate-45");
   });
 });

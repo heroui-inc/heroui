@@ -16,6 +16,7 @@ import {
   SelectStateContext,
   SelectValue as SelectValuePrimitive,
 } from "react-aria-components/Select";
+import {cx} from "tailwind-variants";
 
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
@@ -215,7 +216,10 @@ const SelectIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">({
       }>,
       {
         ...(props as any),
-        className: composeSlotClassName(slots?.indicator, className),
+        className: composeSlotClassName(
+          slots?.indicator,
+          cx((children.props as {className?: string}).className, className),
+        ),
         "data-slot": "select-indicator",
         "data-open": dataAttr(isOpen),
       },

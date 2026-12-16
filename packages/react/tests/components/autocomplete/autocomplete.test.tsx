@@ -240,4 +240,29 @@ describe("Autocomplete", () => {
       expect(document.querySelector('[data-slot="autocomplete-popover"]')).toBeNull();
     });
   });
+
+  it("keeps the className of a custom indicator child", () => {
+    render(
+      <Autocomplete data-testid="autocomplete" placeholder="Select one">
+        <Autocomplete.Trigger>
+          <Autocomplete.Value />
+          <Autocomplete.Indicator className="rotate-45">
+            <svg className="size-6" data-testid="custom-indicator" />
+          </Autocomplete.Indicator>
+        </Autocomplete.Trigger>
+        <Autocomplete.Popover>
+          <ListBox>
+            <ListBox.Item id="a" textValue="A">
+              A
+            </ListBox.Item>
+          </ListBox>
+        </Autocomplete.Popover>
+      </Autocomplete>,
+    );
+
+    const indicator = screen.getByTestId("custom-indicator");
+
+    expect(indicator).toHaveAttribute("data-slot", "autocomplete-indicator");
+    expect(indicator).toHaveClass("autocomplete__indicator", "size-6", "rotate-45");
+  });
 });
