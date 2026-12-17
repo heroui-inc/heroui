@@ -27,6 +27,18 @@ export const composeSlotClassName = (
   return typeof slotFn === "function" ? slotFn({...(variants ?? {}), className}) : className;
 };
 
+/**
+ * Slot className for an element cloned from user-provided children, keeping the
+ * child's own className. Precedence: slot < child className < part className.
+ */
+export const composeClonedSlotClassName = (
+  slotFn: ((args?: {className?: string; [key: string]: any}) => string) | undefined,
+  childClassName?: string,
+  className?: string,
+): string | undefined => {
+  return composeSlotClassName(slotFn, cx(childClassName, className) || undefined);
+};
+
 function useResolvedClassName<T>(
   className: string | ((v: T) => string) | undefined,
   styles?: string,

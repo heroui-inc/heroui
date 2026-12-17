@@ -18,6 +18,8 @@ export type SelectFixtureProps = {
   onClear?: () => void;
   withClearButton?: boolean;
   clearButtonChildren?: ReactNode;
+  indicatorChildren?: ReactNode;
+  indicatorClassName?: string;
 };
 
 export const SelectFixture = (props: SelectFixtureProps = {}) => (
@@ -41,7 +43,9 @@ export const SelectFixture = (props: SelectFixtureProps = {}) => (
           {props.clearButtonChildren}
         </Select.ClearButton>
       ) : null}
-      <Select.Indicator />
+      <Select.Indicator className={props.indicatorClassName}>
+        {props.indicatorChildren}
+      </Select.Indicator>
     </Select.Trigger>
     <Select.Popover>
       <ListBox>
