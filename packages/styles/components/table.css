@@ -158,6 +158,17 @@
   content: none;
 }
 
+/* Selection checkbox in the header. Row checkboxes sit on `surface` and use a fill a
+   step toward the foreground (`--default`); the header sits on `surface-secondary`,
+   where neither `bg-field` (sunken in dark) nor `--default` (invisible in light)
+   reads the same way. Tint the header's own background by the same step so it
+   matches the rows in both themes, whichever checkbox variant is used. */
+.table__column .checkbox__control {
+  --checkbox-control-bg: color-mix(in oklab, var(--surface-secondary) 92%, var(--foreground) 8%);
+  @apply shadow-none;
+  background-color: var(--checkbox-control-bg);
+}
+
 /* --------------------------------------------------------------------------
    Sortable Column Header — wraps the column label and an optional indicator
    icon. Rendered inside a sortable `Table.Column`'s render prop callback.

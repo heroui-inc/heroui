@@ -29,9 +29,16 @@
     }
   }
 
-  /* Fallback: system prefers-reduced-motion setting */
+  /* Fallback: system prefers-reduced-motion setting, unless data-reduce-motion is set explicitly */
   @media (prefers-reduced-motion: reduce) {
-    &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+    &:not(
+      :is(
+        [data-reduce-motion="true"],
+        [data-reduce-motion="true"] *,
+        [data-reduce-motion="false"],
+        [data-reduce-motion="false"] *
+      )
+    ) {
       @slot;
 
       &::before,
