@@ -146,7 +146,7 @@ const MenuItemSubmenuIndicator = <E extends keyof React.JSX.IntrinsicElements = 
     return null;
   }
 
-  const defaultContent = <IconChevronRight />;
+  const defaultContent = <IconChevronRight data-slot="submenu-indicator-default-icon" />;
   const content = children ?? defaultContent;
 
   return (

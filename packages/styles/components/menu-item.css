@@ -163,7 +163,14 @@
   }
 
   svg {
-    @apply size-3 rtl:rotate-180;
+    @apply size-3;
+  }
+
+  /* Only the built-in chevron mirrors in RTL. A custom indicator icon is left
+     as passed, so a consumer who already swaps icons per direction is not
+     flipped back. */
+  [data-slot="submenu-indicator-default-icon"] {
+    @apply rtl:rotate-180;
   }
 }
 

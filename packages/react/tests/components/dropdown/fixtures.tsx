@@ -1,3 +1,4 @@
+import type {ReactNode} from "react";
 import type {Key} from "react-aria-components";
 
 import {useState} from "react";
@@ -70,7 +71,12 @@ export const DropdownFixture = (props: DropdownFixtureProps = {}) => (
   </Dropdown>
 );
 
-export const SubmenuDropdownFixture = () => (
+export type SubmenuDropdownFixtureProps = {
+  /** Custom indicator content; omit to render the built-in chevron. */
+  indicator?: ReactNode;
+};
+
+export const SubmenuDropdownFixture = ({indicator}: SubmenuDropdownFixtureProps = {}) => (
   <Dropdown>
     <Dropdown.Trigger aria-label="Menu">Actions</Dropdown.Trigger>
     <Dropdown.Popover>
@@ -78,7 +84,7 @@ export const SubmenuDropdownFixture = () => (
         <Dropdown.SubmenuTrigger>
           <Dropdown.Item id="share" textValue="Share">
             <Label>Share</Label>
-            <Dropdown.SubmenuIndicator />
+            <Dropdown.SubmenuIndicator>{indicator}</Dropdown.SubmenuIndicator>
           </Dropdown.Item>
           <Dropdown.Popover>
             <Dropdown.Menu>
