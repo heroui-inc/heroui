@@ -7,6 +7,7 @@ import {
   DropdownToModalFixture,
   ModalWithDropdownFixture,
   NarrowViewportDropdownFixture,
+  SubmenuDropdownFixture,
 } from "./fixtures";
 
 import "@/styles.css";
@@ -72,6 +73,24 @@ describe("Dropdown (browser)", () => {
 
     await expect.element(menu).not.toBeInTheDocument();
     await expect.element(trigger).toHaveFocus();
+  });
+
+  it("points the submenu chevron in the opposite direction in RTL", async () => {
+    const originalDir = document.documentElement.dir;
+
+    document.documentElement.dir = "rtl";
+    onTestFinished(() => {
+      document.documentElement.dir = originalDir;
+    });
+
+    await render(<SubmenuDropdownFixture />);
+    await page.getByRole("button", {name: "Menu"}).click();
+
+    const chevron = document.querySelector('[data-slot="submenu-indicator"] svg');
+
+    if (!chevron) throw new Error("Expected the submenu chevron to be mounted");
+
+    expect(getComputedStyle(chevron).rotate).toBe("180deg");
   });
 
   /**

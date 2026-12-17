@@ -70,6 +70,29 @@ export const DropdownFixture = (props: DropdownFixtureProps = {}) => (
   </Dropdown>
 );
 
+export const SubmenuDropdownFixture = () => (
+  <Dropdown>
+    <Dropdown.Trigger aria-label="Menu">Actions</Dropdown.Trigger>
+    <Dropdown.Popover>
+      <Dropdown.Menu>
+        <Dropdown.SubmenuTrigger>
+          <Dropdown.Item id="share" textValue="Share">
+            <Label>Share</Label>
+            <Dropdown.SubmenuIndicator />
+          </Dropdown.Item>
+          <Dropdown.Popover>
+            <Dropdown.Menu>
+              <Dropdown.Item id="email" textValue="Email">
+                <Label>Email</Label>
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown.Popover>
+        </Dropdown.SubmenuTrigger>
+      </Dropdown.Menu>
+    </Dropdown.Popover>
+  </Dropdown>
+);
+
 /** Uncontrolled dropdown whose item opens a Modal in the same action. */
 export const DropdownToModalFixture = () => {
   const [isOpen, setOpen] = useState(false);

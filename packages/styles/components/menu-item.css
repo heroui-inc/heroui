@@ -163,7 +163,7 @@
   }
 
   svg {
-    @apply size-3;
+    @apply size-3 rtl:rotate-180;
   }
 }
 
