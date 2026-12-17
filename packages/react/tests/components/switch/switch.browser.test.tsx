@@ -1,8 +1,9 @@
 import type {CSSProperties} from "react";
 
 import {render} from "@heroui/testing/browser";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
+import {Label} from "@/components/label";
 import {Switch} from "@/components/switch";
 
 import "@/styles.css";
@@ -49,6 +50,34 @@ const expectedGap = () =>
   Number.parseFloat(getComputedStyle(page.getByTestId("thumb").element()).marginInlineStart);
 
 describe("Switch (browser)", () => {
+  it("exposes the interactive cursor only over clickable content", async () => {
+    await render(
+      <div style={{width: 320}}>
+        <Switch>
+          <Switch.Content>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <Label>Enable notifications</Label>
+          </Switch.Content>
+        </Switch>
+      </div>,
+    );
+
+    const control = page.getByRole("switch", {name: "Enable notifications"});
+    const field = control.element().closest<HTMLElement>('[data-slot="switch"]')!;
+    const label = page.getByText("Enable notifications");
+    const {height, width} = field.getBoundingClientRect();
+
+    await userEvent.click(field, {position: {x: width - 4, y: height / 2}});
+    await expect.element(control).not.toBeChecked();
+    expect(getComputedStyle(field).cursor).not.toBe("pointer");
+
+    expect(getComputedStyle(label.element()).cursor).toBe("pointer");
+    await label.click();
+    await expect.element(control).toBeChecked();
+  });
+
   for (const {dir, direction, name} of directions) {
     describe(name, () => {
       for (const size of ["sm", "md", "lg"] as const) {
