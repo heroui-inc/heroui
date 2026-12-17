@@ -165,6 +165,31 @@ describe("Accordion", () => {
     expect(indicator).toHaveAttribute("data-expanded", "true");
   });
 
+  it("supports a custom indicator and keeps its className", () => {
+    render(
+      <Accordion>
+        <Accordion.Item id="faq">
+          <Accordion.Heading>
+            <Accordion.Trigger>
+              Question
+              <Accordion.Indicator className="part-class">
+                <svg className="child-class" data-testid="custom-indicator" />
+              </Accordion.Indicator>
+            </Accordion.Trigger>
+          </Accordion.Heading>
+          <Accordion.Panel>
+            <Accordion.Body>Answer</Accordion.Body>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>,
+    );
+
+    const indicator = screen.getByTestId("custom-indicator");
+
+    expect(indicator).toHaveClass("accordion__indicator", "child-class", "part-class");
+    expect(indicator).toHaveAttribute("data-slot", "accordion-indicator");
+  });
+
   it("exposes data-hide-separator when hideSeparator is set", () => {
     renderAccordion({hideSeparator: true});
 

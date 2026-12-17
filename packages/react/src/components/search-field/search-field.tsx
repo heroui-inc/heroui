@@ -9,9 +9,12 @@ import React, {createContext, use} from "react";
 import {Group as GroupPrimitive} from "react-aria-components/Group";
 import {Input as InputPrimitive} from "react-aria-components/Input";
 import {SearchField as SearchFieldPrimitive} from "react-aria-components/SearchField";
-import {cx} from "tailwind-variants";
 
-import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
+import {
+  composeClonedSlotClassName,
+  composeSlotClassName,
+  useResolvedClassName,
+} from "../../utils/compose";
 import {CloseButton} from "../close-button";
 import {IconSearch} from "../icons";
 
@@ -117,20 +120,16 @@ const SearchFieldSearchIcon = <E extends keyof React.JSX.IntrinsicElements = "sv
   const {slots} = use(SearchFieldContext);
 
   if (children && React.isValidElement(children)) {
-    return React.cloneElement(
-      children as React.ReactElement<{
-        className?: string;
-        "data-slot"?: string;
-      }>,
-      {
-        ...(props as any),
-        className: composeSlotClassName(
-          slots?.searchIcon,
-          cx((children.props as {className?: string}).className, className),
-        ),
-        "data-slot": "search-field-search-icon",
-      },
-    );
+    const element = children as React.ReactElement<{
+      className?: string;
+      "data-slot"?: "search-field-search-icon";
+    }>;
+
+    return React.cloneElement(element, {
+      ...(props as any),
+      className: composeClonedSlotClassName(slots?.searchIcon, element.props.className, className),
+      "data-slot": "search-field-search-icon",
+    });
   }
 
   return (

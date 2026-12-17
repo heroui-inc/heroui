@@ -68,19 +68,15 @@ const BreadcrumbsItem = ({
       return <IconChevronRight className={slots?.separator()} data-slot="breadcrumbs-separator" />;
 
     if (React.isValidElement(separator)) {
-      return React.cloneElement(
-        separator as React.ReactElement<{
-          className?: string;
-          "data-slot": "breadcrumbs-separator";
-        }>,
-        {
-          className: composeSlotClassName(
-            slots?.separator,
-            (separator.props as {className?: string}).className,
-          ),
-          "data-slot": "breadcrumbs-separator",
-        },
-      );
+      const element = separator as React.ReactElement<{
+        className?: string;
+        "data-slot"?: "breadcrumbs-separator";
+      }>;
+
+      return React.cloneElement(element, {
+        className: composeSlotClassName(slots?.separator, element.props.className),
+        "data-slot": "breadcrumbs-separator",
+      });
     }
 
     return separator;

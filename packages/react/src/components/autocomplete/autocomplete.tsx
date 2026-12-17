@@ -21,7 +21,11 @@ import {
 } from "react-aria-components/Select";
 
 import {dataAttr} from "../../utils/assertion";
-import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
+import {
+  composeClonedSlotClassName,
+  composeSlotClassName,
+  useResolvedClassName,
+} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {FieldSlotsGate} from "../../utils/field-slots-gate";
 import {useFrameDeferred} from "../../utils/use-frame-deferred";
@@ -199,22 +203,23 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
   const state = use(SelectStateContext);
   const isOpen = useFrameDeferred(state?.isOpen ?? false);
 
-  const indicator =
-    children && React.isValidElement(children) ? (
-      React.cloneElement(
-        children as React.ReactElement<{
-          className?: string;
-          "data-slot"?: "autocomplete-indicator";
-          "data-open"?: Booleanish;
-        }>,
-        {
-          ...(props as any),
-          className: composeSlotClassName(slots?.indicator, className),
-          "data-slot": "autocomplete-indicator",
-          "data-open": dataAttr(isOpen),
-        },
-      )
-    ) : (
+  let indicator: ReactNode;
+
+  if (children && React.isValidElement(children)) {
+    const element = children as React.ReactElement<{
+      className?: string;
+      "data-slot"?: "autocomplete-indicator";
+      "data-open"?: Booleanish;
+    }>;
+
+    indicator = React.cloneElement(element, {
+      ...(props as any),
+      className: composeClonedSlotClassName(slots?.indicator, element.props.className, className),
+      "data-slot": "autocomplete-indicator",
+      "data-open": dataAttr(isOpen),
+    });
+  } else {
+    indicator = (
       <IconChevronDown
         className={composeSlotClassName(slots?.indicator, className)}
         data-open={dataAttr(isOpen)}
@@ -222,6 +227,7 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
         {...(props as any)}
       />
     );
+  }
 
   // This is the Select's trigger button: it consumes the Select's ButtonContext, which supplies its
   // accessible name (value + label), `aria-haspopup`, `aria-expanded` and keyboard handling.
