@@ -5,8 +5,6 @@
 .checkbox {
   @apply flex flex-col items-start gap-1 outline-none no-highlight;
 
-  cursor: var(--cursor-interactive);
-
   /* Field-level help text (siblings of the button), indented to align under the label */
   & > [data-slot="description"],
   & > [data-slot="field-error"] {
@@ -246,7 +244,9 @@
 
 /* Checkbox content — the clickable label (control + label text) */
 .checkbox__content {
-  @apply relative inline-flex cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+  @apply relative inline-flex items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+
+  cursor: var(--cursor-interactive);
 }
 
 /* Unselected state background for secondary variant */
