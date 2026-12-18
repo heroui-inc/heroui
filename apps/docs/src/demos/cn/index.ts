@@ -1415,6 +1415,10 @@ export const demos: Record<string, DemoItem> = {
     loader: () => import("./form/basic").then((m) => m.Basic),
     file: "cn/form/basic.tsx",
   },
+  "form-guest-list": {
+    loader: () => import("./form/guest-list").then((m) => m.GuestList),
+    file: "cn/form/guest-list.tsx",
+  },
   "form-render-function": {
     loader: () => import("./form/render-function").then((m) => m.RenderFunction),
     file: "cn/form/render-function.tsx",

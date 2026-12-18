@@ -25,6 +25,11 @@ export default function AboutPage() {
           guides, component references, examples, theming resources, release notes, and migration
           guidance.
         </p>
+        <p>
+          The HeroUI team also builds <a href="https://cape.so/">Cape</a>, a design canvas for Mac.
+          You can design a screen with Claude Code, Cursor, or Codex, then ask the same agent to{" "}
+          <a href="/docs/react/getting-started/cape">build it with HeroUI React</a>.
+        </p>
       </section>
       <section>
         <h2>Open source and developer tools</h2>
