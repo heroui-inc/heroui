@@ -1,6 +1,6 @@
 ---
 title: From Cape to React
-description: Turn two Cape frames into a responsive guest list with HeroUI React and a coding agent such as Claude Code, Cursor, or Codex.
+description: Build a responsive event invitation from two Cape frames with HeroUI React and a coding agent such as Claude Code, Cursor, or Codex.
 icon: pencil-to-square
 image: /images/cape-react.jpg
 ---
@@ -9,7 +9,7 @@ image: /images/cape-react.jpg
 
 ## Try the guest list
 
-Add `sam@example.com` with Enter, then try adding it again in uppercase. Remove the guest and add them back. This example keeps the list in memory and sends no invitations.
+Add `sam@example.com` to **Design by the Bay** with Enter, then try the same address in uppercase. Remove the guest and add them back. The list stays in memory and sends no invitations.
 
 <ComponentPreview name="form-guest-list" />
 
@@ -23,19 +23,21 @@ Start with a [HeroUI React project](/docs/react/getting-started/quick-start) and
 
 ## Design two widths in Cape
 
-Give the agent a wide and a narrow version of the same task. Keep the first pass on the canvas so you can adjust the layout before writing React.
+Save the [Golden Gate Bridge illustration](/images/design-by-the-bay.webp) as `public/images/design-by-the-bay.webp` in your project, or use your own 3:1 cover. Give your agent the local path and ask it to design the invitation in Cape first.
 
 ```text
-On the open Cape page, draw two editable guest list cards, 512px and
-320px wide. Title each one “Design review”. Show a labeled email input,
-an “Add guest” button, and removable tags for alex@example.com and
-lee@example.com. Put the button beside the input on the wide card and
-below it on the narrow one. Leave the repository unchanged.
+Draw two editable event cards on the open Cape page, 512px and 320px
+wide. Use the bridge illustration as a wide cover with a June 18 date
+tile in the top left. The event is “Design by the Bay”, 6:00–8:00 PM
+at Fort Mason, SF. Show the guest count and two removable avatar tags
+for alex@example.com and lee@example.com. Put a dark “Add guest” button
+beside the email field on the wide card and below it on the narrow one.
+Leave the repository unchanged.
 ```
 
 <DocsImage
   src="/images/cape-guest-list.webp"
-  alt="Guest list frames in Cape. The button sits beside the email input at 512px and below it at 320px."
+  alt="Two Design by the Bay invitations in Cape. The button sits beside the email field at 512px and below it at 320px."
   width={1200}
   height={630}
   wrapperClassName="aspect-[1200/630]"
@@ -50,9 +52,11 @@ Select the wide frame in Cape. If your page has other designs, paste links to bo
 
 ```text
 Read the selected Cape frame and its 320px version. Check the HeroUI
-React v3 docs for Form, TextField, Button and TagGroup. Build one
+React v3 docs for Card, Avatar, TagGroup, Form, TextField, InputGroup
+and Button. Give the email field an accessible name. Build one
 component that fits both widths, using the project's theme tokens.
 Stack the controls when the card has less than 24rem of content space.
+Update the guest count on every change. Use initials for new guests.
 Reject duplicate email addresses regardless of case. Let me remove a
 guest and add them back. Keep the list local and don't send email.
 ```
@@ -62,12 +66,12 @@ The two frames show the layout. The React component also has to define what happ
 | Design detail | HeroUI implementation |
 | --- | --- |
 | Input and action change position together | Put `@container` on the [Card](/docs/react/components/card). Switch the row from `flex-col` to `@sm:flex-row` based on the card's available width. |
-| The button stays aligned when an error appears | Keep `Input` and `Button` in one row inside [TextField](/docs/react/components/text-field). Put `FieldError` after that row. |
+| The button stays aligned when an error appears | Keep [InputGroup](/docs/react/components/input-group) and `Button` in one row inside [TextField](/docs/react/components/text-field). Put `FieldError` after that row. |
 | Each guest can be removed | Give each [Tag](/docs/react/components/tag-group) a stable email ID. Use `TagGroup`'s `onRemove` to update the list. |
 
 ## Check the result
 
-Select **View code** in the example to compare implementations. The calendar icon comes from `@gravity-ui/icons`. You can swap it for one from your own icon set.
+Select **View code** in the example to compare implementations. The clock, location pin, and envelope come from `@gravity-ui/icons`. If you copy the example, use the [cover image](/images/design-by-the-bay.webp) above or change the image path to your own.
 
 Try a narrow sidebar on a wide screen. The button should stack as the card shrinks, even when the browser window stays wide. Enter a duplicate address and check that the error appears below the row while the button stays aligned with the input.
 

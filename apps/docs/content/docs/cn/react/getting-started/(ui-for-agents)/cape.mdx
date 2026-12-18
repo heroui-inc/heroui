@@ -1,6 +1,6 @@
 ---
 title: 从 Cape 到 React
-description: 使用 Claude Code、Cursor 或 Codex，将两张 Cape 画板实现为一个基于 HeroUI React 的响应式参会者列表。
+description: 使用 Claude Code、Cursor 或 Codex 等编码智能体，将两张 Cape 画板实现为一个基于 HeroUI React 的响应式活动邀请函。
 icon: pencil-to-square
 image: /images/cape-react.jpg
 ---
@@ -9,7 +9,7 @@ image: /images/cape-react.jpg
 
 ## 试试参会者列表
 
-输入 `sam@example.com` 并按 Enter 添加，然后尝试以全大写形式再次添加。移除该参会者后，再将其添加回来。此示例只在内存中维护列表，不会发送邀请。
+在 **Design by the Bay** 中输入 `sam@example.com` 并按 Enter 添加，然后尝试以全大写形式再次添加。移除该参会者后，再将其添加回来。此示例只在内存中维护列表，不会发送邀请。
 
 <ComponentPreview name="form-guest-list" />
 
@@ -23,18 +23,19 @@ image: /images/cape-react.jpg
 
 ## 在 Cape 中设计两种宽度
 
-让智能体为同一个任务制作宽版和窄版。第一轮先在画布中完成，这样你可以在编写 React 之前调整布局。
+将 [金门大桥插图](/images/design-by-the-bay.webp) 保存为项目中的 `public/images/design-by-the-bay.webp`，或使用自己的 3:1 封面。把本地路径交给智能体，先让它在 Cape 中设计邀请函。
 
 ```text
-在当前打开的 Cape 页面中，绘制两张可编辑的参会者列表卡片，宽度分别为
-512px 和 320px。两张卡片的标题都为“设计评审”。显示带标签的邮箱输入框、
-“添加参会者”按钮，以及 alex@example.com 和 lee@example.com 的可移除标签。
-宽版卡片中按钮放在输入框旁，窄版卡片中按钮放在输入框下方。不要修改仓库。
+在当前打开的 Cape 页面中，绘制两张可编辑的活动卡片，宽度分别为 512px 和 320px。
+使用大桥插图作为宽幅封面，并在左上角放置 6 月 18 日日期块。活动名称为“Design by the Bay”，
+时间为 18:00–20:00，地点为旧金山 Fort Mason。显示参会者数量，以及 alex@example.com 和
+lee@example.com 的两个可移除头像标签。宽版卡片中在邮箱输入框旁放置深色“添加参会者”按钮，
+窄版卡片中将按钮放在输入框下方。不要修改仓库。
 ```
 
 <DocsImage
   src="/images/cape-guest-list.webp"
-  alt="Cape 中并排放置的两张参会者列表卡片。512px 宽时按钮在输入框右侧，320px 宽时按钮移到输入框下方。"
+  alt="Cape 中的两张 Design by the Bay 活动邀请函。512px 宽时按钮在邮箱输入框右侧，320px 宽时按钮移到输入框下方。"
   width={1200}
   height={630}
   wrapperClassName="aspect-[1200/630]"
@@ -48,11 +49,11 @@ image: /images/cape-react.jpg
 在 Cape 中选中宽版画板。如果页面中还有其他设计，请把这两个画板的链接粘贴到提示中。
 
 ```text
-读取选中的 Cape 画板及其 320px 版本。查看 HeroUI React v3 中 Form、
-TextField、Button 和 TagGroup 的文档。使用项目的主题令牌构建一个同时适配
-两种宽度的组件。当卡片可用内容空间小于 24rem 时，将控件纵向堆叠。
-无论大小写都拒绝重复的邮箱地址。让我可以移除参会者后再添加回来。列表只保留在本地，
-不要发送邮件。
+读取选中的 Cape 画板及其 320px 版本。查看 HeroUI React v3 中 Card、Avatar、
+TagGroup、Form、TextField、InputGroup 和 Button 的文档。为邮箱输入框提供无障碍名称。
+使用项目的主题令牌构建一个同时适配两种宽度的组件。当卡片可用内容空间小于 24rem 时，
+将控件纵向堆叠。每次变更时更新参会者数量。为新参会者使用首字母。无论大小写都拒绝
+重复的邮箱地址。让我可以移除参会者后再添加回来。列表只保留在本地，不要发送邮件。
 ```
 
 画板展示了两种布局。你还需要在 React 组件中定义提交表单和移除参会者时的行为。
@@ -60,11 +61,13 @@ TextField、Button 和 TagGroup 的文档。使用项目的主题令牌构建一
 | 设计细节 | HeroUI 实现 |
 | --- | --- |
 | 输入框和操作按钮一起改变位置 | 在 [Card](/docs/react/components/card) 上使用 `@container`。根据卡片的可用宽度，以 `@sm:flex-row` 将布局从 `flex-col` 切换为横向。 |
-| 出现错误时按钮仍保持对齐 | 在 [TextField](/docs/react/components/text-field) 内的同一行放置 `Input` 和 `Button`，并在该行之后放置 `FieldError`。 |
+| 出现错误时按钮仍保持对齐 | 在 [TextField](/docs/react/components/text-field) 内的同一行放置 [InputGroup](/docs/react/components/input-group) 和 `Button`，并在该行之后放置 `FieldError`。 |
 | 每位参会者都可以移除 | 为每个 [Tag](/docs/react/components/tag-group) 指定稳定的邮箱 ID，并使用 `TagGroup` 的 `onRemove` 更新列表。 |
 
 ## 检查结果
 
-点击示例中的 **查看代码**，对比两种实现。示例中的日历图标来自 `@gravity-ui/icons`，也可以换成项目中已有的图标。试着把组件放进宽屏页面中的窄侧边栏。即使浏览器窗口大小不变，按钮也应该移到输入框下方。用键盘输入重复的邮箱，确认出现错误提示时按钮仍与输入框对齐。
+点击示例中的 **查看代码**，对比两种实现。时钟、位置图钉和信封图标来自 `@gravity-ui/icons`。若要复制示例，请使用上方的[封面图](/images/design-by-the-bay.webp)，或将图片路径替换为自己的。
+
+试着把组件放进宽屏页面中的窄侧边栏。即使浏览器窗口大小不变，随着卡片变窄，按钮也应该移到输入框下方。输入重复的邮箱，确认错误提示出现在该行下方，同时按钮仍与输入框对齐。
 
 下一轮可按照 [Cape 与 Codex 的设计到代码工作流](https://cape.so/workflows/codex?utm_source=heroui.com&utm_medium=referral&utm_campaign=react_docs&utm_content=guide_review)，在相同宽度下对比画板与正在运行的应用。
