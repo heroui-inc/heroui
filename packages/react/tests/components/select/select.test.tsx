@@ -147,6 +147,20 @@ describe("Select", () => {
 
       expect(getIndicator()).toHaveAttribute("data-open", "true");
     });
+
+    it("supports a custom indicator and keeps its className", () => {
+      render(
+        <SelectFixture
+          indicatorChildren={<svg className="child-class" data-testid="custom-indicator" />}
+          indicatorClassName="part-class"
+        />,
+      );
+
+      const indicator = screen.getByTestId("custom-indicator");
+
+      expect(indicator).toHaveClass("select__indicator", "child-class", "part-class");
+      expect(indicator).toHaveAttribute("data-slot", "select-indicator");
+    });
   });
 
   describe("clear button", () => {

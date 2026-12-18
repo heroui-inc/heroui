@@ -1,6 +1,7 @@
 import type {ComponentProps} from "react";
 
 import {render, screen, setupUser} from "@heroui/testing/helpers";
+import {createRef} from "react";
 
 import {TextArea} from "@/components/textarea";
 
@@ -53,5 +54,15 @@ describe("TextArea", () => {
     renderTextArea({disabled: true});
 
     expect(screen.getByRole("textbox", {name: "Bio"})).toBeDisabled();
+  });
+
+  it("supports autoFocus and forwards ref", () => {
+    const ref = createRef<HTMLTextAreaElement>();
+
+    renderTextArea({autoFocus: true, ref});
+    const textArea = screen.getByRole("textbox", {name: "Bio"});
+
+    expect(textArea).toHaveFocus();
+    expect(ref.current).toBe(textArea);
   });
 });

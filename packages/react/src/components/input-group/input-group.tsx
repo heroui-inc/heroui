@@ -10,6 +10,7 @@ import {Input as InputPrimitive} from "react-aria-components/Input";
 import {TextArea as TextAreaPrimitive} from "react-aria-components/TextArea";
 
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
+import {useAutoFocus} from "../../utils/use-auto-focus";
 import {TextFieldContext} from "../textfield";
 
 /* -------------------------------------------------------------------------------------------------
@@ -79,11 +80,13 @@ InputGroupRoot.displayName = "HeroUI.InputGroup";
  * -----------------------------------------------------------------------------------------------*/
 interface InputGroupInputProps extends ComponentPropsWithRef<typeof InputPrimitive> {}
 
-const InputGroupInput = ({className, ...props}: InputGroupInputProps) => {
+const InputGroupInput = ({autoFocus, className, ref, ...props}: InputGroupInputProps) => {
   const {slots} = use(InputGroupContext);
+  const inputRef = useAutoFocus(autoFocus, ref);
 
   return (
     <InputPrimitive
+      ref={inputRef}
       className={useResolvedClassName(className, slots?.input())}
       data-slot="input-group-input"
       {...props}
@@ -119,11 +122,13 @@ InputGroupPrefix.displayName = "HeroUI.InputGroup.Prefix";
  * -----------------------------------------------------------------------------------------------*/
 interface InputGroupTextAreaProps extends ComponentPropsWithRef<typeof TextAreaPrimitive> {}
 
-const InputGroupTextArea = ({className, ...props}: InputGroupTextAreaProps) => {
+const InputGroupTextArea = ({autoFocus, className, ref, ...props}: InputGroupTextAreaProps) => {
   const {slots} = use(InputGroupContext);
+  const textAreaRef = useAutoFocus(autoFocus, ref);
 
   return (
     <TextAreaPrimitive
+      ref={textAreaRef}
       className={useResolvedClassName(className, slots?.input())}
       data-slot="input-group-textarea"
       {...props}

@@ -1,3 +1,4 @@
+import type {ReactNode} from "react";
 import type {Key} from "react-aria-components";
 
 import {User, act, cleanup, render, runAllTimers, screen, setupUser} from "@heroui/testing/helpers";
@@ -27,6 +28,8 @@ const AutocompleteExample = (props: {
   onChange?: (key: Key | null) => void;
   onClear?: () => void;
   withClearButton?: boolean;
+  indicatorChildren?: ReactNode;
+  indicatorClassName?: string;
 }) => {
   const {contains} = useFilter({sensitivity: "base"});
 
@@ -48,7 +51,9 @@ const AutocompleteExample = (props: {
       <Autocomplete.Trigger>
         <Autocomplete.Value />
         {props.withClearButton ? <Autocomplete.ClearButton /> : null}
-        <Autocomplete.Indicator />
+        <Autocomplete.Indicator className={props.indicatorClassName}>
+          {props.indicatorChildren}
+        </Autocomplete.Indicator>
       </Autocomplete.Trigger>
       <Autocomplete.Popover>
         <Autocomplete.Filter filter={contains}>
@@ -215,6 +220,20 @@ describe("Autocomplete", () => {
       render(<AutocompleteExample defaultOpen />);
 
       expect(getIndicator()).toHaveAttribute("data-open", "true");
+    });
+
+    it("supports a custom indicator and keeps its className", () => {
+      render(
+        <AutocompleteExample
+          indicatorChildren={<svg className="child-class" data-testid="custom-indicator" />}
+          indicatorClassName="part-class"
+        />,
+      );
+
+      const indicator = screen.getByTestId("custom-indicator");
+
+      expect(indicator).toHaveClass("autocomplete__indicator", "child-class", "part-class");
+      expect(indicator).toHaveAttribute("data-slot", "autocomplete-indicator");
     });
   });
 

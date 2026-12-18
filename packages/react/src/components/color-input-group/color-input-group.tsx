@@ -12,6 +12,7 @@ import {Input as InputPrimitive} from "react-aria-components/Input";
 
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
+import {useAutoFocus} from "../../utils/use-auto-focus";
 
 /* -------------------------------------------------------------------------------------------------
  * ColorInputGroup Context
@@ -94,11 +95,13 @@ interface ColorInputGroupInputProps extends InputPrimitiveProps {
   className?: string;
 }
 
-const ColorInputGroupInput = ({className, ...props}: ColorInputGroupInputProps) => {
+const ColorInputGroupInput = ({autoFocus, className, ...props}: ColorInputGroupInputProps) => {
   const {slots} = use(ColorInputGroupContext);
+  const inputRef = useAutoFocus<HTMLInputElement>(autoFocus);
 
   return (
     <InputPrimitive
+      ref={inputRef}
       className={useResolvedClassName(className, slots?.input())}
       data-slot="color-input-group-input"
       {...props}

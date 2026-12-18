@@ -1,6 +1,7 @@
 import type {ComponentProps} from "react";
 
 import {render} from "@heroui/testing/browser";
+import {page, userEvent} from "vitest/browser";
 
 import {Checkbox} from "@/components/checkbox";
 import {Label} from "@/components/label";
@@ -47,6 +48,23 @@ const variants = [
 ] as const;
 
 describe("Checkbox (browser)", () => {
+  it("exposes the interactive cursor only over clickable content", async () => {
+    await render(<div style={{width: 320}}>{fixture()}</div>);
+
+    const checkbox = page.getByRole("checkbox", {name: "Select all"});
+    const field = checkbox.element().closest<HTMLElement>('[data-slot="checkbox"]')!;
+    const label = page.getByText("Select all");
+    const {height, width} = field.getBoundingClientRect();
+
+    await userEvent.click(field, {position: {x: width - 4, y: height / 2}});
+    await expect.element(checkbox).not.toBeChecked();
+    expect(getComputedStyle(field).cursor).not.toBe("pointer");
+
+    expect(getComputedStyle(label.element()).cursor).toBe("pointer");
+    await label.click();
+    await expect.element(checkbox).toBeChecked();
+  });
+
   describe("indeterminate exit", () => {
     for (const {name, props} of variants) {
       it(`supports fading the fill and dash out together (${name})`, async () => {
