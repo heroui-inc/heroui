@@ -113,6 +113,34 @@ export function ClientProviders({lang, children}) {
 
 如果你使用了带 nonce 的 [内容安全策略](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)（CSP），请在文档的 head 中添加 `<meta property="csp-nonce">` 标签，并将其 content 属性设置为生成的 nonce 值。React Aria 会自动从该标签读取 nonce。
 
+### 4. 客户端路由（可选）
+
+接受 `href` 的组件（例如 `Link` 和 `ListBox.Item`）会渲染为原生的 `<a>`。没有路由器时，每次点击都会刷新整个页面。
+
+若要改用 Next.js 路由器进行导航，请使用 `RouterProvider` 包裹你的应用。它是从 [React Aria](https://react-aria.adobe.com/frameworks) 重新导出的，用法一致。请在上一步的 `app/provider.tsx` 基础上扩展：
+
+```tsx
+// app/provider.tsx
+"use client";
+
+import {I18nProvider, RouterProvider} from '@heroui/react';
+import {useRouter} from 'next/navigation';
+
+export function ClientProviders({lang, children}) {
+  const router = useRouter();
+
+  return (
+    <I18nProvider locale={lang}>
+      <RouterProvider navigate={router.push}>
+        {children}
+      </RouterProvider>
+    </I18nProvider>
+  );
+}
+```
+
+如果你的应用部署在某个基础路径（base path）下，`RouterProvider` 还接受 `useHref` 属性，它会在 `href` 渲染到 `<a>` 之前对其进行映射。
+
 ## Vite
 
 ### 1. 创建 Vite 项目

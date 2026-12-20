@@ -113,6 +113,34 @@ export function ClientProviders({lang, children}) {
 
 If you are using a [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) (CSP) with a nonce, add a `<meta property="csp-nonce">` tag to your document head, setting the content attribute to the generated nonce value. React Aria automatically reads the nonce from this tag.
 
+### 4. Client-side Routing (Optional)
+
+Components that accept `href`, such as `Link` and `ListBox.Item`, render a native `<a>`. Without a router, every click reloads the page.
+
+To navigate through the Next.js router instead, wrap your app in `RouterProvider`. It is re-exported from [React Aria](https://react-aria.adobe.com/frameworks), so it works the same way. Extend `app/provider.tsx` from the previous step:
+
+```tsx
+// app/provider.tsx
+"use client";
+
+import {I18nProvider, RouterProvider} from '@heroui/react';
+import {useRouter} from 'next/navigation';
+
+export function ClientProviders({lang, children}) {
+  const router = useRouter();
+
+  return (
+    <I18nProvider locale={lang}>
+      <RouterProvider navigate={router.push}>
+        {children}
+      </RouterProvider>
+    </I18nProvider>
+  );
+}
+```
+
+If your app is served under a base path, `RouterProvider` also accepts a `useHref` prop that maps each `href` before it is rendered into the `<a>`.
+
 ## Vite
 
 ### 1. Create a Vite project
