@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type {Root} from "react-dom/client";
 
+import {ColorField, Label} from "@heroui/react";
 import {act, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {afterEach, beforeEach, describe, expect, it} from "vitest";
@@ -51,6 +52,33 @@ describe("ComponentPreviewContainer", () => {
     act(() => root.unmount());
     container.remove();
     observerCallback = undefined;
+  });
+
+  it("keeps a ColorField linked to its visible label while scrolling away and back", () => {
+    act(() =>
+      root.render(
+        <ComponentPreviewContainer hideCode name="color-field-basic">
+          <ColorField>
+            <Label>Accent color</Label>
+            <ColorField.Group>
+              <ColorField.Input />
+            </ColorField.Group>
+          </ColorField>
+        </ComponentPreviewContainer>,
+      ),
+    );
+
+    const input = container.querySelector("input")!;
+    const label = container.querySelector("label")!;
+    const frame = container.querySelector<HTMLElement>(".demo-frame")!;
+
+    expect(label.control).toBe(input);
+    fireIntersection(false, 320);
+    expect(frame.style.display).toBe("none");
+    expect(label.control).toBe(input);
+    fireIntersection(true);
+    expect(frame.style.display).toBe("");
+    expect(label.control).toBe(input);
   });
 
   it("keeps example state and reserves height only while off-screen", () => {
