@@ -21,6 +21,7 @@ import {
 } from "react-aria-components/Select";
 
 import {dataAttr} from "../../utils/assertion";
+import {getElementChild} from "../../utils/children";
 import {
   composeClonedSlotClassName,
   composeSlotClassName,
@@ -205,13 +206,13 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
 
   let indicator: ReactNode;
 
-  if (children && React.isValidElement(children)) {
-    const element = children as React.ReactElement<{
-      className?: string;
-      "data-slot"?: "autocomplete-indicator";
-      "data-open"?: Booleanish;
-    }>;
+  const element = getElementChild<{
+    className?: string;
+    "data-slot"?: "autocomplete-indicator";
+    "data-open"?: Booleanish;
+  }>(children);
 
+  if (element) {
     indicator = React.cloneElement(element, {
       ...(props as any),
       className: composeClonedSlotClassName(slots?.indicator, element.props.className, className),

@@ -7,9 +7,11 @@ import {hydrateRoot} from "react-dom/client";
 import {renderToString} from "react-dom/server";
 
 const HYDRATION_WARNING =
-  /Hydration|did not match|Text content does not match|Expected server HTML|Minified React error #(418|419|422|423|425)/i;
+  /Hydration|tree hydrated but|did not match|Text content does not match|Expected server HTML|Minified React error #(418|419|422|423|425)/i;
 
 export type SsrSmokeOptions = {
+  /** Tree for the server render when it differs from the hydrated one. Defaults to `ui`. */
+  serverUi?: ReactElement;
   wrapper?: (props: {children: ReactNode}) => ReactNode;
 };
 
@@ -23,9 +25,9 @@ const wrap = (ui: ReactElement, wrapper?: SsrSmokeOptions["wrapper"]): ReactElem
   return isValidElement(wrapped) ? wrapped : createElement("div", null, wrapped);
 };
 
-/** `renderToString` → `hydrateRoot`; fails on hydration console errors. */
+/** `renderToString` → `hydrateRoot`; fails on hydration errors. */
 export const ssrSmoke = async (ui: ReactElement, options: SsrSmokeOptions = {}) => {
-  const tree = wrap(ui, options.wrapper);
+  const tree = wrap(options.serverUi ?? ui, options.wrapper);
   const html = renderToString(tree);
 
   expect(html.length).toBeGreaterThan(0);
@@ -70,7 +72,10 @@ export const ssrSmoke = async (ui: ReactElement, options: SsrSmokeOptions = {}) 
 
   try {
     await act(async () => {
-      root = hydrateRoot(container, wrap(ui, options.wrapper));
+      root = hydrateRoot(container, wrap(ui, options.wrapper), {
+        // React reports a failed hydration here instead of through `console.error`.
+        onRecoverableError: (error) => errors.push(error),
+      });
     });
 
     const hydrationErrors = errors.filter((entry) => {

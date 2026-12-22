@@ -16,6 +16,7 @@ import {
 } from "react-aria-components/Tooltip";
 
 import {useCSSVariable} from "../../hooks/use-css-variable";
+import {getElementChild} from "../../utils/children";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {parseCSSTime} from "../../utils/css";
 import {dom} from "../../utils/dom";
@@ -168,16 +169,11 @@ const TooltipArrow = ({children, className, ...props}: TooltipArrowProps) => {
     </svg>
   );
 
-  const arrow = React.isValidElement(children)
-    ? React.cloneElement(
-        children as React.ReactElement<{
-          className?: string;
-          "data-slot"?: "overlay-arrow";
-        }>,
-        {
-          "data-slot": "overlay-arrow",
-        },
-      )
+  const element = getElementChild<{className?: string; "data-slot"?: "overlay-arrow"}>(children);
+  const arrow = element
+    ? React.cloneElement(element, {
+        "data-slot": "overlay-arrow",
+      })
     : defaultArrow;
 
   return (
