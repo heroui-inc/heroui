@@ -1,3 +1,5 @@
+import type {ReactElement} from "react";
+
 import {render} from "@heroui/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
@@ -7,6 +9,7 @@ import {
   DropdownToModalFixture,
   ModalWithDropdownFixture,
   NarrowViewportDropdownFixture,
+  SubmenuDropdownFixture,
 } from "./fixtures";
 
 import "@/styles.css";
@@ -72,6 +75,65 @@ describe("Dropdown (browser)", () => {
 
     await expect.element(menu).not.toBeInTheDocument();
     await expect.element(trigger).toHaveFocus();
+  });
+
+  describe("submenu indicator direction", () => {
+    const setDocumentDir = (dir: "ltr" | "rtl") => {
+      const originalDir = document.documentElement.dir;
+
+      document.documentElement.dir = dir;
+      onTestFinished(() => {
+        document.documentElement.dir = originalDir;
+      });
+    };
+
+    /** Opens the root menu and resolves the svg rendered inside the submenu indicator. */
+    const openAndGetIndicatorIcon = async (fixture: ReactElement) => {
+      await render(fixture);
+      await page.getByRole("button", {name: "Menu"}).click();
+      await expect.element(page.getByRole("menuitem", {name: "Share"})).toBeVisible();
+
+      const icon = document.querySelector<SVGElement>('[data-slot="submenu-indicator"] svg');
+
+      if (!icon) throw new Error("Expected the submenu indicator icon to be mounted");
+
+      return icon;
+    };
+
+    it("renders the default chevron unrotated in LTR", async () => {
+      setDocumentDir("ltr");
+
+      const icon = await openAndGetIndicatorIcon(<SubmenuDropdownFixture />);
+
+      expect(icon).toHaveAttribute("data-slot", "submenu-indicator-default-icon");
+      expect(getComputedStyle(icon).rotate).toBe("none");
+    });
+
+    it("renders the default chevron mirrored in RTL", async () => {
+      setDocumentDir("rtl");
+
+      const icon = await openAndGetIndicatorIcon(<SubmenuDropdownFixture />);
+
+      expect(getComputedStyle(icon).rotate).toBe("180deg");
+    });
+
+    // A consumer may already pass a direction-specific icon; flipping it would undo that.
+    it("renders a custom indicator icon unrotated in RTL", async () => {
+      setDocumentDir("rtl");
+
+      const icon = await openAndGetIndicatorIcon(
+        <SubmenuDropdownFixture
+          indicator={
+            <svg aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          }
+        />,
+      );
+
+      expect(icon).not.toHaveAttribute("data-slot");
+      expect(getComputedStyle(icon).rotate).toBe("none");
+    });
   });
 
   /**
