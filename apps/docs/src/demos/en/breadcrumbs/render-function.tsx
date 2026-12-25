@@ -5,18 +5,10 @@ import {Breadcrumbs} from "@heroui/react";
 export function RenderFunction() {
   return (
     <Breadcrumbs render={(props) => <ol {...props} data-custom="foo" />}>
-      <Breadcrumbs.Item render={(props) => <li {...(props as any)} data-custom="bar" />}>
-        Home
-      </Breadcrumbs.Item>
-      <Breadcrumbs.Item render={(props) => <li {...(props as any)} data-custom="bar" />}>
-        Products
-      </Breadcrumbs.Item>
-      <Breadcrumbs.Item render={(props) => <li {...(props as any)} data-custom="bar" />}>
-        Electronics
-      </Breadcrumbs.Item>
-      <Breadcrumbs.Item render={(props) => <li {...(props as any)} data-custom="bar" />}>
-        Laptop
-      </Breadcrumbs.Item>
+      <Breadcrumbs.Item>Home</Breadcrumbs.Item>
+      <Breadcrumbs.Item>Products</Breadcrumbs.Item>
+      <Breadcrumbs.Item>Electronics</Breadcrumbs.Item>
+      <Breadcrumbs.Item>Laptop</Breadcrumbs.Item>
     </Breadcrumbs>
   );
 }

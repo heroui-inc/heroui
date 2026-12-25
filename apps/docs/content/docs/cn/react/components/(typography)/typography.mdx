@@ -46,7 +46,7 @@ export default () => (
 
 <ComponentPreview name="typography-render-props" />
 
-需要自定义实际渲染的元素时，可使用 React Aria Components 风格的 `render` prop。
+需要自定义实际渲染的元素时（例如添加属性），可使用 React Aria Components 风格的 `render` prop。render 函数必须返回与 `type` 相匹配的元素（例如 `type="h1"` 对应 `<h1>`，正文对应 `<p>`）；如需更改语义元素，请改用对应的 `type`。完整规则请参阅[组合](/docs/react/getting-started/composition)。
 
 ## 自定义样式
 
