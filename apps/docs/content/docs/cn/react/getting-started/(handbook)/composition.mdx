@@ -155,30 +155,30 @@ HeroUI 组件以复合组件的方式构建，它们会导出多个协同工作�
 **选项 1：复合模式（推荐）**，直接使用主组件，无需 `.Root` 后缀：
 
 ```tsx
-import { Alert } from '@heroui/react';
+import { Alert, CloseButton } from '@heroui/react';
 
 <Alert>
-  <Alert.Icon />
+  <Alert.Indicator />
   <Alert.Content>
     <Alert.Title>Success</Alert.Title>
     <Alert.Description>Your changes have been saved.</Alert.Description>
   </Alert.Content>
-  <Alert.Close />
+  <CloseButton />
 </Alert>
 ```
 
 **选项 2：使用 .Root 的复合模式**，如果你喜欢显式命名，可以添加 `.Root` 后缀：
 
 ```tsx
-import { Alert } from '@heroui/react';
+import { Alert, CloseButton } from '@heroui/react';
 
 <Alert.Root>
-  <Alert.Icon />
+  <Alert.Indicator />
   <Alert.Content>
     <Alert.Title>Success</Alert.Title>
     <Alert.Description>Your changes have been saved.</Alert.Description>
   </Alert.Content>
-  <Alert.Close />
+  <CloseButton />
 </Alert.Root>
 ```
 
@@ -187,35 +187,35 @@ import { Alert } from '@heroui/react';
 ```tsx
 import {
   AlertRoot,
-  AlertIcon,
+  AlertIndicator,
   AlertContent,
   AlertTitle,
   AlertDescription,
-  AlertClose
+  CloseButton
 } from '@heroui/react';
 
 <AlertRoot>
-  <AlertIcon />
+  <AlertIndicator />
   <AlertContent>
     <AlertTitle>Success</AlertTitle>
     <AlertDescription>Your changes have been saved.</AlertDescription>
   </AlertContent>
-  <AlertClose />
+  <CloseButton />
 </AlertRoot>
 ```
 
 **混合语法：** 在同一组件中混合复合和命名导出：
 
 ```tsx
-import { Alert, AlertTitle, AlertDescription } from '@heroui/react';
+import { Alert, AlertTitle, AlertDescription, CloseButton } from '@heroui/react';
 
 <Alert>
-  <Alert.Icon />
+  <Alert.Indicator />
   <Alert.Content>
     <AlertTitle>Success</AlertTitle>
     <AlertDescription>Your changes have been saved.</AlertDescription>
   </Alert.Content>
-  <Alert.Close />
+  <CloseButton />
 </Alert>
 ```
 
