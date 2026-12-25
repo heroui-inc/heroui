@@ -4,6 +4,8 @@ import {render} from "@heroui/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
 import {Checkbox} from "@/components/checkbox";
+import {Description} from "@/components/description";
+import {FieldError} from "@/components/field-error";
 import {Label} from "@/components/label";
 
 import "@/styles.css";
@@ -108,5 +110,30 @@ describe("Checkbox (browser)", () => {
         expect(opacityOf(dash!)).toBe(0);
       });
     }
+  });
+
+  it("supports a single disabled opacity for description, field error, and nested label", async () => {
+    await render(
+      <Checkbox isDisabled isInvalid>
+        <Checkbox.Content>
+          <Checkbox.Control>
+            <Checkbox.Indicator />
+          </Checkbox.Control>
+          <Label>Accept terms</Label>
+        </Checkbox.Content>
+        <Description>Required to create an account.</Description>
+        <FieldError>Accept the terms to continue.</FieldError>
+      </Checkbox>,
+    );
+
+    const field = document.querySelector('[data-slot="checkbox"]')!;
+    const label = document.querySelector('[data-slot="label"]')!;
+    const description = document.querySelector('[data-slot="description"]')!;
+    const fieldError = document.querySelector('[data-slot="field-error"]')!;
+
+    expect(getComputedStyle(field).opacity).toBe("0.5");
+    expect(getComputedStyle(label).opacity).toBe("1");
+    expect(getComputedStyle(description).opacity).toBe("1");
+    expect(getComputedStyle(fieldError).opacity).toBe("1");
   });
 });

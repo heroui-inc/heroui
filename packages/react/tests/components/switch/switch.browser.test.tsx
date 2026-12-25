@@ -3,6 +3,8 @@ import type {CSSProperties} from "react";
 import {render} from "@heroui/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
+import {Description} from "@/components/description";
+import {FieldError} from "@/components/field-error";
 import {Label} from "@/components/label";
 import {Switch} from "@/components/switch";
 
@@ -151,5 +153,30 @@ describe("Switch (browser)", () => {
     for (const animation of animations) animation.finish();
 
     expect(thumbGap("right")).toBeCloseTo(expectedGap(), 1);
+  });
+
+  it("supports a single disabled opacity for description, field error, and nested label", async () => {
+    await render(
+      <Switch isDisabled isInvalid>
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <Label>Enable notifications</Label>
+        </Switch.Content>
+        <Description>Used for account alerts.</Description>
+        <FieldError>Enable notifications to continue.</FieldError>
+      </Switch>,
+    );
+
+    const field = document.querySelector('[data-slot="switch"]')!;
+    const label = document.querySelector('[data-slot="label"]')!;
+    const description = document.querySelector('[data-slot="description"]')!;
+    const fieldError = document.querySelector('[data-slot="field-error"]')!;
+
+    expect(getComputedStyle(field).opacity).toBe("0.5");
+    expect(getComputedStyle(label).opacity).toBe("1");
+    expect(getComputedStyle(description).opacity).toBe("1");
+    expect(getComputedStyle(fieldError).opacity).toBe("1");
   });
 });

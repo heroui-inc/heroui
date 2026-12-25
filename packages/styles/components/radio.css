@@ -33,9 +33,9 @@
   &[aria-disabled="true"] {
     @apply status-disabled;
 
-    [data-slot="description"],
-    [data-slot="field-error"] {
-      @apply status-disabled;
+    /* The field root already dims nested content, including a nested Label. */
+    [data-slot="label"] {
+      opacity: 1;
     }
   }
 }
