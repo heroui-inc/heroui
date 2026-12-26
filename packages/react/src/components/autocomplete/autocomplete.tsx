@@ -283,12 +283,14 @@ const AutocompletePopover = ({
         isOpen={isOpen}
         placement={placement}
         triggerRef={triggerRef}
-        style={
-          {
+        style={(renderProps) => {
+          const userStyle = typeof style === "function" ? style(renderProps) : style;
+
+          return {
             "--trigger-width": triggerWidth,
-            ...(typeof style === "object" && style !== null ? style : {}),
-          } as React.CSSProperties
-        }
+            ...userStyle,
+          } as React.CSSProperties;
+        }}
       >
         {children}
       </PopoverPrimitive>
