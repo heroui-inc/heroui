@@ -93,7 +93,7 @@
   }
 
   /* Use black checkmark on light backgrounds */
-  &[data-light-color="true"] & > * {
+  &[data-light-color="true"] > * {
     @apply text-black;
   }
 
