@@ -10,6 +10,7 @@ import {Group as GroupPrimitive} from "react-aria-components/Group";
 import {Input as InputPrimitive} from "react-aria-components/Input";
 import {SearchField as SearchFieldPrimitive} from "react-aria-components/SearchField";
 
+import {getElementChild} from "../../utils/children";
 import {
   composeClonedSlotClassName,
   composeSlotClassName,
@@ -122,12 +123,12 @@ const SearchFieldSearchIcon = <E extends keyof React.JSX.IntrinsicElements = "sv
   Omit<React.JSX.IntrinsicElements[E], keyof SearchFieldSearchIconProps<E>>) => {
   const {slots} = use(SearchFieldContext);
 
-  if (children && React.isValidElement(children)) {
-    const element = children as React.ReactElement<{
-      className?: string;
-      "data-slot"?: "search-field-search-icon";
-    }>;
+  const element = getElementChild<{
+    className?: string;
+    "data-slot"?: "search-field-search-icon";
+  }>(children);
 
+  if (element) {
     return React.cloneElement(element, {
       ...(props as any),
       className: composeClonedSlotClassName(slots?.searchIcon, element.props.className, className),
