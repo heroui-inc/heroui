@@ -63,6 +63,11 @@
   @apply rounded-t-2xl;
 }
 
+/* Chrome on Android can anchor the top edge as content grows, pushing the bottom offscreen. */
+.sheet__content--bottom:not([data-snap-points]) {
+  overflow-anchor: none;
+}
+
 .sheet__content--top {
   @apply rounded-b-2xl;
 }
