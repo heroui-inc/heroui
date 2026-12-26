@@ -84,4 +84,26 @@ describe("Table (browser)", () => {
       expect(transitions).toContainEqual({property: "opacity", target: "checkbox-control::before"});
     });
   });
+
+  describe("focus-visible guard", () => {
+    it("suppresses the row focus ring when data-focused is set without data-focus-visible", async () => {
+      await render(fixture());
+
+      const row = page.getByRole("row", {name: /Kate/}).element() as HTMLElement;
+      const cell = page.getByRole("rowheader", {name: "Kate"}).element() as HTMLElement;
+
+      // Focus the row programmatically; in Chromium `:focus-visible` can match
+      // while React Aria sets `data-focused="true"` without `data-focus-visible`.
+      row.setAttribute("data-focused", "true");
+      row.removeAttribute("data-focus-visible");
+      row.focus();
+
+      expect(getComputedStyle(cell).boxShadow).toBe("none");
+
+      // Once `data-focus-visible="true"` is set, the inset row focus ring renders.
+      row.setAttribute("data-focus-visible", "true");
+
+      expect(getComputedStyle(cell).boxShadow).not.toBe("none");
+    });
+  });
 });
