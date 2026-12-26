@@ -1,0 +1,64 @@
+---
+title: v3.2.10
+description: "退出中的 Toast 移出 Tab 顺序、Table 表头全选复选框与行复选框外观一致、SearchField 在较窄的输入组中保持清除按钮在框内，以及文档站点为本地化 URL 提供 Markdown 并使用真实的站点地图日期。"
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">2026 年 12 月 11 日</span>
+</div>
+
+补丁版本：最前方的 [Toast](/docs/components/toast) 在退出时不再保持可聚焦，避免对辅助技术隐藏的同时仍能被 Tab 选中；[Table](/docs/components/table) 表头中的全选复选框在亮色与暗色模式下都与行复选框外观一致；[SearchField](/docs/components/search-field) 输入框在较窄的输入组中可以收缩，使清除按钮保持在输入框内。文档站点方面，本地化 URL 现在会向请求 Markdown 的代理返回 Markdown，面包屑结构化数据指向最终 URL，站点地图会标明每个页面的最后修改时间。
+
+## 安装
+
+升级到最新版本：
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+  <Tab value="npm">
+    ```bash
+    npm i @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="info">
+  **使用 AI 助手？** 只需输入 "Hey Cursor, update HeroUI to the latest version"，你的 AI 助手就会自动比较版本并应用所需的更改。了解更多关于 [HeroUI MCP Server](/docs/ui-for-agents/mcp-server) 的信息。
+</Callout>
+
+## 错误修复
+
+- **Toast**：退出中的通知会保留其在堆叠中的位置，因此关闭最前方的通知时，其根元素在退出动画期间被设置 `aria-hidden="true"` 的同时仍保持 `tabIndex={0}`，axe 会将其报告为 `aria-hidden-focus`。现在退出中的通知总会移出 Tab 顺序，与其内部控件的处理方式一致（[#7101](https://github.com/heroui-inc/heroui/pull/7101)）。
+- **Table**：表头中的全选复选框位于 `surface-secondary` 之上，而行复选框位于 `surface` 之上，因此表头复选框在暗色模式下显得凹陷并带有浅色描边，在亮色模式下使用 `variant="secondary"` 时几乎不可见。`.table__column .checkbox__control` 现在使用无阴影的平面填充，以与行相同的幅度从表头背景色调整而来，因此无论使用哪种复选框变体，表头在两种主题下都与行保持一致。选中、不确定、无效与焦点状态保持不变。如需为表头复选框控件自定义 `background-color`，选择器的优先级现在至少需要与 `.table__column .checkbox__control` 相同（[#7097](https://github.com/heroui-inc/heroui/pull/7097)）。
+- **SearchField**：`SearchField.Input` 无法收缩到其固有宽度以下，因此在较窄的 `SearchField.Group` 中会把 `SearchField.ClearButton` 挤出输入框。现在输入框会收缩以适应宽度（[#7094](https://github.com/heroui-inc/heroui/pull/7094)）。
+
+## 文档
+
+- **面向代理的 Markdown**：带有 `Accept: text/markdown` 请求头访问 `/en/docs/...` 等本地化文档 URL 时，现在会以该语言返回页面的 Markdown，而不是 HTML。普通 HTML 页面访问仍会跳过代理，因此页面依旧为静态生成（[#7092](https://github.com/heroui-inc/heroui/pull/7092)）。
+- **面包屑**：`BreadcrumbList` 结构化数据现在指向每一级的最终 URL 而非重定向地址，所有语言中的首页都链接到 `https://heroui.com`，指向同一 URL 的层级会合并，Native 页面也不再出现指向 React 文档的层级（[#7092](https://github.com/heroui-inc/heroui/pull/7092)）。
+- **站点地图日期**：站点地图中每个页面的 `lastmod` 现在按语言取自该页面最后一次 git 提交的时间，而不是构建时间（[#7092](https://github.com/heroui-inc/heroui/pull/7092)）。
+
+## 链接
+
+- [组件文档](/docs/react/components)
+- [GitHub 仓库](https://github.com/heroui-inc/heroui)
+
+## 贡献者
+
+感谢所有为本次发布做出贡献的人！
+
+<PRContributors />
