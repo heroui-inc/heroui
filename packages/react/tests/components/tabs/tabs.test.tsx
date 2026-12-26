@@ -59,6 +59,28 @@ describe("Tabs", () => {
     expect(document.querySelector('[data-slot="tabs-panel"]')).not.toBeNull();
   });
 
+  it("exposes data-force-mount on panels that stay in the page while hidden", async () => {
+    render(
+      <Tabs defaultSelectedKey="overview">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label="Options">
+            <Tabs.Tab id="overview">Overview</Tabs.Tab>
+            <Tabs.Tab id="analytics">Analytics</Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+        <Tabs.Panel id="overview">Overview panel</Tabs.Panel>
+        <Tabs.Panel shouldForceMount id="analytics">
+          Analytics panel
+        </Tabs.Panel>
+      </Tabs>,
+    );
+
+    const [shown, kept] = Array.from(document.querySelectorAll('[data-slot="tabs-panel"]'));
+
+    expect(shown).not.toHaveAttribute("data-force-mount");
+    expect(kept).toHaveAttribute("data-force-mount", "true");
+  });
+
   it("exposes variant BEM modifier", async () => {
     await renderTabs({variant: "secondary"});
 

@@ -307,6 +307,7 @@ const TabPanel = ({children, className, ...props}: TabPanelProps) => {
     <TabPanelPrimitive
       {...props}
       className={useResolvedClassName(className, slots?.tabPanel())}
+      data-force-mount={props.shouldForceMount ? "true" : undefined}
       data-slot="tabs-panel"
     >
       {children}
