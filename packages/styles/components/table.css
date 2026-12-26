@@ -276,40 +276,41 @@
 /* --------------------------------------------------------------------------
    Table row focus ring — must follow `.table__cell` (cascade). One continuous
    inset ring split across cells; `:is(.table__cell, .table__column)` + direct vs
-   `> *:…` covers virtualized wrappers. `:is(:focus-visible, [data-focus-visible])`
-   matches row keyboard focus from RAC.
+   `> *:…` covers virtualized wrappers. `:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])`
+   matches row keyboard focus from RAC while guarding native `:focus-visible`.
    -------------------------------------------------------------------------- */
-.table__row:is(:focus-visible, [data-focus-visible="true"]) :is(.table__cell, .table__column) {
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
+  :is(.table__cell, .table__column) {
   @apply shadow-none;
 }
 
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > :is(.table__cell, .table__column):only-child,
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > *:only-child
   :is(.table__cell, .table__column) {
   @apply rounded-lg shadow-[inset_0_0_0_2px_var(--focus)] outline-none;
 }
 
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > :is(.table__cell, .table__column):first-child:not(:only-child),
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > *:first-child:not(:only-child)
   :is(.table__cell, .table__column) {
   @apply rounded-s-lg shadow-[inset_2px_0_0_0_var(--focus),inset_0_2px_0_0_var(--focus),inset_0_-2px_0_0_var(--focus)] outline-none;
 }
 
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > :is(.table__cell, .table__column):last-child:not(:only-child),
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > *:last-child:not(:only-child)
   :is(.table__cell, .table__column) {
   @apply rounded-e-lg shadow-[inset_-2px_0_0_0_var(--focus),inset_0_2px_0_0_var(--focus),inset_0_-2px_0_0_var(--focus)] outline-none;
 }
 
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > :is(.table__cell, .table__column):not(:first-child):not(:last-child):not(:only-child),
-.table__row:is(:focus-visible, [data-focus-visible="true"])
+.table__row:is(:focus-visible:not([data-focused]), [data-focus-visible="true"])
   > *:not(:first-child):not(:last-child):not(:only-child)
   :is(.table__cell, .table__column) {
   @apply shadow-[inset_0_2px_0_0_var(--focus),inset_0_-2px_0_0_var(--focus)] outline-none;
