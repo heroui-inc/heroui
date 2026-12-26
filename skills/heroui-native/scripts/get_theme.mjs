@@ -6,7 +6,7 @@
  *   node get_theme.mjs
  *
  * Output:
- *   Theme variables organized by light/dark with HSL color format
+ *   Theme variables organized by light/dark with oklch color format
  */
 
 const API_BASE = process.env.HEROUI_NATIVE_API_BASE || "https://native-mcp-api.heroui.com";
@@ -25,32 +25,32 @@ const FALLBACK_THEME = {
       {
         category: "base",
         name: "--color-background",
-        value: "hsl(0, 0%, 14.5%)",
+        value: "oklch(12% 0.005 285.823)",
       },
       {
         category: "semantic",
         name: "--color-foreground",
-        value: "hsl(0, 0%, 98.4%)",
+        value: "oklch(0.9911 0 0)",
       },
       {
         category: "semantic",
         name: "--color-accent",
-        value: "hsl(264.1, 100%, 55.1%)",
+        value: "oklch(0.6204 0.195 253.83)",
       },
       {
         category: "status",
         name: "--color-danger",
-        value: "hsl(25.3, 100%, 63.7%)",
+        value: "oklch(0.594 0.1967 24.63)",
       },
       {
         category: "status",
         name: "--color-success",
-        value: "hsl(163.2, 100%, 76.5%)",
+        value: "oklch(0.7329 0.1935 150.81)",
       },
       {
         category: "status",
         name: "--color-warning",
-        value: "hsl(86.0, 100%, 79.5%)",
+        value: "oklch(0.8203 0.1388 76.34)",
       },
     ],
   },
@@ -60,32 +60,32 @@ const FALLBACK_THEME = {
       {
         category: "base",
         name: "--color-background",
-        value: "hsl(0, 0%, 100%)",
+        value: "oklch(0.9702 0 0)",
       },
       {
         category: "semantic",
         name: "--color-foreground",
-        value: "hsl(285.89, 5.9%, 21.03%)",
+        value: "oklch(0.2103 0.0059 285.89)",
       },
       {
         category: "semantic",
         name: "--color-accent",
-        value: "hsl(253.83, 100%, 62.04%)",
+        value: "oklch(0.6204 0.195 253.83)",
       },
       {
         category: "status",
         name: "--color-danger",
-        value: "hsl(25.74, 100%, 65.32%)",
+        value: "oklch(0.6532 0.2328 25.74)",
       },
       {
         category: "status",
         name: "--color-success",
-        value: "hsl(150.81, 100%, 73.29%)",
+        value: "oklch(0.7329 0.1935 150.81)",
       },
       {
         category: "status",
         name: "--color-warning",
-        value: "hsl(72.33, 100%, 78.19%)",
+        value: "oklch(0.7819 0.1585 72.33)",
       },
     ],
   },

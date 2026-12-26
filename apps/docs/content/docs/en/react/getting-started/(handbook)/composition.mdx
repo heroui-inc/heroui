@@ -155,30 +155,30 @@ HeroUI components are built as compound components: they export multiple parts t
 **Option 1: Compound pattern (recommended)**: Use the main component directly without `.Root` suffix:
 
 ```tsx
-import { Alert } from '@heroui/react';
+import { Alert, CloseButton } from '@heroui/react';
 
 <Alert>
-  <Alert.Icon />
+  <Alert.Indicator />
   <Alert.Content>
     <Alert.Title>Success</Alert.Title>
     <Alert.Description>Your changes have been saved.</Alert.Description>
   </Alert.Content>
-  <Alert.Close />
+  <CloseButton />
 </Alert>
 ```
 
 **Option 2: Compound pattern with .Root**: Use the `.Root` suffix if you prefer explicit naming:
 
 ```tsx
-import { Alert } from '@heroui/react';
+import { Alert, CloseButton } from '@heroui/react';
 
 <Alert.Root>
-  <Alert.Icon />
+  <Alert.Indicator />
   <Alert.Content>
     <Alert.Title>Success</Alert.Title>
     <Alert.Description>Your changes have been saved.</Alert.Description>
   </Alert.Content>
-  <Alert.Close />
+  <CloseButton />
 </Alert.Root>
 ```
 
@@ -187,35 +187,35 @@ import { Alert } from '@heroui/react';
 ```tsx
 import {
   AlertRoot,
-  AlertIcon,
+  AlertIndicator,
   AlertContent,
   AlertTitle,
   AlertDescription,
-  AlertClose
+  CloseButton
 } from '@heroui/react';
 
 <AlertRoot>
-  <AlertIcon />
+  <AlertIndicator />
   <AlertContent>
     <AlertTitle>Success</AlertTitle>
     <AlertDescription>Your changes have been saved.</AlertDescription>
   </AlertContent>
-  <AlertClose />
+  <CloseButton />
 </AlertRoot>
 ```
 
 **Mixed syntax:** Mix compound and named exports in the same component:
 
 ```tsx
-import { Alert, AlertTitle, AlertDescription } from '@heroui/react';
+import { Alert, AlertTitle, AlertDescription, CloseButton } from '@heroui/react';
 
 <Alert>
-  <Alert.Icon />
+  <Alert.Indicator />
   <Alert.Content>
     <AlertTitle>Success</AlertTitle>
     <AlertDescription>Your changes have been saved.</AlertDescription>
   </Alert.Content>
-  <Alert.Close />
+  <CloseButton />
 </Alert>
 ```
 
