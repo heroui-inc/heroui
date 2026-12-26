@@ -1,6 +1,7 @@
 import {render} from "@heroui/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
+import {Description} from "@/components/description";
 import {Label} from "@/components/label";
 import {Radio} from "@/components/radio";
 import {RadioGroup} from "@/components/radio-group";
@@ -36,5 +37,29 @@ describe("Radio (browser)", () => {
     expect(getComputedStyle(label.element()).cursor).toBe("pointer");
     await label.click();
     await expect.element(radio).toBeChecked();
+  });
+
+  it("supports a single disabled opacity for description and nested label", async () => {
+    await render(
+      <RadioGroup defaultValue="a">
+        <Radio isDisabled value="a">
+          <Radio.Content>
+            <Radio.Control>
+              <Radio.Indicator />
+            </Radio.Control>
+            <Label>Basic</Label>
+          </Radio.Content>
+          <Description>Includes the essentials.</Description>
+        </Radio>
+      </RadioGroup>,
+    );
+
+    const field = document.querySelector('[data-slot="radio"]')!;
+    const label = document.querySelector('[data-slot="label"]')!;
+    const description = document.querySelector('[data-slot="description"]')!;
+
+    expect(getComputedStyle(field).opacity).toBe("0.5");
+    expect(getComputedStyle(label).opacity).toBe("1");
+    expect(getComputedStyle(description).opacity).toBe("1");
   });
 });
