@@ -1,6 +1,6 @@
 import {render} from "@heroui/testing/browser";
 import {CalendarDate} from "@internationalized/date";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
 import {I18nProvider} from "@/components/rac";
 import {RangeCalendar} from "@/components/range-calendar";
@@ -107,6 +107,25 @@ describe("RangeCalendar (browser)", () => {
         expect(cell.getBoundingClientRect().right).toBeLessThanOrEqual(grid.right + TOLERANCE);
         expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
       }
+    });
+  });
+
+  describe("focus-visible guard", () => {
+    it("shows the keyboard focus ring on nav buttons and suppresses it when data-focused lacks data-focus-visible", async () => {
+      await renderRangeCalendar("en-US");
+
+      const prevButton = page.getByRole("button", {name: /previous/i}).element() as HTMLElement;
+
+      await userEvent.tab();
+
+      expect(prevButton).toHaveFocus();
+      expect(prevButton).toHaveAttribute("data-focus-visible", "true");
+      await expect.poll(() => getComputedStyle(prevButton).boxShadow).not.toBe("none");
+
+      prevButton.setAttribute("data-focused", "true");
+      prevButton.removeAttribute("data-focus-visible");
+
+      await expect.poll(() => getComputedStyle(prevButton).boxShadow).toBe("none");
     });
   });
 });

@@ -105,5 +105,33 @@ describe("Table (browser)", () => {
 
       expect(getComputedStyle(cell).boxShadow).not.toBe("none");
     });
+
+    it("shows the keyboard focus ring on table header columns and cells and suppresses it without data-focus-visible", async () => {
+      await render(fixture());
+
+      const column = page.getByRole("columnheader", {name: "Member"}).element() as HTMLElement;
+
+      column.focus();
+      column.setAttribute("data-focused", "true");
+      column.removeAttribute("data-focus-visible");
+
+      expect(getComputedStyle(column).boxShadow).toBe("none");
+
+      column.setAttribute("data-focus-visible", "true");
+
+      expect(getComputedStyle(column).boxShadow).not.toBe("none");
+
+      const cell = page.getByRole("rowheader", {name: "Kate"}).element() as HTMLElement;
+
+      cell.focus();
+      cell.setAttribute("data-focused", "true");
+      cell.removeAttribute("data-focus-visible");
+
+      expect(getComputedStyle(cell).boxShadow).toBe("none");
+
+      cell.setAttribute("data-focus-visible", "true");
+
+      expect(getComputedStyle(cell).boxShadow).not.toBe("none");
+    });
   });
 });

@@ -1,8 +1,9 @@
 import {render} from "@heroui/testing/browser";
 import {CalendarDate} from "@internationalized/date";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
 import {Calendar} from "@/components/calendar";
+import {CalendarYearPicker} from "@/components/calendar-year-picker";
 import {I18nProvider} from "@/components/rac";
 
 // Column sizing and label truncation live in CSS; Vite Tailwind compiles `@/styles.css`.
@@ -133,6 +134,84 @@ describe("Calendar (browser)", () => {
         expect(Math.abs(headerRect.left - dayRects[index]!.left)).toBeLessThanOrEqual(TOLERANCE);
         expect(Math.abs(headerRect.right - dayRects[index]!.right)).toBeLessThanOrEqual(TOLERANCE);
       }
+    });
+  });
+
+  describe("focus-visible guard", () => {
+    it("shows the keyboard focus ring on calendar nav buttons and suppresses it when data-focused lacks data-focus-visible", async () => {
+      await renderCalendar("en-US");
+
+      const prevButton = page.getByRole("button", {name: /previous/i}).element() as HTMLElement;
+
+      await userEvent.tab();
+
+      expect(prevButton).toHaveFocus();
+      expect(prevButton).toHaveAttribute("data-focus-visible", "true");
+      await expect.poll(() => getComputedStyle(prevButton).boxShadow).not.toBe("none");
+
+      prevButton.setAttribute("data-focused", "true");
+      prevButton.removeAttribute("data-focus-visible");
+
+      await expect.poll(() => getComputedStyle(prevButton).boxShadow).toBe("none");
+    });
+
+    it("shows the keyboard focus ring on CalendarYearPicker trigger and year cells", async () => {
+      await render(
+        <Calendar aria-label="Event date" defaultValue={new CalendarDate(2026, 10, 1)}>
+          <Calendar.Header>
+            <CalendarYearPicker.Trigger>
+              <CalendarYearPicker.TriggerHeading />
+              <CalendarYearPicker.TriggerIndicator />
+            </CalendarYearPicker.Trigger>
+            <Calendar.NavButton slot="previous" />
+            <Calendar.NavButton slot="next" />
+          </Calendar.Header>
+          <CalendarYearPicker.Grid>
+            <CalendarYearPicker.GridBody>
+              {({year}) => <CalendarYearPicker.Cell year={year} />}
+            </CalendarYearPicker.GridBody>
+          </CalendarYearPicker.Grid>
+          <Calendar.Grid>
+            <Calendar.GridHeader>
+              {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+            </Calendar.GridHeader>
+            <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+          </Calendar.Grid>
+        </Calendar>,
+      );
+
+      const trigger = document.querySelector<HTMLElement>(
+        '[data-slot="calendar-year-picker-trigger"]',
+      )!;
+
+      await userEvent.tab();
+
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveAttribute("data-focus-visible", "true");
+      await expect.poll(() => getComputedStyle(trigger).boxShadow).not.toBe("none");
+
+      // Programmatic/pointer focus state without `data-focus-visible` suppresses the ring.
+      trigger.setAttribute("data-focused", "true");
+      trigger.removeAttribute("data-focus-visible");
+
+      await expect.poll(() => getComputedStyle(trigger).boxShadow).toBe("none");
+
+      // Open the year picker via keyboard and verify the active year cell shows a focus ring.
+      await userEvent.keyboard("{Enter}");
+
+      const activeYearCell = document.querySelector<HTMLElement>(
+        '[data-slot="calendar-year-picker-year-cell"][tabindex="0"]',
+      )!;
+
+      await expect.element(activeYearCell).toBeVisible();
+      activeYearCell.setAttribute("data-focused", "true");
+      activeYearCell.setAttribute("data-focus-visible", "true");
+
+      await expect.poll(() => getComputedStyle(activeYearCell).boxShadow).not.toBe("none");
+
+      activeYearCell.removeAttribute("data-focus-visible");
+
+      await expect.poll(() => getComputedStyle(activeYearCell).boxShadow).toBe("none");
     });
   });
 });
