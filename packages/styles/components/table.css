@@ -144,7 +144,7 @@
   }
 
   /* Focus visible — inset shadow for consistent table focus styling */
-  &:focus-visible,
+  &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     @apply rounded-lg outline-none;
     box-shadow: inset 0 0 0 2px var(--focus);
@@ -266,7 +266,7 @@
   @apply border-b border-separator-tertiary/50;
 
   /* Focus visible — inset shadow so focus stays within the cell boundaries */
-  &:focus-visible,
+  &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     @apply rounded-lg outline-none;
     box-shadow: inset 0 0 0 2px var(--focus);
@@ -365,7 +365,7 @@
   }
 
   &[data-focus-visible="true"]::before,
-  &:focus-visible::before {
+  &:focus-visible:not([data-focused])::before {
     @apply h-full w-0.5 bg-focus;
   }
 }
