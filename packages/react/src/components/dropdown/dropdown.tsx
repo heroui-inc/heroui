@@ -5,7 +5,7 @@ import type {DropdownVariants} from "@heroui/styles";
 import type {ComponentPropsWithRef} from "react";
 
 import {dropdownVariants} from "@heroui/styles";
-import React, {createContext, use} from "react";
+import React, {createContext, use, useSyncExternalStore} from "react";
 import {Button} from "react-aria-components/Button";
 import {
   Menu as MenuPrimitive,
@@ -19,6 +19,32 @@ import {usePopoverExitHold} from "../../utils/use-popover-exit-hold";
 import {MenuItemIndicator, MenuItemRoot, MenuItemSubmenuIndicator} from "../menu-item";
 import {MenuSectionRoot} from "../menu-section";
 import {SurfaceContext} from "../surface";
+
+const TOUCH_MEDIA_QUERY = "(hover: none) and (pointer: coarse)";
+
+function subscribeTouchMedia(callback: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+
+  const mql = window.matchMedia(TOUCH_MEDIA_QUERY);
+
+  mql.addEventListener("change", callback);
+
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getTouchMediaSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+
+  return window.matchMedia(TOUCH_MEDIA_QUERY).matches;
+}
+
+function getTouchMediaServerSnapshot(): boolean {
+  return false;
+}
 
 /* -------------------------------------------------------------------------------------------------
  * Dropdown Context
@@ -109,10 +135,13 @@ const DropdownPopover = ({
   // device that waits up to ~800ms when focus looks like a text field, which
   // the docs page hits and the Storybook iframe does not. Skip the enter
   // animation so that late reveal cannot play the menu in from opacity 0.
-  const skipEnterAnimation =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  // Use `useSyncExternalStore` with a `false` server snapshot to avoid SSR
+  // hydration mismatches on touch devices.
+  const skipEnterAnimation = useSyncExternalStore(
+    subscribeTouchMedia,
+    getTouchMediaSnapshot,
+    getTouchMediaServerSnapshot,
+  );
 
   return (
     <SurfaceContext
