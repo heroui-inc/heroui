@@ -130,6 +130,7 @@ export function ThemeSwitch() {
       --spacing: 0.25rem;
       --border-width: 1px;
       --field-border-width: 0px;
+      --control-border-width: 1px;
       --disabled-opacity: 0.5;
       --ring-offset-width: 2px;
       --cursor-interactive: pointer;
@@ -477,6 +478,7 @@ For a complete reference, see: [Colors Documentation](/docs/react/getting-starte
     --color-field-border: var(--field-border, var(--border));
     --radius-field: var(--field-radius, calc(var(--radius) * 1.5));
     --border-width-field: var(--field-border-width, var(--border-width));
+    --border-width-control: var(--control-border-width, var(--border-width));
 
     /* Color Tokens */
     --color-background-secondary: var(--background-secondary);
@@ -493,6 +495,10 @@ For a complete reference, see: [Colors Documentation](/docs/react/getting-starte
     --color-field-focus: var(--field-focus);
     --color-field-border-hover: var(--field-border-hover);
     --color-field-border-focus: var(--field-border-focus);
+
+    /* Control Colors (checkbox, radio) */
+    --color-control-border: var(--control-border, var(--border));
+    --color-control-border-hover: var(--control-border-hover, var(--control-border, var(--border)));
 
     /* Soft Colors */
     --color-default-soft: var(--default-soft);
@@ -597,6 +603,8 @@ For a complete reference, see: [Colors Documentation](/docs/react/getting-starte
 Form controls rely on `--field-*` theme variables. Hover, focus, and border variants are defined under **Calculated Colors** in `variables.css` and mapped to Tailwind in `theme.css` (e.g. `--color-field-hover: var(--field-hover)`). Override `--field-background`, `--field-hover`, and related tokens in your theme to restyle inputs, checkboxes, radios, and OTP slots without affecting surfaces like buttons or cards.
 
 The `secondary` variant of each field and the Tabs track use `--fill` instead: `--foreground` at low opacity. Because it is translucent, it keeps the same contrast on `--background` and inside cards, so the same variant works in both places. Override `--fill` and `--fill-hover` to make these insets stronger or softer.
+
+An empty Checkbox or Radio draws its edge with `--control-border` instead of `--field-border`, in both variants. The default is `--foreground` at 55% opacity in light and 40% in dark, which keeps the edge at 3:1 or more on the default background and surfaces ([WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)). Override `--control-border`, `--control-border-hover`, and `--control-border-width` to restyle it, and check the contrast if you do.
 
 ## Scrollbars
 

@@ -29,7 +29,7 @@
   /* Hover state */
   .radio:has([data-slot="radio-content"][data-hovered="true"]) &,
   .radio [data-slot="radio-content"][data-hovered="true"] & {
-    @apply border-field-border-hover;
+    @apply border-control-border-hover;
   }
 
   /* Default indicator color (unselected) */

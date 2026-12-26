@@ -130,6 +130,7 @@ export function ThemeSwitch() {
       --spacing: 0.25rem;
       --border-width: 1px;
       --field-border-width: 0px;
+      --control-border-width: 1px;
       --disabled-opacity: 0.5;
       --ring-offset-width: 2px;
       --cursor-interactive: pointer;
@@ -477,6 +478,7 @@ HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packag
     --color-field-border: var(--field-border, var(--border));
     --radius-field: var(--field-radius, calc(var(--radius) * 1.5));
     --border-width-field: var(--field-border-width, var(--border-width));
+    --border-width-control: var(--control-border-width, var(--border-width));
 
     /* 颜色令牌 */
     --color-background-secondary: var(--background-secondary);
@@ -493,6 +495,10 @@ HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packag
     --color-field-focus: var(--field-focus);
     --color-field-border-hover: var(--field-border-hover);
     --color-field-border-focus: var(--field-border-focus);
+
+    /* Control Colors (checkbox, radio) */
+    --color-control-border: var(--control-border, var(--border));
+    --color-control-border-hover: var(--control-border-hover, var(--control-border, var(--border)));
 
     /* 柔和（Soft）颜色 */
     --color-default-soft: var(--default-soft);
@@ -597,6 +603,8 @@ HeroUI 在 [`variables.css`](https://github.com/heroui-inc/heroui/blob/v3/packag
 表单控件依赖 `--field-*` 主题变量。悬停、聚焦及边框变体定义于 `variables.css` 的 **Calculated Colors** 区块中，并在 `theme.css` 中映射到 Tailwind 令牌（例如 `--color-field-hover: var(--field-hover)`）。在你的主题中覆盖 `--field-background`、`--field-hover` 及相关令牌，即可重新设计输入框、复选框、单选框和 OTP 输入槽的样式，而不会影响按钮或卡片等表面（surface）。
 
 各表单控件的 `secondary` 变体以及 Tabs 的轨道改用 `--fill`：即低不透明度的 `--foreground`。由于它是半透明的，在 `--background` 上和卡片内都能保持相同的对比度，因此同一变体可以在两处使用。覆盖 `--fill` 和 `--fill-hover` 即可让这些内嵌区域更深或更浅。
+
+未选中的 Checkbox 和 Radio 在两种变体下都使用 `--control-border`（而非 `--field-border`）绘制边缘。默认值为 `--foreground`，浅色主题下不透明度为 55%，深色主题下为 40%，可在默认背景和各级 surface 上保持至少 3:1 的对比度（[WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)）。覆盖 `--control-border`、`--control-border-hover` 和 `--control-border-width` 即可自定义，修改后请检查对比度。
 
 ## 滚动条
 
