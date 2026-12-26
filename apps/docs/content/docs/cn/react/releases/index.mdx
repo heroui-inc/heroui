@@ -11,9 +11,9 @@ description: HeroUI v3 的所有更新与变更，包含新功能、修复以及
 
 ### v3.2.10
 
-**2026 年 12 月 11 日**
+**2026 年 12 月 26 日**
 
-补丁版本：最前方的 [Toast](/docs/components/toast) 在退出时会移出 Tab 顺序，避免对辅助技术隐藏的同时仍可聚焦；[Table](/docs/components/table) 表头全选复选框在亮色与暗色模式下都与行复选框外观一致；[SearchField](/docs/components/search-field) 输入框在较窄的输入组中可以收缩，使清除按钮保持在框内。文档站点还为本地化 URL 提供 Markdown，面包屑结构化数据指向最终 URL，并为站点地图使用每个页面的真实修改日期。
+补丁版本：所有浮层都遵循 `data-reduce-motion`，文本输入框的 `autoFocus` 可在嵌套的 [Modal](/docs/components/modal) 中生效，自定义指示器、图标与分隔符会保留自身的 `className`。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.2.1`，[Toast](/docs/components/toast) 新增 `Toast.Root` 导出。[Checkbox](/docs/components/checkbox)、[Radio](/docs/components/radio-group) 与 [Switch](/docs/components/switch) 仅在可点击的内容上显示指针光标。此外将退出中的 Toast 移出 Tab 顺序，让 [Table](/docs/components/table) 表头全选复选框与行复选框外观一致，使 [SearchField](/docs/components/search-field) 的清除按钮在较窄的输入组中保持在框内，并在 RTL 下镜像 [Dropdown](/docs/components/dropdown) 的子菜单箭头。
 
 [阅读完整发布说明 →](/docs/react/releases/v3-2-10)
 
