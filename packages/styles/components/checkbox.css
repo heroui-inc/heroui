@@ -89,7 +89,7 @@
    ========================================================================== */
 
 .checkbox__control {
-  @apply relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-md border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
+  @apply relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-md border [border-width:var(--border-width-control)] border-control-border bg-field shadow-field outline-none no-highlight;
 
   /**
    * Transitions
@@ -130,7 +130,7 @@
   .checkbox:hover &,
   .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) &,
   .checkbox [data-slot="checkbox-content"][data-hovered="true"] & {
-    @apply border-field-border-hover;
+    @apply border-control-border-hover;
 
     &::before {
       @apply bg-accent-hover;
@@ -141,6 +141,27 @@
   .checkbox:active &,
   .checkbox:has([data-slot="checkbox-content"][data-pressed="true"]) &,
   .checkbox [data-slot="checkbox-content"][data-pressed="true"] & {
+  }
+
+  /* The border marks an empty box. A filled or invalid one has its own edge, and the fill
+     only covers the padding box, so a border would show as a pale ring around it. */
+  .checkbox[aria-checked="true"] &,
+  .checkbox[data-selected="true"] &,
+  .checkbox[data-indeterminate="true"] &,
+  .checkbox[data-invalid="true"] &,
+  .checkbox[aria-invalid="true"] & {
+    border-width: 0;
+  }
+
+  /* Empty: the border replaces the field shadow, whose ring would draw a second edge.
+     `:where()` keeps this as easy to override as the base rule. */
+  :where(
+      .checkbox:not([aria-checked="true"]):not([data-selected="true"]):not(
+          [data-indeterminate="true"]
+        ):not([data-invalid="true"]):not([aria-invalid="true"])
+    )
+    & {
+    @apply shadow-none;
   }
 
   /* Selection states */
@@ -238,7 +259,7 @@
   .checkbox:hover &,
   .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) &,
   .checkbox [data-slot="checkbox-content"][data-hovered="true"] & {
-    @apply border-field-border-hover;
+    @apply border-control-border-hover;
   }
 }
 

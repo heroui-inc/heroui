@@ -702,6 +702,7 @@ export function generateThemeColors(params: ColorGenerationParams): GeneratedThe
  *   - Dark:  accent/warning/success soft 12%/16%, danger 15%/20%
  *
  * Fill (foreground over transparent) also differs: light 4.5%/7%, dark 9%/12%.
+ * So does the checkbox/radio control border: light 55%/70%, dark 40%/55%.
  */
 export function getDerivedColorFormulas(
   theme: "light" | "dark",
@@ -711,6 +712,7 @@ export function getDerivedColorFormulas(
   const vibrant = options?.vibrant ?? false;
   const [softPct, softHoverPct] = isLight ? ["15%", "20%"] : ["12%", "16%"];
   const [fillPct, fillHoverPct] = isLight ? ["4.5%", "7%"] : ["9%", "12%"];
+  const [controlPct, controlHoverPct] = isLight ? ["55%", "70%"] : ["40%", "55%"];
 
   const vibrantSoftFg = "color-mix(in oklab, var(--VAR) 92%, var(--foreground) 8%)";
   const sfFg = (colorVar: string, accessibleFormula: string) =>
@@ -731,6 +733,8 @@ export function getDerivedColorFormulas(
     "--background-tertiary": "color-mix(in oklab, var(--background) 92%, var(--foreground) 8%)",
     "--border-secondary": "color-mix(in oklab, var(--surface) 78%, var(--surface-foreground) 22%)",
     "--border-tertiary": "color-mix(in oklab, var(--surface) 66%, var(--surface-foreground) 34%)",
+    "--control-border": `color-mix(in oklab, var(--foreground) ${controlPct}, transparent)`,
+    "--control-border-hover": `color-mix(in oklab, var(--foreground) ${controlHoverPct}, transparent)`,
     "--danger-hover": "color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%)",
     "--danger-soft": "color-mix(in oklab, var(--danger) 15%, transparent)",
     "--danger-soft-foreground": sfFg(

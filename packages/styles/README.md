@@ -234,6 +234,8 @@ The package provides a comprehensive set of CSS variables for customization:
 
 Providing any of these knobs automatically updates the generated utilities (`bg-field`, `placeholder:text-field-placeholder`, `rounded-field`, etc.) along with the calculated hover/focus variants.
 
+Empty checkboxes and radios draw their edge with `--control-border`, `--control-border-hover`, and `--control-border-width` instead of `--field-border`. The defaults follow `--foreground` and keep the edge at 3:1 or more on every default surface.
+
 #### Calculated Variables
 
 The theme also provides calculated variables for hover states, soft colors, and surface levels (defined in `themes/shared/theme.css`):

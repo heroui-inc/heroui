@@ -123,6 +123,16 @@ One group restyles every field: Input, TextArea, InputGroup, NumberField, Search
 
 Fields are borderless by default (`0px`, `transparent`). For outlined fields set **both** `--field-border-width` and `--field-border`.
 
+Empty Checkbox and Radio controls ignore `--field-border*`. They always draw their own edge, because without it nothing shows they can be ticked:
+
+| Token | Light | Dark | Utility / variable | Affects |
+| --- | --- | --- | --- | --- |
+| `--control-border` | `--foreground` at 55% over transparent | 40% | `border-control-border` | Empty checkbox/radio outline |
+| `--control-border-hover` | `--foreground` at 70% over transparent | 55% | `border-control-border-hover` | Same, hovered |
+| `--control-border-width` | `1px` (shared) | same | `var(--border-width-control)` (no utility) | Outline width; `0` once selected or invalid |
+
+The defaults follow `--foreground`. If you override them, keep at least 3:1 against every surface the controls sit on (WCAG 1.4.11).
+
 ## Lines and focus
 
 | Token         | Light                     | Dark                       | Utility                            | Affects                                               |
@@ -160,7 +170,7 @@ Buttons use `rounded-3xl`, chips `rounded-2xl`, cards/popovers `min(32px, var(--
 | ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------- | -------------------------------------------- |
 | `--surface-shadow` | `0 0 0 1px rgba(0,0,0,.04), 0 1px 2px 0 rgba(0,0,0,.04)`                                    | `0 0 0 0 transparent inset`            | `shadow-surface` | Card, Alert, selected tab                    |
 | `--overlay-shadow` | `0 2px 8px 0 rgba(0,0,0,.06), 0 -6px 12px 0 rgba(0,0,0,.03), 0 14px 28px 0 rgba(0,0,0,.08)` | `0 0 1px 0 rgba(255,255,255,.3) inset` | `shadow-overlay` | Every popover, tooltip, dialog, toast        |
-| `--field-shadow`   | same as light `--surface-shadow`                                                            | `0 0 0 0 transparent inset`            | `shadow-field`   | Fields, checkbox/radio control, switch thumb |
+| `--field-shadow`   | same as light `--surface-shadow`                                                            | `0 0 0 0 transparent inset`            | `shadow-field`   | Fields, switch thumb, primary checkbox/radio once selected or invalid |
 
 **Never set a shadow token to `none`.** Tailwind composes `box-shadow` as a comma list (`…, var(--tw-ring-shadow), var(--tw-shadow)`); `none` inside a list is invalid, so the whole declaration is dropped and **the focus ring disappears** with it. For "no shadow" use `0 0 0 0 transparent`, as the default dark theme does.
 
@@ -169,7 +179,7 @@ Buttons use `rounded-3xl`, chips `rounded-2xl`, cards/popovers `min(32px, var(--
 | Token                  | Default       | Affects                                                                                                              |
 | ---------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `--spacing`            | `0.25rem`     | Tailwind's spacing unit: every `p-*`, `gap-*`, `h-*`, `size-*` in every component. Changing it rescales the whole UI |
-| `--border-width`       | `1px`         | Fallback for `--field-border-width`                                                                                  |
+| `--border-width`       | `1px`         | Fallback for `--field-border-width`, `--control-border-width`                                                                                  |
 | `--disabled-opacity`   | `0.5`         | Opacity of every disabled component (`status-disabled`)                                                              |
 | `--ring-offset-width`  | `2px`         | Gap between a component and its focus ring (`focus-ring`)                                                            |
 | `--cursor-interactive` | `pointer`     | Cursor on buttons, switches, tabs, menu items…                                                                       |

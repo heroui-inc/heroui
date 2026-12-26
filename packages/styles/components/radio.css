@@ -52,7 +52,7 @@
    ========================================================================== */
 
 .radio__control {
-  @apply relative inline-flex size-4 shrink-0 items-center justify-center rounded-lg border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
+  @apply relative inline-flex size-4 shrink-0 items-center justify-center rounded-lg border [border-width:var(--border-width-control)] border-control-border bg-field shadow-field outline-none no-highlight;
 
   /**
    * Transitions
@@ -81,7 +81,7 @@
     .radio [data-slot="radio-content"]:hover &,
     .radio:has([data-slot="radio-content"][data-hovered="true"]) &,
     .radio [data-slot="radio-content"][data-hovered="true"] & {
-      @apply border-field-border-hover;
+      @apply border-control-border-hover;
     }
 
     /* Hover - only when not selected */
@@ -102,6 +102,26 @@
   .radio:has([data-slot="radio-content"][data-pressed="true"]) &,
   .radio [data-slot="radio-content"][data-pressed="true"] & {
     @apply scale-95;
+  }
+
+  /* The border marks an empty circle. A selected or invalid one has its own edge. */
+  .radio[data-selected] &,
+  .radio:has([data-slot="radio-content"][aria-checked="true"]) &,
+  .radio:has(input:checked) &,
+  .radio[data-invalid="true"] &,
+  .radio[aria-invalid="true"] & {
+    border-width: 0;
+  }
+
+  /* Empty: the border replaces the field shadow, whose ring would draw a second edge.
+     `:where()` keeps this as easy to override as the base rule. */
+  :where(
+      .radio:not([data-selected]):not(
+          :has([data-slot="radio-content"][aria-checked="true"], input:checked)
+        ):not([data-invalid="true"]):not([aria-invalid="true"])
+    )
+    & {
+    @apply shadow-none;
   }
 
   /* Selection states */

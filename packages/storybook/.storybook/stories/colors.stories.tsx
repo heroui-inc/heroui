@@ -153,6 +153,8 @@ export const AllColors = () => {
     {name: "Field Focus", variable: "--color-field-focus"},
     {name: "Field Border Hover", variable: "--color-field-border-hover"},
     {name: "Field Border Focus", variable: "--color-field-border-focus"},
+    {name: "Control Border", variable: "--color-control-border"},
+    {name: "Control Border Hover", variable: "--color-control-border-hover"},
   ];
 
   const calculatedInSurfaceColors: ColorItemProps[] = [

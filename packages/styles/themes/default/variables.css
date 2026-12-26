@@ -20,6 +20,7 @@
     /* Border */
     --border-width: 1px;
     --field-border-width: 0px;
+    --control-border-width: 1px;
     --disabled-opacity: 0.5;
 
     /* Ring offset - Used for focus ring */
@@ -148,6 +149,14 @@
       var(--field-border, var(--border)) 74%,
       var(--field-foreground, var(--foreground)) 22%
     );
+
+    /*
+     * Control border: the edge of an empty checkbox or radio, the only thing that
+     * shows it can be ticked. Tuned to stay at 3:1 or more (WCAG 1.4.11) on
+     * `--background`, `--overlay`, and every `--surface` level.
+     */
+    --control-border: color-mix(in oklab, var(--foreground) 55%, transparent);
+    --control-border-hover: color-mix(in oklab, var(--foreground) 70%, transparent);
 
     --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
@@ -289,6 +298,10 @@
       var(--field-border, var(--border)) 74%,
       var(--field-foreground, var(--foreground)) 22%
     );
+
+    /* Lower than light: a light edge on a dark page reaches 3:1 sooner */
+    --control-border: color-mix(in oklab, var(--foreground) 40%, transparent);
+    --control-border-hover: color-mix(in oklab, var(--foreground) 55%, transparent);
 
     --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
