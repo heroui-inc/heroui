@@ -442,9 +442,6 @@ src/themes/arcade/
   --field-border-width: var(--arcade-outline);
   --field-border-hover: var(--arcade-edge);
   --field-border-focus: var(--focus);
-  --control-border: var(--arcade-edge);
-  --control-border-width: var(--arcade-outline);
-  --control-border-hover: var(--arcade-edge);
 
   /* Lines and focus */
   --border: var(--arcade-edge);
@@ -512,9 +509,6 @@ src/themes/arcade/
   --field-border-width: var(--arcade-outline);
   --field-border-hover: var(--arcade-edge);
   --field-border-focus: var(--focus);
-  --control-border: var(--arcade-edge);
-  --control-border-width: var(--arcade-outline);
-  --control-border-hover: var(--arcade-edge);
 
   --border: var(--arcade-edge);
   --separator: oklch(0.985 0.012 95 / 0.14);

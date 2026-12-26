@@ -20,7 +20,6 @@
     /* Border */
     --border-width: 1px;
     --field-border-width: 0px;
-    --control-border-width: 1px;
     --disabled-opacity: 0.5;
 
     /* Ring offset - Used for focus ring */
@@ -150,14 +149,6 @@
       var(--field-foreground, var(--foreground)) 22%
     );
 
-    /*
-     * Control border: the edge of an empty checkbox or radio, the only thing that
-     * shows it can be ticked. Tuned to stay at 3:1 or more (WCAG 1.4.11) on
-     * `--background`, `--overlay`, and every `--surface` level.
-     */
-    --control-border: color-mix(in oklab, var(--foreground) 55%, transparent);
-    --control-border-hover: color-mix(in oklab, var(--foreground) 70%, transparent);
-
     --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
     --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
@@ -168,6 +159,9 @@
      */
     --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
     --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+    /* A stronger step for checkbox and radio: too small to read at the `--fill` step */
+    --fill-secondary: color-mix(in oklab, var(--foreground) 14%, transparent);
+    --fill-secondary-hover: color-mix(in oklab, var(--foreground) 18%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
@@ -299,10 +293,6 @@
       var(--field-foreground, var(--foreground)) 22%
     );
 
-    /* Lower than light: a light edge on a dark page reaches 3:1 sooner */
-    --control-border: color-mix(in oklab, var(--foreground) 40%, transparent);
-    --control-border-hover: color-mix(in oklab, var(--foreground) 55%, transparent);
-
     --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
     --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
@@ -310,6 +300,9 @@
     /* Higher than light: near-black backgrounds swallow small additions */
     --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
     --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+    /* A stronger step for checkbox and radio: too small to read at the `--fill` step */
+    --fill-secondary: color-mix(in oklab, var(--foreground) 20%, transparent);
+    --fill-secondary-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);

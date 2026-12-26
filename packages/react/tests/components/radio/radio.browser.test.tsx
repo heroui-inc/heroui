@@ -7,7 +7,7 @@ import {Label} from "@/components/label";
 import {Radio} from "@/components/radio";
 import {RadioGroup} from "@/components/radio-group";
 
-import {BACKDROPS, NON_TEXT_CONTRAST, borderContrast, hasShadow} from "../../helpers/contrast";
+import {BACKDROPS, SECONDARY_FILL_CONTRAST, fillContrast} from "../../helpers/contrast";
 
 import "@/styles.css";
 
@@ -42,48 +42,29 @@ describe("Radio (browser)", () => {
     await expect.element(radio).toBeChecked();
   });
 
-  describe("control border", () => {
+  describe("secondary fill", () => {
     const control = () => document.querySelector('[data-slot="radio-control"]')!;
 
     for (const theme of ["light", "dark"] as const) {
-      for (const variant of ["primary", "secondary"] as const) {
-        it(`exposes an empty circle at 3:1 on every backdrop (${theme}, ${variant})`, async () => {
-          for (const backdrop of BACKDROPS) {
-            const view = await render(
-              <div
-                data-testid="backdrop"
-                data-theme={theme}
-                style={{background: `var(${backdrop})`}}
-              >
-                {fixture({variant})}
-              </div>,
-            );
+      it(`exposes an empty circle on every backdrop (${theme})`, async () => {
+        for (const backdrop of BACKDROPS) {
+          const view = await render(
+            <div data-testid="backdrop" data-theme={theme} style={{background: `var(${backdrop})`}}>
+              {fixture({variant: "secondary"})}
+            </div>,
+          );
 
-            expect(getComputedStyle(control()).borderTopWidth).toBe("1px");
-            expect(
-              borderContrast(control(), page.getByTestId("backdrop").element()),
-              backdrop,
-            ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST);
+          expect(
+            fillContrast(control(), page.getByTestId("backdrop").element()),
+            backdrop,
+          ).toBeGreaterThanOrEqual(SECONDARY_FILL_CONTRAST[theme]);
 
-            await view.unmount();
-          }
-        });
-      }
+          await view.unmount();
+        }
+      });
     }
 
-    it("renders the field shadow only once the control is filled or invalid", async () => {
-      const view = await render(fixture());
-
-      expect(hasShadow(control())).toBe(false);
-
-      await view.rerender(fixture({value: "basic"}));
-      expect(hasShadow(control())).toBe(true);
-
-      await view.rerender(fixture({isInvalid: true}));
-      expect(hasShadow(control())).toBe(true);
-    });
-
-    it("supports a stronger border on hover", async () => {
+    it("supports a stronger fill on hover, painted once", async () => {
       await render(
         <div data-testid="backdrop" style={{background: "var(--surface)", padding: 40}}>
           {fixture({variant: "secondary"})}
@@ -91,21 +72,16 @@ describe("Radio (browser)", () => {
       );
 
       const backdrop = page.getByTestId("backdrop").element();
-      const resting = borderContrast(control(), backdrop);
+      const indicator = document.querySelector('[data-slot="radio-indicator"]')!;
+      const indicatorFill = () => getComputedStyle(indicator, "::before").backgroundColor;
+      const resting = fillContrast(control(), backdrop);
+
+      // The indicator covers the control, so a translucent fill on both would stack.
+      expect(indicatorFill()).toBe("rgba(0, 0, 0, 0)");
 
       await userEvent.hover(page.getByText("Basic"));
-      await expect.poll(() => borderContrast(control(), backdrop)).toBeGreaterThan(resting);
+      await expect.poll(() => fillContrast(control(), backdrop)).toBeGreaterThan(resting);
+      await expect.poll(indicatorFill).toBe("rgba(0, 0, 0, 0)");
     });
-
-    for (const [name, props] of [
-      ["selected", {value: "basic"}],
-      ["invalid", {isInvalid: true}],
-    ] as const) {
-      it(`supports dropping the border when ${name}`, async () => {
-        await render(fixture({...props, variant: "secondary"}));
-
-        expect(getComputedStyle(control()).borderTopWidth).toBe("0px");
-      });
-    }
   });
 });

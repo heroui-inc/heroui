@@ -54,7 +54,6 @@
   --color-field-border: var(--field-border, var(--border));
   --radius-field: var(--field-radius, calc(var(--radius) * 1.5));
   --border-width-field: var(--field-border-width, var(--border-width));
-  --border-width-control: var(--control-border-width, var(--border-width));
 
   /* Color Tokens */
   --color-background-secondary: var(--background-secondary);
@@ -72,10 +71,6 @@
   --color-field-border-hover: var(--field-border-hover);
   --color-field-border-focus: var(--field-border-focus);
 
-  /* Control Colors (checkbox, radio) */
-  --color-control-border: var(--control-border, var(--border));
-  --color-control-border-hover: var(--control-border-hover, var(--control-border, var(--border)));
-
   /* Soft Colors */
   --color-default-soft: var(--default-soft);
   --color-default-soft-foreground: var(--default-soft-foreground);
@@ -84,6 +79,8 @@
   /* Fill Colors */
   --color-fill: var(--fill);
   --color-fill-hover: var(--fill-hover);
+  --color-fill-secondary: var(--fill-secondary);
+  --color-fill-secondary-hover: var(--fill-secondary-hover);
 
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-foreground: var(--accent-soft-foreground);

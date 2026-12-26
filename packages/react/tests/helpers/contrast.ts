@@ -1,5 +1,8 @@
-/** WCAG 2.2 SC 1.4.11: minimum contrast for the parts that identify a control. */
-export const NON_TEXT_CONTRAST = 3;
+/**
+ * Lowest contrast an empty secondary control may have against its backdrop. The look is
+ * deliberately quiet, so this guards visibility and is below the 3:1 of WCAG 1.4.11.
+ */
+export const SECONDARY_FILL_CONTRAST = {dark: 1.6, light: 1.3} as const;
 
 /** Every background the default theme puts a control on. */
 export const BACKDROPS = [
@@ -9,10 +12,6 @@ export const BACKDROPS = [
   "--surface-tertiary",
   "--overlay",
 ] as const;
-
-/** Whether an element draws any visible shadow; Tailwind leaves transparent layers behind. */
-export const hasShadow = (element: Element) =>
-  /rgb|lab|lch|color/.test(getComputedStyle(element).boxShadow.replaceAll("rgba(0, 0, 0, 0)", ""));
 
 /** Paint colors on top of each other and read back the resulting sRGB pixel. */
 const flatten = (...layers: string[]) => {
@@ -38,16 +37,12 @@ const luminance = (rgb: number[]) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-/**
- * Contrast between a control's border and the backdrop around it. The border is
- * translucent and paints over the control's own fill, so all three are composited.
- */
-export const borderContrast = (control: Element, backdrop: Element) => {
-  const {backgroundColor, borderTopColor} = getComputedStyle(control);
+/** Contrast between a control's own fill, which may be translucent, and its backdrop. */
+export const fillContrast = (control: Element, backdrop: Element) => {
   const behind = getComputedStyle(backdrop).backgroundColor;
 
-  const edge = luminance(flatten(behind, backgroundColor, borderTopColor));
+  const fill = luminance(flatten(behind, getComputedStyle(control).backgroundColor));
   const base = luminance(flatten(behind));
 
-  return (Math.max(edge, base) + 0.05) / (Math.min(edge, base) + 0.05);
+  return (Math.max(fill, base) + 0.05) / (Math.min(fill, base) + 0.05);
 };

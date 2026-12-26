@@ -158,15 +158,18 @@
   content: none;
 }
 
-/* Selection checkbox in the header. Row checkboxes sit on `surface` and use a fill a
-   step toward the foreground (`--default`); the header sits on `surface-secondary`,
-   where neither `bg-field` (sunken in dark) nor `--default` (invisible in light)
-   reads the same way. Tint the header's own background by the same step so it
-   matches the rows in both themes, whichever checkbox variant is used. */
+/* Selection checkbox in the header. Row checkboxes sit on `surface`; the header
+   sits on `surface-secondary`, where `bg-field` looks sunken in dark. Tint the header's
+   own background a step toward the foreground instead. */
 .table__column .checkbox__control {
   --checkbox-control-bg: color-mix(in oklab, var(--surface-secondary) 92%, var(--foreground) 8%);
   @apply shadow-none;
   background-color: var(--checkbox-control-bg);
+}
+
+/* The secondary fill is translucent, so it already matches the rows on both backgrounds */
+.table__column .checkbox--secondary .checkbox__control {
+  --checkbox-control-bg: var(--fill-secondary);
 }
 
 /* --------------------------------------------------------------------------
