@@ -7,7 +7,7 @@ import type {ComponentPropsWithRef, ReactNode} from "react";
 import type {DateValue} from "react-aria-components/Calendar";
 
 import {dateRangePickerVariants} from "@heroui/styles";
-import React, {createContext, use, useEffect, useRef} from "react";
+import React, {createContext, use, useRef} from "react";
 import {mergeRefs} from "react-aria/mergeRefs";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
 import {
@@ -22,6 +22,7 @@ import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {usePopoverExitHold} from "../../utils/use-popover-exit-hold";
+import {useTriggerFocusRestoration} from "../../utils/use-trigger-focus-restoration";
 import {IconCalendar} from "../icons";
 import {SurfaceContext} from "../surface";
 
@@ -46,42 +47,19 @@ interface DateRangePickerRootProps<T extends DateValue>
 const DateRangePickerRoot = <T extends DateValue>({
   children,
   className,
+  defaultOpen,
+  isOpen,
   onOpenChange,
   ...props
 }: DateRangePickerRootProps<T>) => {
   const slots = React.useMemo(() => dateRangePickerVariants(), []);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const [isOpen, setIsOpen] = React.useState(false);
-  const shouldRestoreFocusToTriggerRef = useRef(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleGlobalKeyDown = (event: KeyboardEvent) => {
-      if (!event.metaKey && !event.ctrlKey && !event.altKey) {
-        shouldRestoreFocusToTriggerRef.current = true;
-      }
-    };
-
-    window.addEventListener("keydown", handleGlobalKeyDown, true);
-
-    return () => {
-      window.removeEventListener("keydown", handleGlobalKeyDown, true);
-    };
-  }, [isOpen]);
-
-  const handleOpenChange = (nextIsOpen: boolean) => {
-    setIsOpen(nextIsOpen);
-
-    if (!nextIsOpen && shouldRestoreFocusToTriggerRef.current) {
-      window.requestAnimationFrame(() => {
-        triggerRef.current?.focus();
-      });
-    }
-
-    shouldRestoreFocusToTriggerRef.current = false;
-    onOpenChange?.(nextIsOpen);
-  };
+  const handleOpenChange = useTriggerFocusRestoration({
+    defaultOpen,
+    isOpen,
+    onOpenChange,
+    triggerRef,
+  });
 
   const contextValue = React.useMemo(() => ({slots, triggerRef}), [slots, triggerRef]);
 
@@ -92,6 +70,8 @@ const DateRangePickerRoot = <T extends DateValue>({
         data-slot="date-range-picker"
         {...props}
         className={useResolvedClassName(className, slots?.base())}
+        defaultOpen={defaultOpen}
+        isOpen={isOpen}
         onOpenChange={handleOpenChange}
       >
         {children}
