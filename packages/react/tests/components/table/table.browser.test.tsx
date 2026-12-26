@@ -48,19 +48,25 @@ const fieldOf = (name: string) =>
 const controlOf = (name: string) =>
   fieldOf(name).querySelector<HTMLElement>('[data-slot="checkbox-control"]')!;
 
-/** Running CSS transitions on a checkbox field, its descendants, and their pseudo-elements. */
-const transitionsIn = (field: Element) =>
-  field
-    .getAnimations({subtree: true})
-    .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
-    .map((transition) => {
-      const effect = transition.effect as KeyframeEffect;
+/** Record every CSS transition that starts on a field, its descendants, or their pseudo-elements. */
+const recordTransitions = (field: Element) => {
+  const started: {property: string; target: string}[] = [];
 
-      return {
-        property: transition.transitionProperty,
-        target: `${(effect.target as Element).getAttribute("data-slot")}${effect.pseudoElement ?? ""}`,
-      };
+  field.addEventListener("transitionrun", (event) => {
+    const {propertyName, pseudoElement, target} = event as TransitionEvent;
+
+    started.push({
+      property: propertyName,
+      target: `${(target as Element).getAttribute("data-slot")}${pseudoElement}`,
     });
+  });
+
+  return started;
+};
+
+/** Wait until nothing is animating on a field, its descendants, or their pseudo-elements. */
+const settled = (field: Element) =>
+  expect.poll(() => field.getAnimations({subtree: true}).length).toBe(0);
 
 describe("Table (browser)", () => {
   describe("select-all checkbox", () => {
@@ -75,13 +81,18 @@ describe("Table (browser)", () => {
       await userEvent.click(controlOf("Select Kate"));
       expect(header).toHaveAttribute("data-indeterminate", "true");
 
+      // The pointer may have started on the header, whose hover color is still fading back.
+      await settled(header);
+      const transitions = recordTransitions(header);
+
       await userEvent.click(controlOf("Select Kate"));
       expect(header).not.toHaveAttribute("data-indeterminate");
 
-      const transitions = transitionsIn(header);
-
+      await expect
+        .poll(() => transitions)
+        .toContainEqual({property: "opacity", target: "checkbox-control::before"});
+      await settled(header);
       expect(transitions.filter(({property}) => property === "background-color")).toEqual([]);
-      expect(transitions).toContainEqual({property: "opacity", target: "checkbox-control::before"});
     });
   });
 });
