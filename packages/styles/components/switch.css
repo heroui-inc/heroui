@@ -2,9 +2,6 @@
 .switch {
   @apply flex flex-col items-start gap-1 no-highlight;
 
-  /* Cursor */
-  cursor: var(--cursor-interactive);
-
   /* Default tokens for switch control states */
   --switch-control-bg: var(--default);
   --switch-control-bg-hover: color-mix(in oklab, var(--switch-control-bg), transparent 20%);
@@ -144,7 +141,9 @@
 
 /* Switch content — the clickable label (control + label text) */
 .switch__content {
-  @apply relative inline-flex cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+  @apply relative inline-flex items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+
+  cursor: var(--cursor-interactive);
 }
 
 /* Size-specific control dimensions */
