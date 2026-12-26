@@ -76,7 +76,12 @@ interface ColorSwatchPickerItemProps extends ComponentPropsWithRef<
   typeof ColorSwatchPickerItemPrimitive
 > {}
 
-const ColorSwatchPickerItem = ({children, className, ...props}: ColorSwatchPickerItemProps) => {
+const ColorSwatchPickerItem = ({
+  children,
+  className,
+  style,
+  ...props
+}: ColorSwatchPickerItemProps) => {
   const {slots} = use(ColorSwatchPickerContext);
 
   return (
@@ -84,11 +89,14 @@ const ColorSwatchPickerItem = ({children, className, ...props}: ColorSwatchPicke
       data-slot="color-swatch-picker-item"
       {...props}
       className={useResolvedClassName(className, slots?.item())}
-      style={(renderProps) =>
-        ({
+      style={(renderProps) => {
+        const userStyle = typeof style === "function" ? style(renderProps) : style;
+
+        return {
           "--color-swatch-current": renderProps.color.toString("css"),
-        }) as CSSProperties
-      }
+          ...userStyle,
+        } as CSSProperties;
+      }}
     >
       {(renderProps) => (
         <ColorSwatchPickerItemContext value={{state: renderProps}}>
