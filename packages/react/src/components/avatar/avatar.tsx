@@ -156,7 +156,8 @@ const AvatarFallback = ({asChild, className, color, delayMs, ...props}: AvatarFa
     return () => window.clearTimeout(timerId);
   }, [delayMs]);
 
-  if (!canRender || imageLoadingStatus === "loaded") return null;
+  if (delayMs !== undefined && !canRender) return null;
+  if (imageLoadingStatus === "loaded") return null;
 
   const Component = asChild ? Slot : "span";
 
