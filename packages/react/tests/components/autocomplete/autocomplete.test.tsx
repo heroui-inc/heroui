@@ -27,6 +27,7 @@ const AutocompleteExample = (props: {
   defaultValue?: Key;
   onChange?: (key: Key | null) => void;
   onClear?: () => void;
+  popoverStyle?: React.ComponentProps<typeof Autocomplete.Popover>["style"];
   withClearButton?: boolean;
   indicatorChildren?: ReactNode;
   indicatorClassName?: string;
@@ -55,7 +56,7 @@ const AutocompleteExample = (props: {
           {props.indicatorChildren}
         </Autocomplete.Indicator>
       </Autocomplete.Trigger>
-      <Autocomplete.Popover>
+      <Autocomplete.Popover style={props.popoverStyle}>
         <Autocomplete.Filter filter={contains}>
           <SearchField autoFocus aria-label="Search animals" name="search" variant="secondary">
             <SearchField.Group>
@@ -257,6 +258,37 @@ describe("Autocomplete", () => {
       // next press is swallowed dismissing the popover instead of removing a tag.
       expect(screen.queryByRole("listbox")).toBeNull();
       expect(document.querySelector('[data-slot="autocomplete-popover"]')).toBeNull();
+    });
+  });
+
+  describe("popover style prop merging", () => {
+    it("merges an object style prop while preserving --trigger-width", () => {
+      render(<AutocompleteExample defaultOpen popoverStyle={{borderColor: "rgb(37, 99, 235)"}} />);
+
+      const popover = document.querySelector<HTMLElement>('[data-slot="autocomplete-popover"]')!;
+
+      expect(popover).not.toBeNull();
+      expect(popover.style.borderColor).toBe("rgb(37, 99, 235)");
+      expect(popover.style.getPropertyValue("--trigger-width")).toBe("0px");
+    });
+
+    it("merges a function style prop receiving render props while preserving --trigger-width", () => {
+      const styleFn = vi.fn((renderProps) => ({
+        borderColor: renderProps.placement ? "rgb(16, 185, 129)" : "rgb(37, 99, 235)",
+      }));
+
+      render(<AutocompleteExample defaultOpen popoverStyle={styleFn} />);
+
+      const popover = document.querySelector<HTMLElement>('[data-slot="autocomplete-popover"]')!;
+
+      expect(popover).not.toBeNull();
+      expect(styleFn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          placement: "bottom",
+        }),
+      );
+      expect(popover.style.borderColor).toBe("rgb(16, 185, 129)");
+      expect(popover.style.getPropertyValue("--trigger-width")).toBe("0px");
     });
   });
 });
