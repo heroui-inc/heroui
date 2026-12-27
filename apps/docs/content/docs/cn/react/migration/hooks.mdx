@@ -144,9 +144,9 @@ export default function App() {
   const state = useOverlayState();
 
   return (
-    <Modal>
+    <Modal isOpen={state.isOpen} onOpenChange={state.setOpen}>
       <Button onPress={state.open}>Open Modal</Button>
-      <Modal.Backdrop isOpen={state.isOpen} onOpenChange={state.setOpen}>
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             {({close}) => (
@@ -250,9 +250,9 @@ export default function App() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Modal>
+    <Modal isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button onPress={() => setIsOpen(true)}>Open</Button>
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             {/* content */}
