@@ -17,15 +17,22 @@ type WebMCPModelContext = {
     options?: {signal?: AbortSignal},
   ) => (() => void) | void;
   provideTools?: (tools: WebMCPTool[], options?: {signal?: AbortSignal}) => (() => void) | void;
-  registerTool?: (tool: WebMCPTool) => void;
+  registerTool?: (tool: WebMCPTool, options?: {signal?: AbortSignal}) => void;
   unregisterTool?: (name: string) => void;
 };
 
 declare global {
+  interface Document {
+    modelContext?: WebMCPModelContext;
+  }
   interface Navigator {
     modelContext?: WebMCPModelContext;
   }
 }
+
+// Chrome exposes WebMCP on `document.modelContext`; earlier previews and polyfills used `navigator`.
+const getModelContext = (): WebMCPModelContext | undefined =>
+  document.modelContext ?? navigator.modelContext;
 
 const tools: WebMCPTool[] = docsToolDefinitions.map(({description, execute, name, parameters}) => ({
   description,
@@ -42,6 +49,7 @@ export function WebMCPProvider() {
     const abortController = new AbortController();
     const registeredTools: string[] = [];
     let cleanup: (() => void) | void;
+    let registeredOn: WebMCPModelContext | undefined;
     let didRegister = false;
     let didWarn = false;
     let intervalId: ReturnType<typeof setInterval> | undefined;
@@ -66,8 +74,10 @@ export function WebMCPProvider() {
         }
 
         if (typeof modelContext.registerTool === "function") {
+          // Aborting the signal removes the tools; Chrome has no unregisterTool.
+          registeredOn = modelContext;
           for (const tool of tools) {
-            modelContext.registerTool(tool);
+            modelContext.registerTool(tool, {signal: abortController.signal});
             registeredTools.push(tool.name);
           }
 
@@ -85,9 +95,9 @@ export function WebMCPProvider() {
       return false;
     };
 
-    if (!registerTools(navigator.modelContext)) {
+    if (!registerTools(getModelContext())) {
       intervalId = setInterval(() => {
-        if (registerTools(navigator.modelContext) && intervalId) {
+        if (registerTools(getModelContext()) && intervalId) {
           clearInterval(intervalId);
           intervalId = undefined;
         }
@@ -108,11 +118,14 @@ export function WebMCPProvider() {
       if (timeoutId) clearTimeout(timeoutId);
       if (typeof cleanup === "function") cleanup();
 
-      const modelContext = navigator.modelContext;
-
-      if (typeof modelContext?.unregisterTool === "function") {
+      // Polyfills that ignore the signal still need unregisterTool.
+      if (typeof registeredOn?.unregisterTool === "function") {
         for (const toolName of registeredTools) {
-          modelContext.unregisterTool(toolName);
+          try {
+            registeredOn.unregisterTool(toolName);
+          } catch {
+            // Already removed by the abort above.
+          }
         }
       }
     };
