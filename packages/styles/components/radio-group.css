@@ -23,8 +23,8 @@
   @apply shadow-none;
   background-color: var(--radio-control-bg);
 
-  --radio-control-bg: var(--default);
-  --radio-control-bg-hover: var(--default-hover);
+  --radio-control-bg: var(--fill-secondary);
+  --radio-control-bg-hover: var(--fill-secondary-hover);
 
   /* Hover state */
   .radio:has([data-slot="radio-content"][data-hovered="true"]) &,
@@ -32,18 +32,21 @@
     @apply border-field-border-hover;
   }
 
-  /* Default indicator color (unselected) */
+  /* The indicator covers the control while unselected. The fill is translucent, so only
+     the control paints it: painting both would stack into a darker color. */
   .radio:not([data-selected]):not(:has(input:checked)) & .radio__indicator:empty::before {
-    background-color: var(--radio-control-bg);
+    background-color: transparent;
   }
 
-  /* Hover indicator color (unselected) */
+  /* Hover fill (unselected) */
   .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(
       :has(input:checked)
     )
     & {
+    background-color: var(--radio-control-bg-hover);
+
     .radio__indicator:empty::before {
-      background-color: var(--radio-control-bg-hover);
+      background-color: transparent;
     }
   }
 }

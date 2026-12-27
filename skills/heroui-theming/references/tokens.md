@@ -213,6 +213,7 @@ Derived with `color-mix()` from the tokens above, inside the light and dark bloc
 | `--danger-soft`                                                          | `--danger` at 15% over transparent                                               | `bg-danger-soft`               |
 | `--default-soft`                                                         | `--default` at 50% over transparent                                              | `bg-default-soft`              |
 | `--fill` / `--fill-hover`                                                | `--foreground` at 4.5% / 7% (light), 9% / 12% (dark) over transparent | `bg-fill`, `bg-fill-hover` |
+| `--fill-secondary` / `--fill-secondary-hover` | `--foreground` at 14% / 18% (light), 20% / 25% (dark) over transparent; secondary checkbox and radio | `bg-fill-secondary`, `bg-fill-secondary-hover` |
 | `--*-soft-hover`                                                         | same color, a step more opaque (20% light / 16% dark; default 60%)               | `bg-accent-soft-hover`…        |
 | `--*-soft-foreground`                                                    | color mixed toward `--foreground` for contrast (default: `--default-foreground`) | `text-accent-soft-foreground`… |
 | `--field-hover`                                                          | 90% `--field-background` + 2% `--field-foreground`                               | `bg-field-hover`               |
