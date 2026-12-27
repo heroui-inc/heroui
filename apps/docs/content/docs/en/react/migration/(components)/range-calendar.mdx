@@ -240,7 +240,7 @@ export default function App() {
       </RangeCalendar.Grid>
       <RangeCalendar.YearPickerGrid>
         <RangeCalendar.YearPickerGridBody>
-          {(year) => <RangeCalendar.YearPickerCell date={year} />}
+          {({year}) => <RangeCalendar.YearPickerCell year={year} />}
         </RangeCalendar.YearPickerGridBody>
       </RangeCalendar.YearPickerGrid>
     </RangeCalendar>
@@ -310,7 +310,7 @@ export default function App() {
   <Tab value="v3">
     ```tsx
     import { isWeekend } from "@internationalized/date";
-    import { useLocale } from "@react-aria/i18n";
+    import { useLocale } from "react-aria-components";
 
     const { locale } = useLocale();
 

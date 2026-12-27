@@ -205,9 +205,9 @@ export default function App() {
     ```tsx
     import { useState } from "react";
     import { DatePicker, DateField, Calendar, Label } from "@heroui/react";
-    import { parseDate } from "@internationalized/date";
+    import { parseDate, type DateValue } from "@internationalized/date";
 
-    const [value, setValue] = useState(parseDate("2024-03-07"));
+    const [value, setValue] = useState<DateValue | null>(parseDate("2024-03-07"));
 
     <DatePicker value={value} onChange={setValue}>
       <Label>Date</Label>
@@ -373,7 +373,7 @@ export default function App() {
           </Calendar.Grid>
           <Calendar.YearPickerGrid>
             <Calendar.YearPickerGridBody>
-              {(year) => <Calendar.YearPickerCell date={year} />}
+              {({year}) => <Calendar.YearPickerCell year={year} />}
             </Calendar.YearPickerGridBody>
           </Calendar.YearPickerGrid>
         </Calendar>

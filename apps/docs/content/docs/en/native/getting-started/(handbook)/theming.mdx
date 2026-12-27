@@ -444,19 +444,19 @@ We use Tailwind's `@theme` directive to automatically create calculated variable
 
   /* Soft Colors */
   --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
-  --color-accent-soft-foreground: var(--accent);
+  --color-accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 20%);
   --color-accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
 
   --color-danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
-  --color-danger-soft-foreground: var(--danger);
+  --color-danger-soft-foreground: color-mix(in oklab, var(--danger) 80%, var(--foreground) 20%);
   --color-danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
 
   --color-warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
-  --color-warning-soft-foreground: var(--warning);
+  --color-warning-soft-foreground: color-mix(in oklab, var(--warning) 65%, var(--foreground) 35%);
   --color-warning-soft-hover: color-mix(in oklab, var(--warning) 20%, transparent);
 
   --color-success-soft: color-mix(in oklab, var(--success) 15%, transparent);
-  --color-success-soft-foreground: var(--success);
+  --color-success-soft-foreground: color-mix(in oklab, var(--success) 70%, var(--foreground) 30%);
   --color-success-soft-hover: color-mix(in oklab, var(--success) 20%, transparent);
 
   /* Separator Colors - Levels */

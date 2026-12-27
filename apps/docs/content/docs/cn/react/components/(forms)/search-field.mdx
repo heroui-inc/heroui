@@ -218,7 +218,6 @@ SearchField 继承 React Aria [SearchField](https://react-spectrum.adobe.com/rea
 | `isInvalid` | `boolean` | - | 当前值是否无效。 |
 | `validate` | `(value: string) => ValidationError \| true \| null \| undefined` | - | 自定义校验函数。 |
 | `validationBehavior` | `'native' \| 'aria'` | `'native'` | 使用原生 HTML 表单校验或 ARIA 属性。 |
-| `validationErrors` | `string[]` | - | 服务端校验错误。 |
 
 #### State Props
 
@@ -293,7 +292,6 @@ SearchField.Input 继承 React Aria [Input](https://react-spectrum.adobe.com/rea
 | Prop | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `className` | `string` | - | 用于样式的 CSS 类。 |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | 输入的视觉变体。`primary` 为默认带阴影样式。`secondary` 为低强调、无阴影变体，适合用在 surface 上。 |
 | `placeholder` | `string` | - | 输入为空时显示的占位符文本。 |
 | `type` | `string` | `"search"` | 输入类型（会自动设置为 `"search"`）。 |
 
@@ -326,10 +324,7 @@ SearchField.ClearButton 继承 React Aria [Button](https://react-spectrum.adobe.
 | `isInvalid` | `boolean` | 字段当前是否无效。 |
 | `isReadOnly` | `boolean` | 字段是否只读。 |
 | `isRequired` | `boolean` | 字段是否必填。 |
-| `isFocused` | `boolean` | 字段是否聚焦（已弃用，请使用 `isFocusWithin`）。 |
-| `isFocusWithin` | `boolean` | 是否有任意子元素聚焦。 |
-| `isFocusVisible` | `boolean` | 是否为可见焦点（键盘导航）。 |
-| `value` | `string` | 当前值。 |
+| `state` | `SearchFieldState` | 字段状态，包含当前的 `value`。 |
 | `isEmpty` | `boolean` | 字段是否为空。 |
 
 ## 相关组件

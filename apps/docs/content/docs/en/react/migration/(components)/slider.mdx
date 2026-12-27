@@ -61,9 +61,9 @@ export default function App() {
 | `color` | - | Removed (use Tailwind CSS) |
 | `radius` | - | Removed (use Tailwind CSS) |
 | `classNames` | - | Use `className` props on individual components |
-| `showSteps` | - | Not yet supported |
+| `showSteps` | `Slider.Steps` | Add inside `Slider.Track` |
 | `showTooltip` | - | Not yet supported |
-| `marks` | - | Not yet supported (see `Slider.Marks`) |
+| `marks` | `Slider.Marks`, `Slider.Mark` | Add after `Slider.Track`, with one `Slider.Mark` per value |
 | `startContent` | - | Customize track wrapper directly |
 | `endContent` | - | Customize track wrapper directly |
 | `hideValue` | - | Omit `Slider.Output` |
@@ -246,7 +246,7 @@ For range sliders, use a render prop in `Slider.Track`:
 2. **Label Handling**: `label` prop removed - use `Label` component
 3. **Styling Props Removed**: `size`, `color`, `radius` - use Tailwind CSS
 4. **ClassNames Removed**: Use `className` props on individual components
-5. **Feature Props Removed**: `showSteps`, `showTooltip`, `marks`, `startContent`, `endContent` - not yet supported or customize manually
+5. **Feature Props Removed**: `showSteps` → `Slider.Steps`, `marks` → `Slider.Marks`; `showTooltip` is not yet supported; customize `startContent` and `endContent` manually
 6. **Render Props Removed**: `renderThumb`, `renderLabel`, `renderValue` - use render props on components
 7. **Visibility Props Removed**: `hideValue`, `hideThumb` - omit components instead
 8. **Range Sliders**: Must map over thumbs in `Slider.Track` render prop

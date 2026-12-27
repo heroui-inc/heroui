@@ -42,8 +42,8 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
     hoverCssValue: "color-mix(in oklab, var(--accent) 20%, transparent)",
     hoverTooltip: "--color-accent-soft-hover:\n  color-mix(\n    in oklab,\n    var(--accent) 20%,\n    transparent\n  )",
     foregroundVariable: "--accent",
-    foregroundCssValue: "var(--accent)",
-    foregroundTooltip: "--color-accent-soft-foreground: var(--accent)",
+    foregroundCssValue: "var(--accent-soft-foreground)",
+    foregroundTooltip: "--accent-soft-foreground:\n  light: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%)\n  dark: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%)",
   }}
 />
 
@@ -83,8 +83,8 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
     hoverCssValue: "color-mix(in oklab, var(--success) 20%, transparent)",
     hoverTooltip: "--color-success-soft-hover:\n  color-mix(\n    in oklab,\n    var(--success) 20%,\n    transparent\n  )",
     foregroundVariable: "--success",
-    foregroundCssValue: "var(--success)",
-    foregroundTooltip: "--color-success-soft-foreground: var(--success)",
+    foregroundCssValue: "var(--success-soft-foreground)",
+    foregroundTooltip: "--success-soft-foreground:\n  light: color-mix(in oklab, var(--success) 80%, var(--foreground) 60%)\n  dark: color-mix(in oklab, var(--success) 80%, var(--foreground) 30%)",
   }}
 />
 
@@ -109,8 +109,8 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
     hoverCssValue: "color-mix(in oklab, var(--warning) 20%, transparent)",
     hoverTooltip: "--color-warning-soft-hover:\n  color-mix(\n    in oklab,\n    var(--warning) 20%,\n    transparent\n  )",
     foregroundVariable: "--warning",
-    foregroundCssValue: "var(--warning)",
-    foregroundTooltip: "--color-warning-soft-foreground: var(--warning)",
+    foregroundCssValue: "var(--warning-soft-foreground)",
+    foregroundTooltip: "--warning-soft-foreground:\n  light: color-mix(in oklab, var(--warning) 80%, var(--foreground) 70%)\n  dark: color-mix(in oklab, var(--warning) 80%, var(--foreground) 30%)",
   }}
 />
 
@@ -135,8 +135,8 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
     hoverCssValue: "color-mix(in oklab, var(--danger) 20%, transparent)",
     hoverTooltip: "--color-danger-soft-hover:\n  color-mix(\n    in oklab,\n    var(--danger) 20%,\n    transparent\n  )",
     foregroundVariable: "--danger",
-    foregroundCssValue: "var(--danger)",
-    foregroundTooltip: "--color-danger-soft-foreground: var(--danger)",
+    foregroundCssValue: "var(--danger-soft-foreground)",
+    foregroundTooltip: "--danger-soft-foreground:\n  light: color-mix(in oklab, var(--danger) 70%, var(--foreground) 40%)\n  dark: color-mix(in oklab, var(--danger) 80%, var(--foreground) 30%)",
   }}
 />
 
@@ -350,15 +350,30 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --surface: var(--white);
       --surface-foreground: var(--foreground);
 
+      --surface-secondary: oklch(0.9524 0.0013 286.37);
+      --surface-secondary-foreground: var(--foreground);
+
+      --surface-tertiary: oklch(0.9373 0.0013 286.37);
+      --surface-tertiary-foreground: var(--foreground);
+
       /* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单） */
       --overlay: var(--white);
       --overlay-foreground: var(--foreground);
 
       --muted: oklch(0.5517 0.0138 285.94);
-      --scrollbar: oklch(87.1% 0.006 286.286);
+      --scrollbar: var(--scrollbar-thumb);
+      --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+      --scrollbar-track: transparent;
+      --scrollbar-gutter: auto;
+      --scrollbar-width: thin;
+      --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
       --default: oklch(94% 0.001 286.375);
       --default-foreground: var(--eclipse);
+
+      /* 填充：用于标签页轨道与次要表单字段 */
+      --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
 
       --accent: oklch(0.6204 0.195 253.83);
       --accent-foreground: var(--snow);
@@ -384,7 +399,7 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --segment-foreground: var(--eclipse);
 
       /* 杂项颜色 */
-      --border: oklch(92% 0.004 286.32);
+      --border: oklch(90% 0.004 286.32);
       --separator: oklch(92% 0.004 286.32);
       --focus: var(--accent);
       --link: var(--foreground);
@@ -395,7 +410,7 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       /* 阴影 */
       --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* 遮罩层阴影 */
-      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
+      --overlay-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03), 0 14px 28px 0 rgba(0, 0, 0, 0.08);
       --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* 骨架屏全局默认动画 */
       --skeleton-animation: shimmer; /* shimmer, pulse, none */
@@ -418,18 +433,33 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --surface: oklch(0.2103 0.0059 285.89);
       --surface-foreground: var(--foreground);
 
-      /* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单），略浅于表面以提高对比度 */
-      --overlay: oklch(0.22 0.0059 285.89); /* 比表面色略浅，便于在深色模式下辨识 */
+      --surface-secondary: oklch(0.257 0.0037 286.14);
+      --surface-secondary-foreground: var(--foreground);
+
+      --surface-tertiary: oklch(0.2721 0.0024 247.91);
+      --surface-tertiary-foreground: var(--foreground);
+
+      /* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单） */
+      --overlay: oklch(0.2103 0.0059 285.89);
       --overlay-foreground: var(--foreground);
 
       --muted: oklch(70.5% 0.015 286.067);
-      --scrollbar: oklch(70.5% 0.015 286.067);
+      --scrollbar: var(--scrollbar-thumb);
+      --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+      --scrollbar-track: transparent;
+      --scrollbar-gutter: auto;
+      --scrollbar-width: thin;
+      --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
       --default: oklch(27.4% 0.006 286.033);
       --default-foreground: var(--snow);
 
+      /* 填充：用于标签页轨道与次要表单字段 */
+      --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+
       /* 表单字段默认值 - 颜色（仅列出与浅色主题不同的项） */
-      --field-background: var(--default);
+      --field-background: oklch(0.2103 0.0059 285.89);
       --field-foreground: var(--foreground);
 
       /* 状态色 */
@@ -444,8 +474,8 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --segment-foreground: var(--foreground);
 
       /* 杂项颜色 */
-      --border: oklch(22% 0.006 286.033);
-      --separator: oklch(22% 0.006 286.033);
+      --border: oklch(28% 0.006 286.033);
+      --separator: oklch(25% 0.006 286.033);
       --focus: var(--accent);
       --link: var(--foreground);
 
@@ -454,7 +484,7 @@ HeroUI 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
 
       /* 阴影 */
       --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-      --overlay-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
       --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }

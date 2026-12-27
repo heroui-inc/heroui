@@ -308,9 +308,7 @@ const todayDate = today(getLocalTimeZone());
 | `isInvalid` | `boolean` | 字段当前是否无效。 |
 | `isReadOnly` | `boolean` | 字段是否只读。 |
 | `isRequired` | `boolean` | 字段是否必填。 |
-| `isFocused` | `boolean` | 字段是否聚焦。 |
-| `isFocusWithin` | `boolean` | 是否有子元素聚焦。 |
-| `isFocusVisible` | `boolean` | 焦点是否可见（键盘导航）。 |
+| `state` | `DateFieldState` | 字段状态，包含当前的 `value`。 |
 
 ### DateField.Group
 
@@ -329,7 +327,6 @@ DateField.Input 继承 React Aria `DateInput` 的全部 props，并额外支持�
 | Prop | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `className` | `string` | - | 与组件样式合并的 Tailwind CSS 类。 |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | 输入的视觉变体。`primary` 为默认带阴影样式；`secondary` 为低强调、无阴影，适合用于 Surface。 |
 
 `DateField.Input` 接受渲染函数作为子节点，函数参数为日期段位；每个段位对应日期的一部分（年、月、日等）。
 
