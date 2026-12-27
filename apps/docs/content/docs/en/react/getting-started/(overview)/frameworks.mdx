@@ -254,10 +254,10 @@ export default function Index() {
     This is the only option where Tailwind utility classes work alongside HeroUI classes.
   </Tab>
   <Tab value="Prebuilt CSS">
-    Import the compiled stylesheet from your entry file. No Tailwind build required:
+    Import the compiled stylesheet from your entry file. No Tailwind build required. The file isn't in the package's `exports`, so import it by path, relative to your entry file (here `src/main.ts`):
 
     ```ts
-    import "@heroui/styles/dist/heroui.min.css";
+    import "../node_modules/@heroui/styles/dist/heroui.min.css";
     ```
   </Tab>
   <Tab value="CDN">
