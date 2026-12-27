@@ -21,7 +21,7 @@ import { Kbd } from "@heroui/react";
 
 export default () => (
   <Kbd>
-    <Kbd.Abbr title="Command">⌘</Kbd.Abbr>
+    <Kbd.Abbr keyValue="command" />
     <Kbd.Content>K</Kbd.Content>
   </Kbd>
 );
@@ -114,18 +114,18 @@ Kbd 组件使用以下 CSS 类（[查看源码样式](https://github.com/heroui-
 
 | Prop        | 类型     | 默认值 | 描述                                                                                                                               |
 | ----------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`     | `string` | -       | 无障碍 title 属性（如 ⌘ 对应 "Command"）                                                                               |
-| `children`  | `React.ReactNode` | -       | 要显示的符号或文本（如 ⌘、⌥、⇧）                                                                                          |
+| `keyValue`  | `KbdKey` | -       | 必填。要显示符号的按键（如 `command` 显示 ⌘），见[按键值](#按键值)                                                                                  |
+| `title`     | `string` | 按键名称 | 无障碍 title 属性（如 ⌘ 对应 "Command"）                                                                               |
 | `className` | `string` | -       | 自定义 CSS 类                                                                                                                       |
 
-### Kbd.Key
+### Kbd.Content
 
 | Prop        | 类型              | 默认值 | 描述                        |
 | ----------- | ----------------- | ------- | ---------------------------------- |
 | `children`  | `React.ReactNode` | -       | 按键文本内容            |
 | `className` | `string`          | -       | 自定义 CSS 类                 |
 
-### Kbd.Content Type
+### 按键值
 
 `keyValue` prop 可用的按键值：
 
