@@ -21,7 +21,7 @@ import { Kbd } from "@heroui/react";
 
 export default () => (
   <Kbd>
-    <Kbd.Abbr title="Command">⌘</Kbd.Abbr>
+    <Kbd.Abbr keyValue="command" />
     <Kbd.Content>K</Kbd.Content>
   </Kbd>
 );
@@ -114,18 +114,18 @@ The Kbd component uses these CSS classes ([View source styles](https://github.co
 
 | Prop        | Type     | Default | Description                                                                                                                               |
 | ----------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`     | `string` | -       | Title attribute for accessibility (e.g., "Command" for ⌘)                                                                               |
-| `children`  | `React.ReactNode` | -       | The symbol or text to display (e.g., ⌘, ⌥, ⇧)                                                                                          |
+| `keyValue`  | `KbdKey` | -       | Required. The key whose symbol to display (e.g., `command` shows ⌘). See [Key Values](#key-values)                                       |
+| `title`     | `string` | Name of the key | Title attribute for accessibility (e.g., "Command" for ⌘)                                                                       |
 | `className` | `string` | -       | Custom CSS classes                                                                                                                       |
 
-### Kbd.Key
+### Kbd.Content
 
 | Prop        | Type              | Default | Description                        |
 | ----------- | ----------------- | ------- | ---------------------------------- |
 | `children`  | `React.ReactNode` | -       | Text content of the key            |
 | `className` | `string`          | -       | Custom CSS classes                 |
 
-### Kbd.Content Type
+### Key Values
 
 Available key values for the `keyValue` prop:
 

@@ -144,23 +144,25 @@ export default function App() {
   const state = useOverlayState();
 
   return (
-    <Modal>
+    <Modal isOpen={state.isOpen} onOpenChange={state.setOpen}>
       <Button onPress={state.open}>Open Modal</Button>
-      <Modal.Container isOpen={state.isOpen} onOpenChange={state.setOpen}>
-        <Modal.Dialog>
-          {({close}) => (
-            <>
-              <Modal.Header>
-                <Modal.Heading>Title</Modal.Heading>
-              </Modal.Header>
-              <Modal.Body>Content</Modal.Body>
-              <Modal.Footer>
-                <Button onPress={close}>Close</Button>
-              </Modal.Footer>
-            </>
-          )}
-        </Modal.Dialog>
-      </Modal.Container>
+      <Modal.Backdrop>
+        <Modal.Container>
+          <Modal.Dialog>
+            {({close}) => (
+              <>
+                <Modal.Header>
+                  <Modal.Heading>Title</Modal.Heading>
+                </Modal.Header>
+                <Modal.Body>Content</Modal.Body>
+                <Modal.Footer>
+                  <Button onPress={close}>Close</Button>
+                </Modal.Footer>
+              </>
+            )}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }
@@ -248,13 +250,15 @@ export default function App() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Modal>
+    <Modal isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button onPress={() => setIsOpen(true)}>Open</Button>
-      <Modal.Container isOpen={isOpen} onOpenChange={setIsOpen}>
-        <Modal.Dialog>
-          {/* content */}
-        </Modal.Dialog>
-      </Modal.Container>
+      <Modal.Backdrop>
+        <Modal.Container>
+          <Modal.Dialog>
+            {/* content */}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }

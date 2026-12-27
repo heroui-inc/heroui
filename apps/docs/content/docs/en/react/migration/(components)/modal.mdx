@@ -123,7 +123,7 @@ export default function App() {
 ### 3. State Management
 
 **v2:** Uses `useDisclosure` hook
-**v3:** Built-in trigger (no state needed), controlled with `isOpen`/`onOpenChange` on `Modal.Backdrop`, or use `useOverlayState` and pass `state` to the root
+**v3:** Built-in trigger (no state needed), controlled with `isOpen`/`onOpenChange` on the `Modal` root, or use `useOverlayState` and pass `state` to the root
 
 #### `useOverlayState` replaces `useDisclosure`
 
@@ -189,8 +189,8 @@ const state = useOverlayState();
 | `placement` | `placement` (on Container) | Moved to Container |
 | `isDismissable` | `isDismissable` (on **Backdrop**) | Moved to `Modal.Backdrop` |
 | `isKeyboardDismissDisabled` | `isKeyboardDismissDisabled` (on **Backdrop**) | Moved to `Modal.Backdrop` |
-| `isOpen` | `isOpen` (on **Backdrop**) | Controlled state on `Modal.Backdrop` |
-| `onOpenChange` | `onOpenChange` (on **Backdrop**) | Same as above |
+| `isOpen` | `isOpen` (on **Modal** root) | Set it on `Modal.Backdrop` only when there is no `Modal` root |
+| `onOpenChange` | `onOpenChange` (on **Modal** root) | Same as above |
 | `onClose` | - | Use `close` from render prop |
 | `hideCloseButton` | - | Omit `Modal.CloseTrigger` instead |
 | `closeButton` | - | Use `Modal.CloseTrigger` with custom content |
@@ -228,9 +228,9 @@ const state = useOverlayState();
 
     const [isOpen, setIsOpen] = useState(false);
 
-    <Modal>
+    <Modal isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button onPress={() => setIsOpen(true)}>Open</Button>
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             {({close}) => (
@@ -253,9 +253,9 @@ const state = useOverlayState();
 
     const state = useOverlayState();
 
-    <Modal>
+    <Modal isOpen={state.isOpen} onOpenChange={state.setOpen}>
       <Button onPress={state.open}>Open</Button>
-      <Modal.Backdrop isOpen={state.isOpen} onOpenChange={state.setOpen}>
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             {({close}) => (

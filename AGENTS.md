@@ -17,7 +17,7 @@ HeroUI v3 is a modern React UI library built with **Tailwind CSS v4**, organized
 | TypeScript | 5.x | Type safety |
 | Turborepo | 2.x | Build orchestration |
 | Storybook | Latest | Component development |
-| Vitest | 4.x | Testing |
+| Vitest | 5.x | Testing |
 | React Aria Components | Latest | Accessibility primitives |
 | tailwind-variants | Latest | Variant-based styling (includes twMerge) |
 
