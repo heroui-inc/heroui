@@ -146,21 +146,23 @@ export default function App() {
   return (
     <Modal>
       <Button onPress={state.open}>Open Modal</Button>
-      <Modal.Container isOpen={state.isOpen} onOpenChange={state.setOpen}>
-        <Modal.Dialog>
-          {({close}) => (
-            <>
-              <Modal.Header>
-                <Modal.Heading>Title</Modal.Heading>
-              </Modal.Header>
-              <Modal.Body>Content</Modal.Body>
-              <Modal.Footer>
-                <Button onPress={close}>Close</Button>
-              </Modal.Footer>
-            </>
-          )}
-        </Modal.Dialog>
-      </Modal.Container>
+      <Modal.Backdrop isOpen={state.isOpen} onOpenChange={state.setOpen}>
+        <Modal.Container>
+          <Modal.Dialog>
+            {({close}) => (
+              <>
+                <Modal.Header>
+                  <Modal.Heading>Title</Modal.Heading>
+                </Modal.Header>
+                <Modal.Body>Content</Modal.Body>
+                <Modal.Footer>
+                  <Button onPress={close}>Close</Button>
+                </Modal.Footer>
+              </>
+            )}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }
@@ -250,11 +252,13 @@ export default function App() {
   return (
     <Modal>
       <Button onPress={() => setIsOpen(true)}>Open</Button>
-      <Modal.Container isOpen={isOpen} onOpenChange={setIsOpen}>
-        <Modal.Dialog>
-          {/* content */}
-        </Modal.Dialog>
-      </Modal.Container>
+      <Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
+        <Modal.Container>
+          <Modal.Dialog>
+            {/* content */}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }
