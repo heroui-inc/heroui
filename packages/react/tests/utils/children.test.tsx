@@ -4,10 +4,12 @@ import {render, ssrSmoke} from "@heroui/testing/helpers";
 
 import {Accordion} from "@/components/accordion";
 import {Autocomplete} from "@/components/autocomplete";
+import {Breadcrumbs} from "@/components/breadcrumbs";
 import {Disclosure} from "@/components/disclosure";
 import {NumberField} from "@/components/number-field";
 import {Popover} from "@/components/popover";
 import {Select} from "@/components/select";
+import {Table} from "@/components/table";
 import {Tooltip} from "@/components/tooltip";
 import {getElementChild} from "@/utils/children";
 
@@ -139,5 +141,34 @@ describe("Custom icons passed from a server component", () => {
     );
 
     expect(getByTestId("custom-icon")).toHaveAttribute("data-slot", "overlay-arrow");
+  });
+
+  it("styles the separator in Breadcrumbs", () => {
+    const {getByTestId} = render(
+      <Breadcrumbs separator={serverElement(icon)}>
+        <Breadcrumbs.Item href="/">Home</Breadcrumbs.Item>
+        <Breadcrumbs.Item>Current</Breadcrumbs.Item>
+      </Breadcrumbs>,
+    );
+
+    expect(getByTestId("custom-icon")).toHaveAttribute("data-slot", "breadcrumbs-separator");
+    expect(getByTestId("custom-icon")).toHaveClass("breadcrumbs__separator");
+  });
+
+  it("styles the indicator in Table.SortableColumnHeader", () => {
+    const {getByTestId} = render(
+      <Table>
+        <Table.SortableColumnHeader indicator={serverElement(icon)} sortDirection="descending">
+          Name
+        </Table.SortableColumnHeader>
+      </Table>,
+    );
+
+    expect(getByTestId("custom-icon")).toHaveAttribute(
+      "data-slot",
+      "table-sortable-column-indicator",
+    );
+    expect(getByTestId("custom-icon")).toHaveAttribute("data-direction", "descending");
+    expect(getByTestId("custom-icon")).toHaveClass("table__sortable-column-indicator");
   });
 });
