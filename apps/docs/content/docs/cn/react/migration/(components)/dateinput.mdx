@@ -19,20 +19,20 @@ export default function App() {
 }
 ```
 
-在 v3 中，`DateField` 需要配合 `DateInputGroup` 使用复合组件，并通过 render prop 渲染各段位（segment）：
+在 v3 中，`DateField` 需要配合 `DateField.Group` 使用复合组件，并通过 render prop 渲染各段位（segment）：
 
 ```tsx
-import { DateField, DateInputGroup, Label } from "@heroui/react";
+import { DateField, Label } from "@heroui/react";
 
 export default function App() {
   return (
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
   );
 }
@@ -48,7 +48,7 @@ export default function App() {
 ### 2. 组件结构
 
 **v2：** 单个带 props 的组件  
-**v3：** 复合组件：`DateField`（根）+ `DateInputGroup`，其中包含 `DateInputGroup.Input`（render prop）与 `DateInputGroup.Segment`；可选 `DateInputGroup.Prefix` 与 `DateInputGroup.Suffix`
+**v3：** 复合组件：`DateField`（根）+ `DateField.Group`，其中包含 `DateField.Input`（render prop）与 `DateField.Segment`；可选 `DateField.Prefix` 与 `DateField.Suffix`
 
 ### 3. Prop 变更
 
@@ -61,18 +61,18 @@ export default function App() {
 | `minValue`, `maxValue`, `granularity`, `placeholderValue` | `DateField` | 相同 |
 | `isRequired`, `isDisabled`, `isReadOnly`, `isInvalid`, `name` | `DateField` | 相同 |
 | `createCalendar`, `validationBehavior` | `DateField` | 相同 |
-| `variant` | `DateInputGroup` | 仅简化为 `primary` \| `secondary` |
-| `fullWidth` | `DateField` 或 `DateInputGroup` | 可在根或组上设置 |
+| `variant` | `DateField.Group` | 仅简化为 `primary` \| `secondary` |
+| `fullWidth` | `DateField` 或 `DateField.Group` | 可在根或组上设置 |
 | `color` | - | 已移除（请使用 Tailwind CSS） |
 | `size` | - | 已移除（请使用 Tailwind CSS） |
 | `radius` | - | 已移除（请使用 Tailwind CSS） |
 | `labelPlacement` | - | 已移除（请通过布局自行处理） |
-| `startContent` | `DateInputGroup.Prefix` | 使用 Prefix 子节点 |
-| `endContent` | `DateInputGroup.Suffix` | 使用 Suffix 子节点 |
-| `classNames` | - | 请在 `DateField` 与 `DateInputGroup` 各部分使用 `className` |
-| `groupProps` | - | 已移除（请在 `DateInputGroup` 上使用 `className` 或 DOM 属性） |
+| `startContent` | `DateField.Prefix` | 使用 Prefix 子节点 |
+| `endContent` | `DateField.Suffix` | 使用 Suffix 子节点 |
+| `classNames` | - | 请在 `DateField` 与 `DateField.Group` 各部分使用 `className` |
+| `groupProps` | - | 已移除（请在 `DateField.Group` 上使用 `className` 或 DOM 属性） |
 | `labelProps` | - | 已移除（请在 `Label` 上使用 `className`） |
-| `fieldProps` | - | 已移除（请在 `DateInputGroup` 上使用 `className`） |
+| `fieldProps` | - | 已移除（请在 `DateField.Group` 上使用 `className`） |
 | `innerWrapperProps` | - | 已移除（请在组 / 输入相关部分使用 `className`） |
 | `descriptionProps` | - | 已移除（请在 `Description` 上使用 `className`） |
 | `errorMessageProps` | - | 已移除（请在 `FieldError` 上使用 `className`） |
@@ -92,11 +92,11 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -127,21 +127,21 @@ export default function App() {
 
     <DateField className="w-[256px]" name="birthdate">
       <Label>Birth date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
       <Description>Select your birth date</Description>
     </DateField>
 
     <DateField className="w-[256px]" isInvalid name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
       <FieldError>Please enter a valid date</FieldError>
     </DateField>
     ```
@@ -160,11 +160,11 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" isRequired name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -202,11 +202,11 @@ export default function App() {
       onChange={setValue}
     >
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -240,11 +240,11 @@ export default function App() {
       name="date"
     >
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -267,17 +267,17 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Prefix>
+      <DateField.Group>
+        <DateField.Prefix>
           <CalendarIcon />
-        </DateInputGroup.Prefix>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-        <DateInputGroup.Suffix>
+        </DateField.Prefix>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+        <DateField.Suffix>
           <CalendarIcon />
-        </DateInputGroup.Suffix>
-      </DateInputGroup>
+        </DateField.Suffix>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -296,20 +296,20 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup variant="primary">
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group variant="primary">
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
 
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup variant="secondary">
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group variant="secondary">
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -322,10 +322,10 @@ v3 `DateField` 的结构如下：
 ```
 DateField (Root)
   ├── Label (optional)
-  ├── DateInputGroup
-  │   ├── DateInputGroup.Prefix (optional)
-  │   ├── DateInputGroup.Input → (segment) => DateInputGroup.Segment
-  │   └── DateInputGroup.Suffix (optional)
+  ├── DateField.Group
+  │   ├── DateField.Prefix (optional)
+  │   ├── DateField.Input → (segment) => DateField.Segment
+  │   └── DateField.Suffix (optional)
   ├── Description (optional)
   └── FieldError (optional)
 ```
@@ -333,10 +333,10 @@ DateField (Root)
 ## 总结
 
 1. **组件已重命名**：`DateInput` → `DateField`
-2. **组件结构**：必须使用复合组件：`DateField`（根）、`DateInputGroup`，以及 `DateInputGroup.Input`（render prop）与 `DateInputGroup.Segment`
+2. **组件结构**：必须使用复合组件：`DateField`（根）、`DateField.Group`，以及 `DateField.Input`（render prop）与 `DateField.Segment`
 3. **标签 / 描述 / 错误**：请使用独立组件（`Label`、`Description`、`FieldError`）
 4. **日期相关 prop 不变**：`value`、`defaultValue`、`onChange`、`minValue`、`maxValue`、`granularity`、`placeholderValue`、`isRequired`、`isDisabled`、`isInvalid`、`name`、`createCalendar` 等仍位于 `DateField`
-5. **`DateInputGroup` 的变体**：v3 仅在 `DateInputGroup` 上支持 `variant="primary"` 与 `variant="secondary"`；`color`、`size`、`radius` 已移除，请使用 Tailwind CSS
-6. **起始 / 结束内容**：`startContent` / `endContent` → `DateInputGroup.Prefix` 与 `DateInputGroup.Suffix`
+5. **`DateField.Group` 的变体**：v3 仅在 `DateField.Group` 上支持 `variant="primary"` 与 `variant="secondary"`；`color`、`size`、`radius` 已移除，请使用 Tailwind CSS
+6. **起始 / 结束内容**：`startContent` / `endContent` → `DateField.Prefix` 与 `DateField.Suffix`
 7. **`labelPlacement` 已移除**：请通过布局自行处理
 8. **DOM / 类名相关 prop**：`groupProps`、`labelProps`、`fieldProps`、`classNames` 已移除，请在对应部分使用 `className`（及标准 DOM 属性）
