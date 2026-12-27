@@ -162,7 +162,6 @@ TextField inherits all props from React Aria's [TextField](https://react-spectru
 | `isInvalid` | `boolean` | - | Whether the value is invalid. |
 | `validate` | `(value: string) => ValidationError \| true \| null \| undefined` | - | Custom validation function. |
 | `validationBehavior` | `'native' \| 'aria'` | `'native'` | Whether to use native HTML form validation or ARIA attributes. |
-| `validationErrors` | `string[]` | - | Server-side validation errors. |
 
 #### Value Props
 
@@ -226,9 +225,6 @@ When using render props with `className`, `style`, or `children`, these values a
 | `isInvalid` | `boolean` | Whether the field is currently invalid. |
 | `isReadOnly` | `boolean` | Whether the field is read-only. |
 | `isRequired` | `boolean` | Whether the field is required. |
-| `isFocused` | `boolean` | Whether the field is currently focused (DEPRECATED - use `isFocusWithin`). |
-| `isFocusWithin` | `boolean` | Whether any child element is focused. |
-| `isFocusVisible` | `boolean` | Whether focus is visible (keyboard navigation). |
 
 ## Related Components
 

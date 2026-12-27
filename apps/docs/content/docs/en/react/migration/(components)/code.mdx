@@ -3,41 +3,13 @@ title: Code
 description: Migration guide for Code from HeroUI v2 to v3
 ---
 
-<Callout type="warning">
-  The Code component has been **removed** in HeroUI v3. Use native HTML `<code>` element with Tailwind CSS classes instead.
+<Callout type="info">
+  The Code component has been renamed to `Typography.Code` in HeroUI v3. Refer to the [v3 Typography documentation](/docs/react/components/typography) for the complete API reference and styling guide.
 </Callout>
-
-## Key Changes
-
-### 1. Component Removal
-
-**v2:** `<Code>` component from `@heroui/react`  
-**v3:** Native HTML `<code>` element with Tailwind classes
-
-### 2. Variants Mapping
-
-The v2 Code component had the following variants that need to be replaced:
-
-| v2 Variant | v3 Equivalent | Notes |
-|-----------|---------------|-------|
-| `color="default"` | `bg-default/40 text-default-700` | Use Tailwind opacity utilities |
-| `color="primary"` | `bg-accent/20 text-accent-600` | `primary` renamed to `accent` |
-| `color="secondary"` | `bg-default/40 text-default-700` | Similar to default |
-| `color="success"` | `bg-success/20 text-success-700` | Same color name |
-| `color="warning"` | `bg-warning/20 text-warning-700` | Same color name |
-| `color="danger"` | `bg-danger/20 text-danger-600` | Same color name |
-| `size="sm"` | `text-sm` | Tailwind text size |
-| `size="md"` | `text-base` | Tailwind text size |
-| `size="lg"` | `text-lg` | Tailwind text size |
-| `radius="none"` | `rounded-none` | Tailwind border radius |
-| `radius="sm"` | `rounded-sm` | Tailwind border radius |
-| `radius="md"` | `rounded-md` | Tailwind border radius |
-| `radius="lg"` | `rounded-lg` | Tailwind border radius |
-| `radius="full"` | `rounded-full` | Tailwind border radius |
 
 ## Structure Changes
 
-In v2, `Code` was a component wrapper around the native `<code>` element:
+In v2, `Code` was a standalone component:
 
 ```tsx
 import { Code } from "@heroui/react";
@@ -47,47 +19,67 @@ export default function App() {
 }
 ```
 
-In v3, use the native `<code>` element directly with Tailwind CSS classes:
+In v3, use `Typography.Code`. It also renders a native `<code>` element:
 
 ```tsx
+import { Typography } from "@heroui/react";
+
 export default function App() {
-  return (
-    <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-default/40 text-default-700 text-sm">
-      npm install @heroui/react
-    </code>
-  );
+  return <Typography.Code>npm install @heroui/react</Typography.Code>;
 }
 ```
 
+## Key Changes
+
+### 1. Component Name
+
+**v2:** `Code`  
+**v3:** `Typography.Code`
+
+### 2. Variants Mapping
+
+`Typography.Code` has no `size` or `radius` props, and its `color` prop only accepts `default` and `muted`. Use Tailwind CSS classes for the other v2 variants:
+
+| v2 Variant | v3 Equivalent | Notes |
+| --- | --- | --- |
+| `color="default"` | - | Default style |
+| `color="primary"` | `bg-accent-soft text-accent-soft-foreground` | `primary` renamed to `accent` |
+| `color="secondary"` | `color="muted"` | Secondary color removed; use muted text |
+| `color="success"` | `bg-success-soft text-success-soft-foreground` | Same color name |
+| `color="warning"` | `bg-warning-soft text-warning-soft-foreground` | Same color name |
+| `color="danger"` | `bg-danger-soft text-danger-soft-foreground` | Same color name |
+| `size="sm"` | - | Default size (`text-sm`) |
+| `size="md"` | `text-base` | Tailwind text size |
+| `size="lg"` | `text-lg` | Tailwind text size |
+| `radius="none"` | `rounded-none` | Tailwind border radius |
+| `radius="sm"` | `rounded-sm` | Tailwind border radius |
+| `radius="md"` | - | Default radius (`rounded-md`) |
+| `radius="lg"` | `rounded-lg` | Tailwind border radius |
+| `radius="full"` | `rounded-full` | Tailwind border radius |
+
+### 3. Text Wrapping
+
+v2 applied `whitespace-nowrap` by default. v3 lets long code wrap; add `whitespace-nowrap` to keep the v2 behavior.
+
 ## Migration Examples
 
-### Variants
+### Colors
 
 <Tabs items={["v2", "v3"]}>
   <Tab value="v2">
     ```tsx
-    {/* Colors */}
-    <Code color="primary">Primary code</Code>
-    <Code color="success">Success code</Code>
-    
-    {/* Sizes */}
-    <Code size="md">Medium code</Code>
+    <Code color="primary">Primary</Code>
+    <Code color="success">Success</Code>
+    <Code color="warning">Warning</Code>
+    <Code color="danger">Danger</Code>
     ```
   </Tab>
   <Tab value="v3">
     ```tsx
-    {/* Colors */}
-    <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-accent/20 text-accent-600 text-sm">
-      Primary code
-    </code>
-    <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-success/20 text-success-700 text-sm">
-      Success code
-    </code>
-    
-    {/* Sizes */}
-    <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-default/40 text-default-700 text-base">
-      Medium code
-    </code>
+    <Typography.Code className="bg-accent-soft text-accent-soft-foreground">Primary</Typography.Code>
+    <Typography.Code className="bg-success-soft text-success-soft-foreground">Success</Typography.Code>
+    <Typography.Code className="bg-warning-soft text-warning-soft-foreground">Warning</Typography.Code>
+    <Typography.Code className="bg-danger-soft text-danger-soft-foreground">Danger</Typography.Code>
     ```
   </Tab>
 </Tabs>
@@ -104,184 +96,36 @@ export default function App() {
   </Tab>
   <Tab value="v3">
     ```tsx
-    <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-lg bg-accent/20 text-accent-600 text-base">
+    <Typography.Code className="rounded-lg bg-accent-soft text-accent-soft-foreground text-base">
       npm install @heroui/react
-    </code>
+    </Typography.Code>
     ```
   </Tab>
 </Tabs>
 
-## Creating a Reusable Code Component (Optional)
-
-If you use inline code frequently, you can create a simple wrapper component:
+### Inline in Text
 
 <Tabs items={["v2", "v3"]}>
   <Tab value="v2">
     ```tsx
-    import { Code } from "@heroui/react";
-
-    <Code color="primary" size="md">Code snippet</Code>
+    <p>
+      Install HeroUI with <Code>npm install @heroui/react</Code>
+    </p>
     ```
   </Tab>
   <Tab value="v3">
     ```tsx
-    // components/Code.tsx
-    import { cn } from "@/lib/utils"; // or your cn utility
-
-    interface CodeProps extends React.HTMLAttributes<HTMLElement> {
-      color?: "default" | "accent" | "success" | "warning" | "danger";
-      size?: "sm" | "md" | "lg";
-      radius?: "none" | "sm" | "md" | "lg" | "full";
-    }
-
-    const colorClasses = {
-      default: "bg-default/40 text-default-700",
-      accent: "bg-accent/20 text-accent-600",
-      success: "bg-success/20 text-success-700",
-      warning: "bg-warning/20 text-warning-700",
-      danger: "bg-danger/20 text-danger-600",
-    };
-
-    const sizeClasses = {
-      sm: "text-sm",
-      md: "text-base",
-      lg: "text-lg",
-    };
-
-    const radiusClasses = {
-      none: "rounded-none",
-      sm: "rounded-sm",
-      md: "rounded-md",
-      lg: "rounded-lg",
-      full: "rounded-full",
-    };
-
-    export function Code({
-      children,
-      className,
-      color = "default",
-      size = "sm",
-      radius = "sm",
-      ...props
-    }: CodeProps) {
-      return (
-        <code
-          className={cn(
-            "px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap",
-            colorClasses[color],
-            sizeClasses[size],
-            radiusClasses[radius],
-            className
-          )}
-          {...props}
-        >
-          {children}
-        </code>
-      );
-    }
-
-    // Usage
-    <Code color="accent" size="md">Code snippet</Code>
+    <Typography.Paragraph>
+      Install HeroUI with <Typography.Code>npm install @heroui/react</Typography.Code>
+    </Typography.Paragraph>
     ```
   </Tab>
 </Tabs>
-
-## Complete Example
-
-<Tabs items={["v2", "v3"]}>
-  <Tab value="v2">
-    ```tsx
-    import { Code } from "@heroui/react";
-
-    export default function App() {
-      return (
-        <div className="space-y-4">
-          <p>
-            Install HeroUI with <Code>npm install @heroui/react</Code>
-          </p>
-          <div className="flex gap-2">
-            <Code color="primary">Primary</Code>
-            <Code color="success">Success</Code>
-            <Code color="warning">Warning</Code>
-            <Code color="danger">Danger</Code>
-          </div>
-          <div className="flex gap-2 items-center">
-            <Code size="sm">Small</Code>
-            <Code size="md">Medium</Code>
-            <Code size="lg">Large</Code>
-          </div>
-        </div>
-      );
-    }
-    ```
-  </Tab>
-  <Tab value="v3">
-    ```tsx
-    export default function App() {
-      return (
-        <div className="space-y-4">
-          <p>
-            Install HeroUI with{" "}
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-default/40 text-default-700 text-sm">
-              npm install @heroui/react
-            </code>
-          </p>
-          <div className="flex gap-2">
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-accent/20 text-accent-600 text-sm">
-              Primary
-            </code>
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-success/20 text-success-700 text-sm">
-              Success
-            </code>
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-warning/20 text-warning-700 text-sm">
-              Warning
-            </code>
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-danger/20 text-danger-600 text-sm">
-              Danger
-            </code>
-          </div>
-          <div className="flex gap-2 items-center">
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-default/40 text-default-700 text-sm">
-              Small
-            </code>
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-default/40 text-default-700 text-base">
-              Medium
-            </code>
-            <code className="px-2 py-1 h-fit font-mono font-normal inline-block whitespace-nowrap rounded-sm bg-default/40 text-default-700 text-lg">
-              Large
-            </code>
-          </div>
-        </div>
-      );
-    }
-    ```
-  </Tab>
-</Tabs>
-
-## Base Styles Reference
-
-The v2 Code component used these base styles that you should include:
-
-- `px-2` - Horizontal padding
-- `py-1` - Vertical padding
-- `h-fit` - Height fits content
-- `font-mono` - Monospace font family
-- `font-normal` - Normal font weight
-- `inline-block` - Inline block display
-- `whitespace-nowrap` - Prevent text wrapping
 
 ## Summary
 
-1. **Component Removed**: `Code` component no longer exists in v3
-2. **Import Change**: Remove `import { Code } from "@heroui/react"`
-3. **Use Native Element**: Replace with native `<code>` HTML element
-4. **Styling**: Apply Tailwind CSS classes directly
+1. **Component Renamed**: `Code` → `Typography.Code`
+2. **Import Change**: Import `Typography` instead of `Code` from `@heroui/react`
+3. **Color Prop Changed**: Only `default` and `muted` remain; use soft color classes for the rest
+4. **Size and Radius Props Removed**: Use Tailwind CSS classes
 5. **Color Mapping**: `primary` → `accent` in v3
-
-## Migration Steps
-
-1. **Remove Import**: Remove `Code` from `@heroui/react` imports
-2. **Replace Component**: Replace all `<Code>` instances with `<code>` elements
-3. **Add Tailwind Classes**: Apply equivalent Tailwind classes for styling
-4. **Update Colors**: Change `color="primary"` to use `accent` color classes
-5. **Optional**: Create a reusable wrapper component if you use inline code frequently

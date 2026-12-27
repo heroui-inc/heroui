@@ -223,7 +223,6 @@ NumberField inherits all props from React Aria's [NumberField](https://react-spe
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `formatOptions` | `Intl.NumberFormatOptions` | - | Options for formatting numbers (currency, percent, decimal, unit). |
-| `locale` | `string` | - | Locale for number formatting. |
 
 #### Validation Props
 
@@ -233,7 +232,6 @@ NumberField inherits all props from React Aria's [NumberField](https://react-spe
 | `isInvalid` | `boolean` | - | Whether the value is invalid. |
 | `validate` | `(value: number) => ValidationError \| true \| null \| undefined` | - | Custom validation function. |
 | `validationBehavior` | `'native' \| 'aria'` | `'native'` | Whether to use native HTML form validation or ARIA attributes. |
-| `validationErrors` | `string[]` | - | Server-side validation errors. |
 
 #### Range Props
 
@@ -309,7 +307,6 @@ NumberField.Input inherits props from React Aria's [Input](https://react-spectru
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `className` | `string` | - | CSS classes for styling. |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
 
 #### NumberField.IncrementButton Props
 
@@ -341,13 +338,7 @@ When using render props with `className`, `style`, or `children`, these values a
 | `isInvalid` | `boolean` | Whether the field is currently invalid. |
 | `isReadOnly` | `boolean` | Whether the field is read-only. |
 | `isRequired` | `boolean` | Whether the field is required. |
-| `isFocused` | `boolean` | Whether the field is currently focused (DEPRECATED - use `isFocusWithin`). |
-| `isFocusWithin` | `boolean` | Whether any child element is focused. |
-| `isFocusVisible` | `boolean` | Whether focus is visible (keyboard navigation). |
-| `value` | `number \| undefined` | Current value. |
-| `minValue` | `number \| undefined` | Minimum allowed value. |
-| `maxValue` | `number \| undefined` | Maximum allowed value. |
-| `step` | `number` | Step value for increment/decrement. |
+| `state` | `NumberFieldState` | State of the field, including `numberValue`, `minValue`, and `maxValue`. |
 
 ## Related Components
 

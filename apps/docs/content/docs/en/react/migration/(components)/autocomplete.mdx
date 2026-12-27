@@ -312,7 +312,7 @@ The hook returns `contains`, `startsWith`, and `endsWith` functions. The `sensit
     import type { Key } from "@heroui/react";
     import { Autocomplete, Label, SearchField, ListBox, useFilter } from "@heroui/react";
 
-    const [value, setValue] = useState<Key | Key[] | null>("cat");
+    const [value, setValue] = useState<Key | null>("cat");
     const { contains } = useFilter({ sensitivity: "base" });
 
     <Autocomplete value={value} onChange={setValue}>

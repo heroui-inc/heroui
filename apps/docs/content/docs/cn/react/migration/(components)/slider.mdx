@@ -61,9 +61,9 @@ export default function App() {
 | `color` | - | 已移除（请改用 Tailwind CSS） |
 | `radius` | - | 已移除（请改用 Tailwind CSS） |
 | `classNames` | - | 改在各子组件上使用 `className` prop |
-| `showSteps` | - | 暂不支持 |
+| `showSteps` | `Slider.Steps` | 放在 `Slider.Track` 内 |
 | `showTooltip` | - | 暂不支持 |
-| `marks` | - | 暂不支持（请参阅 `Slider.Marks`） |
+| `marks` | `Slider.Marks`、`Slider.Mark` | 放在 `Slider.Track` 之后，每个刻度值对应一个 `Slider.Mark` |
 | `startContent` | - | 直接在 Track 包装层中自定义 |
 | `endContent` | - | 直接在 Track 包装层中自定义 |
 | `hideValue` | - | 省略 `Slider.Output` |
@@ -246,7 +246,7 @@ Slider (Root)
 2. **标签处理**：移除 `label` prop，改用 `Label` 组件
 3. **移除样式 prop**：`size`、`color`、`radius`，改用 Tailwind CSS
 4. **移除 classNames**：改在各子组件上使用 `className` prop
-5. **移除功能性 prop**：`showSteps`、`showTooltip`、`marks`、`startContent`、`endContent`，暂不支持，或自行手动定制
+5. **移除功能性 prop**：`showSteps` → `Slider.Steps`，`marks` → `Slider.Marks`；`showTooltip` 暂不支持；`startContent`、`endContent` 需自行定制
 6. **移除 render prop**：`renderThumb`、`renderLabel`、`renderValue`，改用各组件自身的 render prop
 7. **移除可见性 prop**：`hideValue`、`hideThumb`，通过省略对应子组件实现
 8. **区间 Slider**：必须在 `Slider.Track` 的 render prop 中遍历多个 thumb

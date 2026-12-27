@@ -216,7 +216,7 @@ The switch supports both CSS pseudo-classes and data attributes for flexibility:
 
 ### Switch
 
-Inherits from [React Aria Switch](https://react-spectrum.adobe.com/react-aria/Switch.html).
+Inherits from [React Aria SwitchField](https://react-spectrum.adobe.com/react-aria/Switch.html).
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -233,25 +233,34 @@ Inherits from [React Aria Switch](https://react-spectrum.adobe.com/react-aria/Sw
 | `value` | `string` | - | The value of the input element, used when submitting an HTML form |
 | `onChange` | `(isSelected: boolean) => void` | - | Handler called when the switch value changes |
 | `onPress` | `(e: PressEvent) => void` | - | Handler called when the switch is pressed |
-| `children` | `React.ReactNode \| (values: SwitchRenderProps) => React.ReactNode` | - | Switch content or render prop |
-| `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, SwitchRenderProps>` | - | Overrides the default DOM element with a custom render function.|
+| `children` | `React.ReactNode \| (values: SwitchFieldRenderProps) => React.ReactNode` | - | Switch content or render prop |
+| `render` | `DOMRenderFunction<keyof React.JSX.IntrinsicElements, SwitchFieldRenderProps>` | - | Overrides the default DOM element with a custom render function.|
 
-### Render Props
+### Switch.Content
 
-When using the render prop pattern, these values are provided:
+The clickable `<label>` that wraps the control and label text. Place `Switch.Control` and `Label` inside it, and keep `Description` and `FieldError` as siblings of `Switch.Content`. For a switch without a visible label, omit `Label` and pass `aria-label` to `Switch`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `React.ReactNode \| (values: SwitchButtonRenderProps) => React.ReactNode` | - | Button content (control and label) or button-level render prop |
+| `className` | `string \| (values: SwitchButtonRenderProps) => string` | - | Classes applied to the clickable label |
+
+### SwitchFieldRenderProps
+
+When using a render prop on the root `Switch`, these field-level values are provided:
 
 | Prop | Type | Description |
 |------|------|-------------|
 | `isSelected` | `boolean` | Whether the switch is currently on |
-| `isHovered` | `boolean` | Whether the switch is hovered |
-| `isPressed` | `boolean` | Whether the switch is currently pressed |
-| `isFocused` | `boolean` | Whether the switch is focused |
-| `isFocusVisible` | `boolean` | Whether the switch is keyboard focused |
 | `isDisabled` | `boolean` | Whether the switch is disabled |
 | `isReadOnly` | `boolean` | Whether the switch is read only |
 | `isInvalid` | `boolean` | Whether the switch is invalid |
 | `isRequired` | `boolean` | Whether the switch is required |
-| `state` | `-` | State of the switch. |
+| `state` | `ToggleState` | State of the switch. |
+
+### SwitchButtonRenderProps
+
+`Switch.Content` provides button-level render props (`isHovered`, `isPressed`, `isFocused`, `isFocusVisible`, and the values above). Pass a function as `Switch.Content` children to access them.
 
 ### SwitchGroup
 

@@ -106,28 +106,32 @@ When done, summarize the changes you made and tell me how to run the app on iOS 
 <Tabs items={["npm", "pnpm", "yarn", "bun"]}>
   <Tab value="npm">
     ```bash
-    npm install react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
+    npm install react-native-reanimated@~4.9.0 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@~0.15.0 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
   <Tab value="pnpm">
     ```bash
-    pnpm add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
+    pnpm add react-native-reanimated@~4.9.0 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@~0.15.0 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
   <Tab value="yarn">
     ```bash
-    yarn add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
+    yarn add react-native-reanimated@~4.9.0 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@~0.15.0 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
   <Tab value="bun">
     ```bash
-    bun add react-native-reanimated@^4.1.1 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@^0.5.1 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
+    bun add react-native-reanimated@~4.9.0 "react-native-gesture-handler@^2.28.0 || ^3.0.0" react-native-worklets@~0.15.0 react-native-safe-area-context@^5.6.0 react-native-svg@^15.12.1 tailwind-variants@^4.0.2 tailwind-merge@^3.4.0
     ```
   </Tab>
 </Tabs>
 
 <Callout type="warning">
   建议使用上文列出的确切版本，以避免兼容性问题。版本不一致可能导致难以预期的缺陷。
+</Callout>
+
+<Callout type="info">
+  每个 Reanimated 版本只适配特定的 React Native 与 Worklets 版本。上述版本需要 React Native 0.87 至 0.89。如果使用更早的 React Native 版本，请在 [Reanimated 兼容性表](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/)中选择匹配的组合。在 Expo 项目中，可运行 `npx expo install react-native-reanimated react-native-worklets` 安装与当前 SDK 匹配的版本。
 </Callout>
 
 <Callout type="info">
@@ -142,6 +146,7 @@ When done, summarize the changes you made and tell me how to run the app on iOS 
 | --- | --- | --- |
 | `react-native-screens` | `^4.16.0` | BottomSheet、Dialog、Menu、Popover、Select、Toast |
 | `@lodev09/react-native-true-sheet` | `^4.1.0` | BottomSheet；Menu / Popover / Select 使用 `presentation="bottom-sheet"` 时 |
+| `expo-blur` | `>=14.0.0` | Dialog 遮罩使用 `variant="blur"` 时（仅限 iOS） |
 
 ### 4. 配置 Uniwind
 

@@ -61,9 +61,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-default-100 px-3 py-1.5">
+    <div className="flex items-center gap-2 rounded-lg bg-default px-3 py-1.5">
       <pre className="text-sm font-mono">
-        <span className="text-default-500">$ </span>
+        <span className="text-muted">$ </span>
         npm install @heroui/react
       </pre>
       <Tooltip>
@@ -120,11 +120,11 @@ export default function App() {
       };
 
       return (
-        <div className="flex items-start gap-2 rounded-lg bg-default-100 p-3">
+        <div className="flex items-start gap-2 rounded-lg bg-default p-3">
           <div className="flex-1 space-y-1">
             {lines.map((line, index) => (
               <pre key={index} className="text-sm font-mono">
-                <span className="text-default-500">$ </span>
+                <span className="text-muted">$ </span>
                 {line}
               </pre>
             ))}
@@ -181,7 +181,7 @@ export default function App() {
     </div>
     
     {/* Without symbol */}
-    <div className="flex items-center gap-2 rounded-lg bg-default-100 px-3 py-1.5">
+    <div className="flex items-center gap-2 rounded-lg bg-default px-3 py-1.5">
       <pre className="text-sm font-mono">
         npm install @heroui/react
       </pre>
@@ -189,9 +189,9 @@ export default function App() {
     </div>
     
     {/* Without copy button */}
-    <div className="rounded-lg bg-default-100 px-3 py-1.5">
+    <div className="rounded-lg bg-default px-3 py-1.5">
       <pre className="text-sm font-mono">
-        <span className="text-default-500">$ </span>
+        <span className="text-muted">$ </span>
         npm install @heroui/react
       </pre>
     </div>
@@ -241,16 +241,16 @@ Since Snippet functionality is commonly needed, here's a complete reusable compo
     }
 
     const variantClasses = {
-      flat: "bg-default-100",
-      solid: "bg-default-200",
-      bordered: "border border-default-200 bg-transparent",
-      shadow: "bg-default-100 shadow-sm",
+      flat: "bg-default-soft",
+      solid: "bg-default",
+      bordered: "border border-border bg-transparent",
+      shadow: "bg-default-soft shadow-sm",
     };
 
     const colorClasses = {
       default: "text-default-foreground",
       primary: "text-accent",
-      secondary: "text-default-600",
+      secondary: "text-muted",
       success: "text-success",
       warning: "text-warning",
       danger: "text-danger",
@@ -304,7 +304,7 @@ Since Snippet functionality is commonly needed, here's a complete reusable compo
       };
 
       const symbolElement = hideSymbol ? null : (
-        <span className={cn("text-default-500", colorClasses[color], "opacity-60")}>
+        <span className={cn(colorClasses[color], "opacity-60")}>
           {symbol}{typeof symbol === "string" ? " " : ""}
         </span>
       );
