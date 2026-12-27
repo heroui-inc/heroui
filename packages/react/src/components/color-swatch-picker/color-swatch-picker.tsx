@@ -131,23 +131,20 @@ interface ColorSwatchPickerIndicatorProps<
 }
 
 /**
- * Calculate relative luminance of a color using the WCAG sRGB formula.
+ * Calculate relative luminance of a color.
  * Converts non-RGB colors to RGB first so HSL/HSB inputs do not throw.
+ * Uses the formula: L = 0.2126 * R + 0.7152 * G + 0.0722 * B
  * Returns a value between 0 (black) and 1 (white).
  */
-function linearizeChannel(channel: number): number {
-  const normalized = channel / 255;
-
-  return normalized <= 0.03928 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
-}
-
 function getColorLuminance(color: ColorSwatchPickerItemRenderProps["color"]): number {
   const rgbColor = color.toFormat("rgb");
-  const r = linearizeChannel(rgbColor.getChannelValue("red"));
-  const g = linearizeChannel(rgbColor.getChannelValue("green"));
-  const b = linearizeChannel(rgbColor.getChannelValue("blue"));
+  // Get RGB values (0-255 range)
+  const r = rgbColor.getChannelValue("red");
+  const g = rgbColor.getChannelValue("green");
+  const b = rgbColor.getChannelValue("blue");
 
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Normalize to 0-1 and calculate luminance
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 
 const ColorSwatchPickerIndicator = <E extends keyof React.JSX.IntrinsicElements = "span">({
@@ -159,9 +156,9 @@ const ColorSwatchPickerIndicator = <E extends keyof React.JSX.IntrinsicElements 
   const {slots} = use(ColorSwatchPickerContext);
   const {state} = use(ColorSwatchPickerItemContext);
 
-  // Determine if the background color is light using the WCAG crossover threshold (~0.179)
-  // where black and white text achieve equal contrast ratios.
-  const isLightColor = state?.color ? getColorLuminance(state.color) > 0.179 : false;
+  // Determine if the background color is light (luminance > 0.5)
+  // Use white checkmark on dark backgrounds, black on light backgrounds
+  const isLightColor = state?.color ? getColorLuminance(state.color) > 0.5 : false;
 
   const content =
     typeof children === "function" ? (
