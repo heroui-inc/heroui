@@ -225,9 +225,9 @@ export default function App() {
     ```tsx
     import { useState } from "react";
     import { DateField, DateRangePicker, Label, RangeCalendar } from "@heroui/react";
-    import { parseDate } from "@internationalized/date";
+    import { parseDate, type DateValue } from "@internationalized/date";
 
-    const [value, setValue] = useState({
+    const [value, setValue] = useState<{ start: DateValue; end: DateValue } | null>({
       start: parseDate("2024-03-01"),
       end: parseDate("2024-03-14"),
     });
@@ -428,7 +428,7 @@ export default function App() {
           </div>
           <RangeCalendar.YearPickerGrid>
             <RangeCalendar.YearPickerGridBody>
-              {(year) => <RangeCalendar.YearPickerCell date={year} />}
+              {({year}) => <RangeCalendar.YearPickerCell year={year} />}
             </RangeCalendar.YearPickerGridBody>
           </RangeCalendar.YearPickerGrid>
         </RangeCalendar>
