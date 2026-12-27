@@ -19,20 +19,20 @@ export default function App() {
 }
 ```
 
-In v3, DateField requires compound components with DateInputGroup and a render prop for segments:
+In v3, DateField requires compound components with DateField.Group and a render prop for segments:
 
 ```tsx
-import { DateField, DateInputGroup, Label } from "@heroui/react";
+import { DateField, Label } from "@heroui/react";
 
 export default function App() {
   return (
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
   );
 }
@@ -48,7 +48,7 @@ export default function App() {
 ### 2. Component Structure
 
 **v2:** Single component with props  
-**v3:** Compound components: `DateField` (root) + `DateInputGroup` with `DateInputGroup.Input` (render prop) and `DateInputGroup.Segment`; optionally `DateInputGroup.Prefix` and `DateInputGroup.Suffix`
+**v3:** Compound components: `DateField` (root) + `DateField.Group` with `DateField.Input` (render prop) and `DateField.Segment`; optionally `DateField.Prefix` and `DateField.Suffix`
 
 ### 3. Prop Changes
 
@@ -61,18 +61,18 @@ export default function App() {
 | `minValue`, `maxValue`, `granularity`, `placeholderValue` | `DateField` | Same |
 | `isRequired`, `isDisabled`, `isReadOnly`, `isInvalid`, `name` | `DateField` | Same |
 | `createCalendar`, `validationBehavior` | `DateField` | Same |
-| `variant` | `DateInputGroup` | Simplified to `primary` \| `secondary` only |
-| `fullWidth` | `DateField` or `DateInputGroup` | On root or group |
+| `variant` | `DateField.Group` | Simplified to `primary` \| `secondary` only |
+| `fullWidth` | `DateField` or `DateField.Group` | On root or group |
 | `color` | - | Removed (use Tailwind CSS) |
 | `size` | - | Removed (use Tailwind CSS) |
 | `radius` | - | Removed (use Tailwind CSS) |
 | `labelPlacement` | - | Removed (handle with layout) |
-| `startContent` | `DateInputGroup.Prefix` | Use Prefix child |
-| `endContent` | `DateInputGroup.Suffix` | Use Suffix child |
-| `classNames` | - | Use `className` on `DateField` and `DateInputGroup` parts |
-| `groupProps` | - | Removed (use `className` or DOM props on `DateInputGroup`) |
+| `startContent` | `DateField.Prefix` | Use Prefix child |
+| `endContent` | `DateField.Suffix` | Use Suffix child |
+| `classNames` | - | Use `className` on `DateField` and `DateField.Group` parts |
+| `groupProps` | - | Removed (use `className` or DOM props on `DateField.Group`) |
 | `labelProps` | - | Removed (use `className` on `Label`) |
-| `fieldProps` | - | Removed (use `className` on `DateInputGroup`) |
+| `fieldProps` | - | Removed (use `className` on `DateField.Group`) |
 | `innerWrapperProps` | - | Removed (use `className` on group/input parts) |
 | `descriptionProps` | - | Removed (use `className` on `Description`) |
 | `errorMessageProps` | - | Removed (use `className` on `FieldError`) |
@@ -92,11 +92,11 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -127,21 +127,21 @@ export default function App() {
 
     <DateField className="w-[256px]" name="birthdate">
       <Label>Birth date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
       <Description>Select your birth date</Description>
     </DateField>
 
     <DateField className="w-[256px]" isInvalid name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
       <FieldError>Please enter a valid date</FieldError>
     </DateField>
     ```
@@ -160,11 +160,11 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" isRequired name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -202,11 +202,11 @@ export default function App() {
       onChange={setValue}
     >
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -240,11 +240,11 @@ export default function App() {
       name="date"
     >
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -267,17 +267,17 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup>
-        <DateInputGroup.Prefix>
+      <DateField.Group>
+        <DateField.Prefix>
           <CalendarIcon />
-        </DateInputGroup.Prefix>
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-        <DateInputGroup.Suffix>
+        </DateField.Prefix>
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+        <DateField.Suffix>
           <CalendarIcon />
-        </DateInputGroup.Suffix>
-      </DateInputGroup>
+        </DateField.Suffix>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -296,20 +296,20 @@ export default function App() {
     ```tsx
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup variant="primary">
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group variant="primary">
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
 
     <DateField className="w-[256px]" name="date">
       <Label>Date</Label>
-      <DateInputGroup variant="secondary">
-        <DateInputGroup.Input>
-          {(segment) => <DateInputGroup.Segment segment={segment} />}
-        </DateInputGroup.Input>
-      </DateInputGroup>
+      <DateField.Group variant="secondary">
+        <DateField.Input>
+          {(segment) => <DateField.Segment segment={segment} />}
+        </DateField.Input>
+      </DateField.Group>
     </DateField>
     ```
   </Tab>
@@ -322,10 +322,10 @@ The v3 DateField follows this structure:
 ```
 DateField (Root)
   ├── Label (optional)
-  ├── DateInputGroup
-  │   ├── DateInputGroup.Prefix (optional)
-  │   ├── DateInputGroup.Input → (segment) => DateInputGroup.Segment
-  │   └── DateInputGroup.Suffix (optional)
+  ├── DateField.Group
+  │   ├── DateField.Prefix (optional)
+  │   ├── DateField.Input → (segment) => DateField.Segment
+  │   └── DateField.Suffix (optional)
   ├── Description (optional)
   └── FieldError (optional)
 ```
@@ -333,10 +333,10 @@ DateField (Root)
 ## Summary
 
 1. **Component Renamed**: `DateInput` → `DateField`
-2. **Component Structure**: Must use compound components: `DateField` (root) and `DateInputGroup` with `DateInputGroup.Input` (render prop) and `DateInputGroup.Segment`
+2. **Component Structure**: Must use compound components: `DateField` (root) and `DateField.Group` with `DateField.Input` (render prop) and `DateField.Segment`
 3. **Label/Description/Error**: Use separate components (`Label`, `Description`, `FieldError`)
 4. **Date Props Unchanged**: `value`, `defaultValue`, `onChange`, `minValue`, `maxValue`, `granularity`, `placeholderValue`, `isRequired`, `isDisabled`, `isInvalid`, `name`, `createCalendar` stay on `DateField`
-5. **Variant on DateInputGroup**: v3 supports only `variant="primary"` and `variant="secondary"` on `DateInputGroup`; `color`, `size`, `radius` removed - use Tailwind CSS
-6. **Start/End Content**: `startContent`/`endContent` → `DateInputGroup.Prefix` and `DateInputGroup.Suffix`
+5. **Variant on DateField.Group**: v3 supports only `variant="primary"` and `variant="secondary"` on `DateField.Group`; `color`, `size`, `radius` removed - use Tailwind CSS
+6. **Start/End Content**: `startContent`/`endContent` → `DateField.Prefix` and `DateField.Suffix`
 7. **Label Placement Removed**: `labelPlacement` removed - handle with layout
 8. **DOM/Class Props**: `groupProps`, `labelProps`, `fieldProps`, `classNames` removed - use `className` (and standard DOM props) on the relevant parts
