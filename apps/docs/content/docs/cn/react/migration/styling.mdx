@@ -468,7 +468,6 @@ v2 提供了 `content1`、`content2`、`content3` 和 `content4` 颜色，用于
 <div className="bg-surface">Base surface</div>
 <div className="bg-surface-secondary">Secondary surface</div>
 <div className="bg-surface-tertiary">Tertiary surface</div>
-<div className="bg-surface-quaternary">Quaternary surface</div>
 
 // v3 - Overlay colors for floating components
 <div className="bg-overlay">Overlay (tooltips, popovers, modals)</div>
@@ -482,13 +481,13 @@ v2 提供了 `content1`、`content2`、`content3` 和 `content4` 颜色，用于
 | `bg-content1` | `bg-overlay` | 浮层组件（Tooltip、Popover、Modal 等） |
 | `bg-content2` | `bg-surface-secondary` | 二级 surface 层级 |
 | `bg-content3` | `bg-surface-tertiary` | 三级 surface 层级 |
-| `bg-content4` | `bg-surface-quaternary` | 四级 surface 层级 |
+| `bg-content4` | `bg-surface-tertiary` | 没有第四级，请使用三级 surface |
 
 **主要变化：**
 
 1. **语义命名**：`content1-4` 已替换为 `surface` 与 `overlay`，使语义更清晰
 2. **针对不同组件**：页面级组件使用 `bg-surface`，浮层组件使用 `bg-overlay`
-3. **自动计算**：surface 的各级（`secondary`、`tertiary`、`quaternary`）通过 `color-mix()` 从基础 `surface` 颜色自动计算得出
+3. **独立变量**：surface 的各级（`secondary`、`tertiary`）使用各自的变量（`--surface-secondary`、`--surface-tertiary`），修改 `--surface` 时请一并覆盖
 
 ### 间距与布局 token
 
