@@ -294,7 +294,6 @@ ComboBox 组件使用以下 CSS 类（[查看源码样式](https://github.com/he
 | `name` | `string` | - | 提交 HTML 表单时 input 的 name |
 | `form` | `string` | - | 要关联的 `<form>` 元素 id |
 | `formValue` | `"text" \| "key"` | `"key"` | 在 HTML 表单提交时提交选中项的文本还是 key。当 `allowsCustomValue` 为 `true` 时该选项不适用，始终提交文本 |
-| `autoComplete` | `string` | - | 自动完成行为类型 |
 | `autoFocus` | `boolean` | - | 是否在挂载时自动聚焦 |
 | `allowsCustomValue` | `boolean` | - | 是否允许不在列表中的自定义值 |
 | `allowsEmptyCollection` | `boolean` | - | 是否允许空集合 |
@@ -344,10 +343,11 @@ ComboBox 组件使用以下 CSS 类（[查看源码样式](https://github.com/he
 
 | Prop | 类型 | 描述 |
 |------|------|------|
-| `state` | `ComboBoxState` | ComboBox 状态 |
-| `inputValue` | `string` | 当前输入值 |
-| `selectedKey` | `Key \| null` | 当前选中的 key |
-| `selectedItem` | `Node \| null` | 当前选中的 item |
+| `isOpen` | `boolean` | 弹出层是否打开 |
+| `isDisabled` | `boolean` | 是否禁用 |
+| `isInvalid` | `boolean` | 是否无效 |
+| `isRequired` | `boolean` | 是否必填 |
+| `isReadOnly` | `boolean` | 是否只读 |
 
 ## 无障碍
 

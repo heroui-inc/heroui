@@ -294,7 +294,6 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 | `name` | `string` | - | The name of the input, used when submitting an HTML form |
 | `form` | `string` | - | The id of a `<form>` element to associate the input with |
 | `formValue` | `"text" \| "key"` | `"key"` | Whether the text or key of the selected item is submitted as part of an HTML form. When `allowsCustomValue` is `true`, this option does not apply and the text is always submitted |
-| `autoComplete` | `string` | - | Describes the type of autocomplete functionality |
 | `autoFocus` | `boolean` | - | Whether the element should receive focus on render |
 | `allowsCustomValue` | `boolean` | - | Whether the ComboBox allows custom values not in the list |
 | `allowsEmptyCollection` | `boolean` | - | Whether the ComboBox allows an empty collection |
@@ -344,10 +343,11 @@ When using render functions with ComboBox, these values are provided:
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `state` | `ComboBoxState` | The state of the ComboBox |
-| `inputValue` | `string` | The current input value |
-| `selectedKey` | `Key \| null` | The currently selected key |
-| `selectedItem` | `Node \| null` | The currently selected item |
+| `isOpen` | `boolean` | Whether the popover is open |
+| `isDisabled` | `boolean` | Whether the combo box is disabled |
+| `isInvalid` | `boolean` | Whether the combo box is invalid |
+| `isRequired` | `boolean` | Whether the combo box is required |
+| `isReadOnly` | `boolean` | Whether the combo box is read-only |
 
 ## Accessibility
 
