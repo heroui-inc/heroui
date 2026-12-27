@@ -1,15 +1,19 @@
 import type {DateValue} from "@internationalized/date";
-import type {ComponentProps} from "react";
+import type {ComponentProps, ReactNode} from "react";
 
-import {act, render, screen, setupUser} from "@heroui/testing/helpers";
+import {act, render, screen, setupUser, waitFor} from "@heroui/testing/helpers";
 import {CalendarDate} from "@internationalized/date";
 
 import {Calendar} from "@/components/calendar";
+import {I18nProvider} from "@/components/rac";
 
 const MIN_VALUE = new CalendarDate(2020, 1, 1);
 const MAX_VALUE = new CalendarDate(2030, 12, 31);
 
-const renderCalendar = (props: Partial<ComponentProps<typeof Calendar>> = {}) =>
+const renderCalendar = (
+  props: Partial<ComponentProps<typeof Calendar>> = {},
+  options?: Parameters<typeof render>[1],
+) =>
   render(
     <Calendar
       aria-label="Event date"
@@ -38,6 +42,7 @@ const renderCalendar = (props: Partial<ComponentProps<typeof Calendar>> = {}) =>
         </Calendar.YearPickerGridBody>
       </Calendar.YearPickerGrid>
     </Calendar>,
+    options,
   );
 
 const getDayCell = (label: string) =>
@@ -257,6 +262,37 @@ describe("Calendar", () => {
 
       expect(screen.getByRole("button", {name: "2026"})).toHaveAttribute("data-selected", "true");
     });
+
+    it.each([
+      {direction: "LTR", locale: "en-US", next: "{ArrowRight}", previous: "{ArrowLeft}"},
+      {direction: "RTL", locale: "he-IL", next: "{ArrowLeft}", previous: "{ArrowRight}"},
+    ])(
+      "supports arrow keys that follow the visual order of the years in $direction",
+      async ({locale, next, previous}) => {
+        renderCalendar(
+          {},
+          {
+            wrapper: ({children}: {children: ReactNode}) => (
+              <I18nProvider locale={locale}>{children}</I18nProvider>
+            ),
+          },
+        );
+
+        const getYear = (year: number) => screen.getByRole("button", {name: String(year)});
+
+        await user.click(screen.getByRole("button", {name: /year selector/}));
+        await waitFor(() => expect(getYear(2026)).toHaveFocus());
+
+        await user.keyboard(next);
+        expect(getYear(2027)).toHaveFocus();
+
+        await user.keyboard(previous);
+        expect(getYear(2026)).toHaveFocus();
+
+        await user.keyboard("{ArrowDown}");
+        expect(getYear(2029)).toHaveFocus();
+      },
+    );
 
     it("supports Escape dismiss for the year picker", async () => {
       renderCalendar();
