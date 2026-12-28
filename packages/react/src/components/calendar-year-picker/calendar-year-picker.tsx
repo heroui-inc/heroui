@@ -9,6 +9,7 @@ import {calendarYearPickerVariants} from "@heroui/styles";
 import React from "react";
 import {useCalendarHeading, useCalendarYearPicker} from "react-aria/useCalendar";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
+import {useLocale} from "react-aria-components/I18nProvider";
 
 import {getYearRange} from "../../utils/calendar";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
@@ -276,6 +277,7 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
   Omit<React.JSX.IntrinsicElements[E], keyof CalendarYearPickerGridProps<E>>) => {
   const {calendarGridSlot, calendarRef, isYearPickerOpen, setIsYearPickerOpen} = useYearPicker();
   const state = useCalendarOrRangeState();
+  const {direction} = useLocale();
   const gridRef = React.useRef<HTMLDivElement>(null);
 
   const slots = React.useMemo(() => calendarYearPickerVariants(), []);
@@ -427,11 +429,14 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
 
     let nextIndex = currentIndex;
 
+    // The grid lays years out from right to left in RTL, so the horizontal arrows swap.
+    const isRTL = direction === "rtl";
+
     switch (e.key) {
-      case "ArrowRight":
+      case isRTL ? "ArrowLeft" : "ArrowRight":
         nextIndex = Math.min(currentIndex + 1, years.length - 1);
         break;
-      case "ArrowLeft":
+      case isRTL ? "ArrowRight" : "ArrowLeft":
         nextIndex = Math.max(currentIndex - 1, 0);
         break;
       case "ArrowDown":
