@@ -302,7 +302,7 @@ v3 Checkbox 支持渲染 prop，用于暴露状态信息：
 
 ```tsx
 <Checkbox id="terms">
-  {({isSelected, isIndeterminate, isHovered, isPressed, isFocused, isDisabled}) => (
+  {({isSelected, isIndeterminate, isDisabled, isReadOnly, isInvalid, isRequired}) => (
     <>
       <Checkbox.Content>
         <Checkbox.Control>
@@ -338,12 +338,12 @@ v3 Checkbox 支持渲染 prop，用于暴露状态信息：
 
 - `isSelected`：是否选中
 - `isIndeterminate`：是否为半选状态
-- `isHovered`：是否悬停
-- `isPressed`：是否处于按下中
-- `isFocused`：是否聚焦
-- `isFocusVisible`：是否应显示焦点环
 - `isDisabled`：是否禁用
 - `isReadOnly`：是否只读
+- `isInvalid`：是否无效
+- `isRequired`：是否必填
+
+`Checkbox` 和 `Checkbox.Indicator` 不提供悬停、按下和聚焦状态。请将函数传给 `Checkbox.Content`，以读取 `isHovered`、`isPressed`、`isFocused` 和 `isFocusVisible`。
 
 ## 样式变化
 
