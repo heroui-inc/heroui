@@ -79,6 +79,8 @@
   /* Fill Colors */
   --color-fill: var(--fill);
   --color-fill-hover: var(--fill-hover);
+  --color-fill-secondary: var(--fill-secondary);
+  --color-fill-secondary-hover: var(--fill-secondary-hover);
 
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-foreground: var(--accent-soft-foreground);

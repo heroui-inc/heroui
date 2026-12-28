@@ -309,9 +309,7 @@ When using render props with `className`, `style`, or `children`, these values a
 | `isInvalid` | `boolean` | Whether the field is currently invalid. |
 | `isReadOnly` | `boolean` | Whether the field is read-only. |
 | `isRequired` | `boolean` | Whether the field is required. |
-| `isFocused` | `boolean` | Whether the field is currently focused. |
-| `isFocusWithin` | `boolean` | Whether any child element is focused. |
-| `isFocusVisible` | `boolean` | Whether focus is visible (keyboard navigation). |
+| `state` | `DateFieldState` | State of the field, including the current `value`. |
 
 ### DateField.Group
 
@@ -330,7 +328,6 @@ DateField.Input accepts all props from React Aria's `DateInput` component plus t
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `className` | `string` | - | Tailwind classes merged with the component styles. |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
 
 The `DateField.Input` component accepts a render prop function that receives date segments. Each segment represents a part of the date (year, month, day, etc.).
 

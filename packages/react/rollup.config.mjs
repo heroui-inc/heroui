@@ -5,7 +5,6 @@ import babel from "@rollup/plugin-babel";
 import resolve from "@rollup/plugin-node-resolve";
 import {defineConfig} from "rollup";
 import peerDepsExternal from "rollup-plugin-peer-deps-external";
-import postcss from "rollup-plugin-postcss";
 
 const packageJson = JSON.parse(fs.readFileSync("./package.json", "utf-8"));
 
@@ -66,11 +65,6 @@ const plugins = [
     exclude: "node_modules/**",
     extensions: [".js", ".jsx", ".ts", ".tsx"],
     presets: [["@babel/preset-react", {runtime: "automatic"}], "@babel/preset-typescript"],
-  }),
-  postcss({
-    extract: true,
-    minimize: true,
-    modules: false,
   }),
 ];
 

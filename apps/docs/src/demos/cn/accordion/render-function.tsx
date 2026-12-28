@@ -52,7 +52,7 @@ export function RenderFunction() {
     >
       {items.map((item, index) => (
         <Accordion.Item key={index} render={(props) => <div data-custom="item" {...props} />}>
-          <Accordion.Heading render={(props) => <div data-custom="heading" {...props} />}>
+          <Accordion.Heading render={(props) => <h3 data-custom="heading" {...props} />}>
             <Accordion.Trigger render={(props) => <button data-custom="trigger" {...props} />}>
               {item.icon ? (
                 <span className="me-3 size-4 shrink-0 text-muted">{item.icon}</span>

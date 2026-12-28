@@ -115,7 +115,7 @@ HeroUI uses [BEM methodology](https://bem.info/en/methodology/) for consistent c
 /* Modifier */
 .button--primary { }
 .button--lg { }
-.accordion--outline { }
+.accordion--surface { }
 ```
 
 **Customizing components globally:**
@@ -171,7 +171,7 @@ const customButtonVariants = tv({
 
 type CustomButtonVariants = VariantProps<typeof customButtonVariants>;
 interface CustomButtonProps
-  extends Omit<ButtonProps, 'className'>,
+  extends Omit<ButtonProps, 'className' | 'size'>,
   CustomButtonVariants {
   className?: string;
 }
@@ -291,7 +291,7 @@ import { Button } from '@heroui/react';
 ## Component Classes Reference
 
 - **Button:** `.button`, `.button--{variant}`, `.button--{size}`, `.button--icon-only`
-- **Accordion:** `.accordion`, `.accordion__item`, `.accordion__trigger`, `.accordion__panel`, `.accordion--outline`
+- **Accordion:** `.accordion`, `.accordion__item`, `.accordion__trigger`, `.accordion__panel`, `.accordion--surface`
 
 > **Note:** See component docs for complete class references: [Button](/docs/react/components/button#css-classes), [Accordion](/docs/react/components/accordion#css-classes)
 

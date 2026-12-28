@@ -11,7 +11,7 @@ HeroUI v3 is a modern React UI library built with Tailwind CSS v4, using a pnpm 
 - **Node.js**: v26 (see `.nvmrc`; `engines` also allows v24.15+)
 - **pnpm**: v12 (exact version pinned in root `packageManager`)
 - **React**: v19+
-- **Tailwind CSS**: v4.3.3
+- **Tailwind CSS**: v4.3.5
 - **TypeScript**: v5.9.3
 - **Turborepo**: Build orchestration
 - **Storybook**: Component development

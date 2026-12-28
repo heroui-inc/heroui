@@ -88,7 +88,6 @@
     "prettier-plugin-tailwindcss": "0.8.1",
     "rollup": "4.68.7",
     "rollup-plugin-peer-deps-external": "2.2.4",
-    "rollup-plugin-postcss": "4.0.2",
     "turbo": "2.11.13",
     "typescript": "5.9.3",
     "typescript-eslint": "8.73.0",

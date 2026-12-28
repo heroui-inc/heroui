@@ -12,8 +12,14 @@ export function RenderFunction() {
     >
       <ListBox.Item
         id="1"
-        render={(props) => <span {...props} data-custom="foo" />}
         textValue="Bob"
+        render={(props) =>
+          "href" in props ? (
+            <a {...props} data-custom="foo" />
+          ) : (
+            <div {...props} data-custom="foo" />
+          )
+        }
       >
         <Avatar size="sm">
           <Avatar.Image
@@ -30,8 +36,14 @@ export function RenderFunction() {
       </ListBox.Item>
       <ListBox.Item
         id="2"
-        render={(props) => <span {...props} data-custom="bar" />}
         textValue="Fred"
+        render={(props) =>
+          "href" in props ? (
+            <a {...props} data-custom="bar" />
+          ) : (
+            <div {...props} data-custom="bar" />
+          )
+        }
       >
         <Avatar size="sm">
           <Avatar.Image
@@ -48,8 +60,14 @@ export function RenderFunction() {
       </ListBox.Item>
       <ListBox.Item
         id="3"
-        render={(props) => <span {...props} data-custom="baz" />}
         textValue="Martha"
+        render={(props) =>
+          "href" in props ? (
+            <a {...props} data-custom="baz" />
+          ) : (
+            <div {...props} data-custom="baz" />
+          )
+        }
       >
         <Avatar size="sm">
           <Avatar.Image

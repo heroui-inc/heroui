@@ -22,12 +22,11 @@ curl -fsSL https://heroui.com/install | bash -s heroui-native
 
 ## CRITICAL: Native Only - Do Not Use Web Patterns
 
-**This guide is for HeroUI Native ONLY.** Do NOT apply HeroUI React (web) patterns — the package, styling engine, and color format all differ:
+**This guide is for HeroUI Native ONLY.** Do NOT apply HeroUI React (web) patterns — the package and styling engine differ:
 
 | Feature      | React (Web)          | Native (Mobile)                     |
 | ------------ | -------------------- | ----------------------------------- |
 | **Styling**  | Tailwind CSS v4      | Uniwind (Tailwind for React Native) |
-| **Colors**   | oklch format         | HSL format                          |
 | **Package**  | `@heroui/react` 	  | `heroui-native`                     |
 | **Platform** | Web browsers         | iOS & Android                       |
 
@@ -48,7 +47,7 @@ import { Button } from "heroui-native";
 
 - Semantic variants (`primary`, `secondary`, `tertiary`) over visual descriptions
 - Composition over configuration (compound components)
-- Theme variables with HSL color format
+- Theme variables with oklch color format
 - React Native StyleSheet patterns with Uniwind utilities
 
 ---
@@ -209,8 +208,8 @@ HeroUI Native uses CSS variables via Tailwind/Uniwind for theming. Theme colors 
 
 ```css
 @theme {
-	--color-accent: hsl(260, 100%, 70%);
-	--color-accent-foreground: hsl(0, 0%, 100%);
+	--color-accent: oklch(0.6204 0.195 253.83);
+	--color-accent-foreground: oklch(0.9911 0 0);
 }
 ```
 

@@ -468,7 +468,6 @@ v2 provided `content1`, `content2`, `content3`, and `content4` colors for layere
 <div className="bg-surface">Base surface</div>
 <div className="bg-surface-secondary">Secondary surface</div>
 <div className="bg-surface-tertiary">Tertiary surface</div>
-<div className="bg-surface-quaternary">Quaternary surface</div>
 
 // v3 - Overlay colors for floating components
 <div className="bg-overlay">Overlay (tooltips, popovers, modals)</div>
@@ -482,13 +481,13 @@ v2 provided `content1`, `content2`, `content3`, and `content4` colors for layere
 | `bg-content1` | `bg-overlay` | Floating components (tooltips, popovers, modals) |
 | `bg-content2` | `bg-surface-secondary` | Secondary surface level |
 | `bg-content3` | `bg-surface-tertiary` | Tertiary surface level |
-| `bg-content4` | `bg-surface-quaternary` | Quaternary surface level |
+| `bg-content4` | `bg-surface-tertiary` | No fourth level; use the tertiary surface |
 
 **Key Changes:**
 
 1. **Semantic Naming**: `content1-4` replaced with `surface` and `overlay` for clearer semantics
 2. **Component-Specific**: Use `bg-surface` for page-level components, `bg-overlay` for floating components
-3. **Auto-Calculated**: Surface levels (`secondary`, `tertiary`, `quaternary`) are automatically calculated from the base `surface` color using `color-mix()`
+3. **Separate Variables**: Surface levels (`secondary`, `tertiary`) have their own variables (`--surface-secondary`, `--surface-tertiary`), so override them when you change `--surface`
 
 ### Spacing & Layout Tokens
 

@@ -159,6 +159,9 @@
      */
     --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
     --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+    /* A stronger step for checkbox and radio: too small to read at the `--fill` step */
+    --fill-secondary: color-mix(in oklab, var(--foreground) 14%, transparent);
+    --fill-secondary-hover: color-mix(in oklab, var(--foreground) 18%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
@@ -297,6 +300,9 @@
     /* Higher than light: near-black backgrounds swallow small additions */
     --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
     --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+    /* A stronger step for checkbox and radio: too small to read at the `--fill` step */
+    --fill-secondary: color-mix(in oklab, var(--foreground) 20%, transparent);
+    --fill-secondary-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);

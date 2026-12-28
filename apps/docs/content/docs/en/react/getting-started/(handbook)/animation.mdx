@@ -4,7 +4,7 @@ description: Add smooth animations and transitions to HeroUI v3 components
 icon: copy-transparent
 ---
 
-HeroUI components support multiple animation approaches: built-in CSS transitions, custom CSS animations, and JavaScript libraries like Framer Motion.
+HeroUI components support multiple animation approaches: built-in CSS transitions, custom CSS animations, and JavaScript libraries like Motion.
 
 ## Built-in Animations
 
@@ -80,14 +80,14 @@ HeroUI components use data attributes to expose their state for animation:
 }
 ```
 
-## Framer Motion
+## Motion
 
-HeroUI components work seamlessly with Framer Motion for advanced animations.
+HeroUI components work seamlessly with Motion for advanced animations.
 
 **Basic usage:**
 
 ```tsx
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Button } from '@heroui/react';
 
 const MotionButton = motion(Button);
@@ -117,7 +117,7 @@ const MotionButton = motion(Button);
 **Layout animations:**
 
 ```tsx
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 
 function Tabs({ items, selected }) {
   return (
@@ -181,10 +181,10 @@ HeroUI extends Tailwind's `motion-reduce:` variant to support both the native `p
 }
 ```
 
-With Framer Motion:
+With Motion:
 
 ```tsx
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'motion/react';
 
 function AnimatedCard() {
   const shouldReduceMotion = useReducedMotion();

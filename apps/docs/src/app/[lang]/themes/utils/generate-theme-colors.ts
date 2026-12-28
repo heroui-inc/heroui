@@ -702,6 +702,7 @@ export function generateThemeColors(params: ColorGenerationParams): GeneratedThe
  *   - Dark:  accent/warning/success soft 12%/16%, danger 15%/20%
  *
  * Fill (foreground over transparent) also differs: light 4.5%/7%, dark 9%/12%.
+ * So does the stronger secondary fill: light 14%/18%, dark 20%/25%.
  */
 export function getDerivedColorFormulas(
   theme: "light" | "dark",
@@ -711,6 +712,7 @@ export function getDerivedColorFormulas(
   const vibrant = options?.vibrant ?? false;
   const [softPct, softHoverPct] = isLight ? ["15%", "20%"] : ["12%", "16%"];
   const [fillPct, fillHoverPct] = isLight ? ["4.5%", "7%"] : ["9%", "12%"];
+  const [fillSecondaryPct, fillSecondaryHoverPct] = isLight ? ["14%", "18%"] : ["20%", "25%"];
 
   const vibrantSoftFg = "color-mix(in oklab, var(--VAR) 92%, var(--foreground) 8%)";
   const sfFg = (colorVar: string, accessibleFormula: string) =>
@@ -753,6 +755,8 @@ export function getDerivedColorFormulas(
       "color-mix(in oklab, var(--field-background, var(--default)) 90%, var(--field-foreground, var(--foreground)) 2%)",
     "--fill": `color-mix(in oklab, var(--foreground) ${fillPct}, transparent)`,
     "--fill-hover": `color-mix(in oklab, var(--foreground) ${fillHoverPct}, transparent)`,
+    "--fill-secondary": `color-mix(in oklab, var(--foreground) ${fillSecondaryPct}, transparent)`,
+    "--fill-secondary-hover": `color-mix(in oklab, var(--foreground) ${fillSecondaryHoverPct}, transparent)`,
     "--separator-secondary":
       "color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)",
     "--separator-tertiary":

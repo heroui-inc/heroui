@@ -232,7 +232,7 @@
   @apply shadow-none;
   background-color: var(--checkbox-control-bg);
 
-  --checkbox-control-bg: var(--default);
+  --checkbox-control-bg: var(--fill-secondary);
 
   /* Hover state */
   .checkbox:hover &,

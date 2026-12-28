@@ -169,6 +169,10 @@ The component supports these interactive states:
 | Prop       | Type        | Default | Description                    |
 | ---------- | ----------- | ------- | ------------------------------ |
 | `children` | `ReactNode` | -       | Trigger and container elements |
+| `isOpen` | `boolean` | - | Whether the overlay is open (controlled) |
+| `defaultOpen` | `boolean` | - | Whether the overlay is open by default (uncontrolled) |
+| `onOpenChange` | `(isOpen: boolean) => void` | - | Handler called when the open state changes |
+| `state` | `UseOverlayStateReturn` | - | Controlled overlay state from `useOverlayState` |
 
 ### Modal.Trigger
 
@@ -251,7 +255,7 @@ state.isOpen; // Current state
 state.open(); // Open modal
 state.close(); // Close modal
 state.toggle(); // Toggle state
-state.setOpen(); // Set state directly
+state.setOpen(true); // Set state directly
 ```
 
 ## Accessibility

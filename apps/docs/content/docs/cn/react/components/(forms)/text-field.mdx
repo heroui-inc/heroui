@@ -160,7 +160,6 @@ TextField 会根据状态自动管理以下 data 属性：
 | `isInvalid` | `boolean` | - | 当前值是否无效。 |
 | `validate` | `(value: string) => ValidationError \| true \| null \| undefined` | - | 自定义校验函数。 |
 | `validationBehavior` | `'native' \| 'aria'` | `'native'` | 使用原生 HTML 表单校验还是 ARIA 属性。 |
-| `validationErrors` | `string[]` | - | 服务端校验错误。 |
 
 #### Value Props
 
@@ -224,9 +223,6 @@ TextField 与以下独立组件配合使用，请直接按需引入并组合：
 | `isInvalid` | `boolean` | 字段当前是否无效。 |
 | `isReadOnly` | `boolean` | 字段是否只读。 |
 | `isRequired` | `boolean` | 字段是否必填。 |
-| `isFocused` | `boolean` | 字段是否聚焦（已弃用：请使用 `isFocusWithin`）。 |
-| `isFocusWithin` | `boolean` | 是否有任一子元素聚焦。 |
-| `isFocusVisible` | `boolean` | 是否为可见键盘焦点。 |
 
 ## 相关组件
 

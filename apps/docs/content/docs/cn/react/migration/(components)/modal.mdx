@@ -123,7 +123,7 @@ export default function App() {
 ### 3. 状态管理
 
 **v2：** 使用 `useDisclosure`。  
-**v3：** 内置触发场景下可不需要状态；也可在 `Modal.Backdrop` 上用受控的 `isOpen` / `onOpenChange`，或使用 `useOverlayState` 并把 `state` 传给根组件。
+**v3：** 内置触发场景下可不需要状态；也可在 `Modal` 根组件上用受控的 `isOpen` / `onOpenChange`，或使用 `useOverlayState` 并把 `state` 传给根组件。
 
 #### `useOverlayState` 替代 `useDisclosure`
 
@@ -189,8 +189,8 @@ const state = useOverlayState();
 | `placement`                 | `placement`（在 `Modal.Container`） | 移到 Container                                            |
 | `isDismissable`             | `isDismissable`（在 **`Modal.Backdrop`**） | 移到 `Modal.Backdrop`                              |
 | `isKeyboardDismissDisabled` | `isKeyboardDismissDisabled`（在 **`Modal.Backdrop`**） | 移到 `Modal.Backdrop`              |
-| `isOpen`                    | `isOpen`（在 **`Modal.Backdrop`**） | 受控状态在 `Modal.Backdrop`                              |
-| `onOpenChange`              | `onOpenChange`（在 **`Modal.Backdrop`**） | 同上                                                 |
+| `isOpen`                    | `isOpen`（在 **`Modal`** 根组件） | 仅在没有 `Modal` 根组件时才设置在 `Modal.Backdrop` 上 |
+| `onOpenChange`              | `onOpenChange`（在 **`Modal`** 根组件） | 同上                                                 |
 | `onClose`                   | -                               | 使用渲染 prop 提供的 `close`                                 |
 | `hideCloseButton`           | -                               | 省略 `Modal.CloseTrigger` 即可                               |
 | `closeButton`               | -                               | 使用 `Modal.CloseTrigger` 自定义内容                         |
@@ -228,9 +228,9 @@ const state = useOverlayState();
 
     const [isOpen, setIsOpen] = useState(false);
 
-    <Modal>
+    <Modal isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button onPress={() => setIsOpen(true)}>Open</Button>
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             {({close}) => (
@@ -253,9 +253,9 @@ const state = useOverlayState();
 
     const state = useOverlayState();
 
-    <Modal>
+    <Modal isOpen={state.isOpen} onOpenChange={state.setOpen}>
       <Button onPress={state.open}>Open</Button>
-      <Modal.Backdrop isOpen={state.isOpen} onOpenChange={state.setOpen}>
+      <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog>
             {({close}) => (

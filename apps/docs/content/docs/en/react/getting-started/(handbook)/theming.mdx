@@ -502,6 +502,8 @@ For a complete reference, see: [Colors Documentation](/docs/react/getting-starte
     /* Fill Colors */
     --color-fill: var(--fill);
     --color-fill-hover: var(--fill-hover);
+    --color-fill-secondary: var(--fill-secondary);
+    --color-fill-secondary-hover: var(--fill-secondary-hover);
 
     --color-accent-soft: var(--accent-soft);
     --color-accent-soft-foreground: var(--accent-soft-foreground);
@@ -597,6 +599,8 @@ For a complete reference, see: [Colors Documentation](/docs/react/getting-starte
 Form controls rely on `--field-*` theme variables. Hover, focus, and border variants are defined under **Calculated Colors** in `variables.css` and mapped to Tailwind in `theme.css` (e.g. `--color-field-hover: var(--field-hover)`). Override `--field-background`, `--field-hover`, and related tokens in your theme to restyle inputs, checkboxes, radios, and OTP slots without affecting surfaces like buttons or cards.
 
 The `secondary` variant of each field and the Tabs track use `--fill` instead: `--foreground` at low opacity. Because it is translucent, it keeps the same contrast on `--background` and inside cards, so the same variant works in both places. Override `--fill` and `--fill-hover` to make these insets stronger or softer.
+
+Checkbox and Radio are much smaller, so their `secondary` variant uses a stronger step, `--fill-secondary`: `--foreground` at 14% opacity in light and 20% in dark. Override `--fill-secondary` and `--fill-secondary-hover` to change it.
 
 ## Scrollbars
 

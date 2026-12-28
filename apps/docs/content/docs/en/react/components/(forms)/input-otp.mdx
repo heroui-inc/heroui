@@ -112,11 +112,11 @@ To customize the InputOTP component classes, you can use the `@layer components`
   }
 
   .input-otp__slot[data-active="true"] {
-    @apply border-accent-500 ring-2 ring-accent-200;
+    @apply border-accent ring-2 ring-accent-soft;
   }
 
   .input-otp__separator {
-    @apply w-2 h-1 bg-border-strong rounded-full;
+    @apply w-2 h-1 bg-separator-tertiary rounded-full;
   }
 }
 ```
@@ -131,7 +131,6 @@ The InputOTP component uses these CSS classes ([View source styles](https://gith
 
 #### Base Classes [!toc]
 - `.input-otp` - Base container
-- `.input-otp__container` - Inner container from input-otp library
 - `.input-otp__group` - Group of slots
 - `.input-otp__slot` - Individual input slot
 - `.input-otp__slot-value` - The character inside a slot
@@ -143,7 +142,7 @@ The InputOTP component uses these CSS classes ([View source styles](https://gith
 - `.input-otp__slot[data-filled="true"]` - Slot with a character
 - `.input-otp__slot[data-disabled="true"]` - Disabled slot
 - `.input-otp__slot[data-invalid="true"]` - Invalid slot
-- `.input-otp__container[data-disabled="true"]` - Disabled container
+- `.input-otp[data-disabled="true"]` - Disabled container
 
 ### Interactive States
 
@@ -170,7 +169,6 @@ InputOTP is built on top of the [input-otp](https://github.com/guilhermerodz/inp
 | `onChange` | `(value: string) => void` | - | Handler called when the value changes. |
 | `onComplete` | `(value: string) => void` | - | Handler called when all slots are filled. |
 | `className` | `string` | - | Additional CSS classes for the container. |
-| `containerClassName` | `string` | - | CSS classes for the inner container. |
 | `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
 | `children` | `React.ReactNode` | - | InputOTP.Group, InputOTP.Slot, and InputOTP.Separator components. |
 

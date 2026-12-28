@@ -73,4 +73,53 @@ describe("ColorSwatchPicker", () => {
 
     expect(color.toString("hex").toLowerCase()).toBe("#22c55e");
   });
+
+  describe("style prop merging", () => {
+    it("merges an object style prop while preserving --color-swatch-current", () => {
+      render(
+        <ColorSwatchPicker aria-label="Color presets">
+          <ColorSwatchPicker.Item
+            color="#ef4444"
+            style={{outline: "2px solid rgb(37, 99, 235)", outlineOffset: "3px"}}
+          >
+            <ColorSwatchPicker.Swatch />
+            <ColorSwatchPicker.Indicator />
+          </ColorSwatchPicker.Item>
+        </ColorSwatchPicker>,
+      );
+
+      const option = screen.getByRole("option");
+
+      expect(option.style.outline).toBe("2px solid rgb(37, 99, 235)");
+      expect(option.style.outlineOffset).toBe("3px");
+      expect(option.style.getPropertyValue("--color-swatch-current")).not.toBe("");
+    });
+
+    it("merges a function style prop receiving render props while preserving --color-swatch-current", () => {
+      const styleFn = vi.fn((renderProps) => ({
+        outline: renderProps.isSelected
+          ? "2px solid rgb(16, 185, 129)"
+          : "2px solid rgb(37, 99, 235)",
+      }));
+
+      render(
+        <ColorSwatchPicker aria-label="Color presets" defaultValue="#ef4444">
+          <ColorSwatchPicker.Item color="#ef4444" style={styleFn}>
+            <ColorSwatchPicker.Swatch />
+            <ColorSwatchPicker.Indicator />
+          </ColorSwatchPicker.Item>
+        </ColorSwatchPicker>,
+      );
+
+      const option = screen.getByRole("option");
+
+      expect(styleFn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isSelected: true,
+        }),
+      );
+      expect(option.style.outline).toBe("2px solid rgb(16, 185, 129)");
+      expect(option.style.getPropertyValue("--color-swatch-current")).not.toBe("");
+    });
+  });
 });

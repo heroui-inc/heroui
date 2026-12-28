@@ -112,11 +112,11 @@ InputOTP 组件支持两种视觉变体：
   }
 
   .input-otp__slot[data-active="true"] {
-    @apply border-accent-500 ring-2 ring-accent-200;
+    @apply border-accent ring-2 ring-accent-soft;
   }
 
   .input-otp__separator {
-    @apply w-2 h-1 bg-border-strong rounded-full;
+    @apply w-2 h-1 bg-separator-tertiary rounded-full;
   }
 }
 ```
@@ -131,7 +131,6 @@ InputOTP 组件使用以下 CSS 类（[查看源码样式](https://github.com/he
 
 #### 基础类 [!toc]
 - `.input-otp` - 基础容器
-- `.input-otp__container` - input-otp 库的内部容器
 - `.input-otp__group` - slot 组
 - `.input-otp__slot` - 单个输入 slot
 - `.input-otp__slot-value` - slot 内的字符
@@ -143,7 +142,7 @@ InputOTP 组件使用以下 CSS 类（[查看源码样式](https://github.com/he
 - `.input-otp__slot[data-filled="true"]` - 含字符的 slot
 - `.input-otp__slot[data-disabled="true"]` - 禁用的 slot
 - `.input-otp__slot[data-invalid="true"]` - 无效的 slot
-- `.input-otp__container[data-disabled="true"]` - 禁用的容器
+- `.input-otp[data-disabled="true"]` - 禁用的容器
 
 ### 交互状态
 
@@ -170,7 +169,6 @@ InputOTP 基于 [input-otp](https://github.com/guilhermerodz/input-otp) 库构�
 | `onChange` | `(value: string) => void` | - | 值变化时的回调 |
 | `onComplete` | `(value: string) => void` | - | 所有 slot 填满时的回调 |
 | `className` | `string` | - | 容器的附加 CSS 类 |
-| `containerClassName` | `string` | - | 内部容器的 CSS 类 |
 | `variant` | `"primary" \| "secondary"` | `"primary"` | 视觉变体。`primary` 为默认带阴影样式；`secondary` 为低强调无阴影，适用于 Surface 内 |
 | `children` | `React.ReactNode` | - | InputOTP.Group、InputOTP.Slot 与 InputOTP.Separator 组件 |
 

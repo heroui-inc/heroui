@@ -6,6 +6,8 @@ import {page, userEvent} from "vitest/browser";
 import {Checkbox} from "@/components/checkbox";
 import {Label} from "@/components/label";
 
+import {BACKDROPS, SECONDARY_FILL_CONTRAST, fillContrast} from "../../helpers/contrast";
+
 import "@/styles.css";
 
 const DASH = '[data-slot="checkbox-default-indicator--indeterminate"]';
@@ -63,6 +65,29 @@ describe("Checkbox (browser)", () => {
     expect(getComputedStyle(label.element()).cursor).toBe("pointer");
     await label.click();
     await expect.element(checkbox).toBeChecked();
+  });
+
+  describe("secondary fill", () => {
+    const control = () => document.querySelector('[data-slot="checkbox-control"]')!;
+
+    for (const theme of ["light", "dark"] as const) {
+      it(`exposes an empty box on every backdrop (${theme})`, async () => {
+        for (const backdrop of BACKDROPS) {
+          const view = await render(
+            <div data-testid="backdrop" data-theme={theme} style={{background: `var(${backdrop})`}}>
+              {fixture({variant: "secondary"})}
+            </div>,
+          );
+
+          expect(
+            fillContrast(control(), page.getByTestId("backdrop").element()),
+            backdrop,
+          ).toBeGreaterThanOrEqual(SECONDARY_FILL_CONTRAST[theme]);
+
+          await view.unmount();
+        }
+      });
+    }
   });
 
   describe("indeterminate exit", () => {

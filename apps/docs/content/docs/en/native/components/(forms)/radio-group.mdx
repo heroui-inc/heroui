@@ -40,10 +40,10 @@ import { RadioGroup } from 'heroui-native';
 - **RadioGroup.Item**: Individual radio option within a RadioGroup. Must be used inside RadioGroup. Handles selection state and renders a default `<Radio />` indicator when text children are provided. Supports render function children to access state (`isSelected`, `isInvalid`, `isDisabled`).
 - **Label**: Optional clickable text label for the radio option. Linked to the radio for accessibility. Use the [Label](./label) component directly.
 - **Description**: Optional secondary text below the label. Provides additional context about the radio option. Use the [Description](./description) component directly.
-- **Radio**: The [Radio](./radio) component used inside `RadioGroup.Item` to render the radio indicator. Automatically detects the `RadioGroupItem` context and derives `isSelected`, `isDisabled`, `isInvalid`, and `variant` from it.
-- **Radio.Indicator**: Optional container for the radio circle. Renders default thumb if no children provided. Manages the visual selection state. See [Radio](./radio) for full API.
+- **Radio**: The [Radio](#radio-inside-radiogroupitem) component used inside `RadioGroup.Item` to render the radio indicator. Automatically detects the `RadioGroupItem` context and derives `isSelected`, `isDisabled`, `isInvalid`, and `variant` from it.
+- **Radio.Indicator**: Optional container for the radio circle. Renders default thumb if no children provided. Manages the visual selection state. See [Radio](#radio-inside-radiogroupitem) for full API.
 - **Radio.IndicatorBackground**: Optional theme-aware background container rendered behind the indicator content. Mounted automatically for the `secondary` variant while unselected and not invalid, when the active theme registers default background content (e.g. `glass`). Replace or remove it via the `background` prop on `Radio.Indicator`.
-- **Radio.IndicatorThumb**: Optional inner circle that appears when selected. Animates scale based on selection. Can be replaced with custom content. See [Radio](./radio) for full API.
+- **Radio.IndicatorThumb**: Optional inner circle that appears when selected. Animates scale based on selection. Can be replaced with custom content. See [Radio](#radio-inside-radiogroupitem) for full API.
 - **FieldError**: Error message displayed when radio group is invalid. Shown with animation below the radio group content. Use the [FieldError](./field-error) component directly.
 
 ## Usage
@@ -325,9 +325,9 @@ Animation configuration for radio indicator thumb component. Can be:
 
 **Note:** For labels, descriptions, and error messages, use the base components directly:
 
-- Use [Label](../label/label.md) component for labels
-- Use [Description](../description/description.md) component for descriptions
-- Use [FieldError](../field-error/field-error.md) component for error messages
+- Use [Label](./label) component for labels
+- Use [Description](./description) component for descriptions
+- Use [FieldError](./field-error) component for error messages
 
 ## Hooks
 
