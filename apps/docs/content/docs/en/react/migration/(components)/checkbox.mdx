@@ -302,7 +302,7 @@ v3 Checkbox supports a render prop pattern that provides state information:
 
 ```tsx
 <Checkbox id="terms">
-  {({isSelected, isIndeterminate, isHovered, isPressed, isFocused, isDisabled}) => (
+  {({isSelected, isIndeterminate, isDisabled, isReadOnly, isInvalid, isRequired}) => (
     <>
       <Checkbox.Content>
         <Checkbox.Control>
@@ -337,12 +337,12 @@ v3 Checkbox supports a render prop pattern that provides state information:
 Available render props:
 - `isSelected` - Whether checkbox is checked
 - `isIndeterminate` - Whether checkbox is in indeterminate state
-- `isHovered` - Whether checkbox is hovered
-- `isPressed` - Whether checkbox is currently pressed
-- `isFocused` - Whether checkbox is focused
-- `isFocusVisible` - Whether checkbox should show focus indicator
 - `isDisabled` - Whether checkbox is disabled
 - `isReadOnly` - Whether checkbox is read only
+- `isInvalid` - Whether checkbox is invalid
+- `isRequired` - Whether checkbox is required
+
+Hover, press and focus state is not available on `Checkbox` or `Checkbox.Indicator`. Pass a function to `Checkbox.Content` to read `isHovered`, `isPressed`, `isFocused` and `isFocusVisible`.
 
 ## Styling Changes
 
