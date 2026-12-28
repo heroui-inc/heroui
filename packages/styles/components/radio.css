@@ -35,7 +35,7 @@
 
     /* The field root already dims nested content, including a nested Label. */
     [data-slot="label"] {
-      opacity: 1;
+      @apply opacity-100;
     }
   }
 }
