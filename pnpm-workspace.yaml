@@ -7,10 +7,6 @@ packages:
   - "!apps/*/.turbo"
 
 overrides:
-  # GHSA-gcqx-w48m-w2h4: the patch below replaces the resolver's only
-  # deepmerge call (cloning static defaults) with Node 22+ structuredClone.
-  # Remove this override and patch once upstream drops/fixes deepmerge.
-  "@rollup/plugin-node-resolve@16.0.3>deepmerge": "-"
   # Security patches for transitive dependencies. Drop once the parents
   # (eslint, fumadocs-*, next, postcss, css-tree) ship updated ranges.
   # GHSA-2883-xcg3-v3hh
@@ -50,6 +46,3 @@ allowBuilds:
   "msgpackr-extract": true
   "sharp": true
   "unrs-resolver": true
-
-patchedDependencies:
-  "@rollup/plugin-node-resolve@16.0.3": patches/@rollup__plugin-node-resolve@16.0.3.patch
