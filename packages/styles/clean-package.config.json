@@ -30,6 +30,7 @@
       "./themes/*.css": "./dist/themes/*.css",
       "./utilities": "./dist/utilities/index.css",
       "./variants": "./dist/variants/index.css",
+      "./dist/heroui.min.css": "./dist/heroui.min.css",
       "./package.json": "./package.json"
     }
   },
