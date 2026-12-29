@@ -46,7 +46,7 @@ export function WithImages() {
               <Card.Header className="gap-3">
                 <CircleDollar
                   aria-label="Dollar sign icon"
-                  className="text-primary size-8 shrink-0"
+                  className="size-8 shrink-0 text-accent"
                   role="img"
                 />
                 <div className="flex flex-col gap-1">

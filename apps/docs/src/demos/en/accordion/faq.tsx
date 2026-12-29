@@ -55,7 +55,7 @@ export function FAQ() {
       </div>
       {categories.map((category) => (
         <div key={category.title}>
-          <p className="text-md mb-2 font-medium text-muted">{category.title}</p>
+          <p className="mb-2 text-base font-medium text-muted">{category.title}</p>
           <Accordion className="w-full" variant="surface">
             {category.items.map((item, index) => (
               <Accordion.Item key={index}>

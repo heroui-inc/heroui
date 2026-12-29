@@ -19,7 +19,7 @@ export function Basic() {
           </Button>
         </Disclosure.Heading>
         <Disclosure.Content>
-          <Disclosure.Body className="shadow-panel flex flex-col items-center rounded-3xl bg-surface p-4 text-center">
+          <Disclosure.Body className="flex flex-col items-center rounded-3xl bg-surface p-4 text-center shadow-surface">
             <p className="text-sm text-muted">
               Scan this QR code with your camera app to preview the HeroUI native components.
             </p>

@@ -206,7 +206,7 @@ If you're using Next.js, use the optimized `Image` component:
       return (
         <div className="relative overflow-hidden rounded-lg bg-default">
           {isLoading && (
-            <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-default-300 to-transparent" />
+            <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-surface-tertiary to-transparent" />
           )}
           <img
             src={src}
@@ -374,7 +374,7 @@ If you frequently use images with similar features, you can create a reusable co
         return (
           <div className={cn("relative overflow-hidden", radiusClasses[radius], shadowClasses[shadow])}>
             {isLoading && (
-              <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-default-300 to-transparent" />
+              <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-surface-tertiary to-transparent" />
             )}
             {imageElement}
           </div>
