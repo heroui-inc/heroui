@@ -101,7 +101,7 @@ export default function App() {
     ```tsx
     import { useState } from "react";
 
-    const [value, setValue] = useState(25);
+    const [value, setValue] = useState<number | number[]>(25);
 
     <Slider value={value} onChange={setValue}>
       <Label>Volume</Label>

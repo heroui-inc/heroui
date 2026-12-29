@@ -285,9 +285,11 @@ export default function App() {
   </Tab>
   <Tab value="v3">
     ```tsx
+    import { useState } from "react";
+    import type { Selection } from "@heroui/react";
     import { Table, Checkbox } from "@heroui/react";
 
-    const [selectedKeys, setSelectedKeys] = useState(new Set(["1"]));
+    const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set(["1"]));
 
     <Table>
       <Table.ScrollContainer>
@@ -358,7 +360,10 @@ export default function App() {
   </Tab>
   <Tab value="v3">
     ```tsx
-    const [sortDescriptor, setSortDescriptor] = useState({
+    import { useState } from "react";
+    import type { SortDescriptor } from "@heroui/react";
+
+    const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
       column: "name",
       direction: "ascending",
     });
