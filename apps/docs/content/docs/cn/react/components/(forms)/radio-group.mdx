@@ -131,15 +131,15 @@ RadioGroup 组件支持两种视觉变体：
   }
 
   .radio {
-    @apply gap-4 rounded-lg border border-border p-3 hover:bg-surface-hovered;
+    @apply gap-4 rounded-lg border border-border p-3 hover:bg-surface-hover;
   }
 
   .radio__control {
     @apply border-2 border-accent;
   }
 
-  .radio__indicator {
-    @apply bg-primary;
+  .radio__indicator:empty::before {
+    @apply bg-default;
   }
 
   .radio__content {
