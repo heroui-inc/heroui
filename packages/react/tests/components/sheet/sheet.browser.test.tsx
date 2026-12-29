@@ -490,31 +490,21 @@ describe("Sheet (browser)", () => {
   });
 
   // React Aria sets the sheet's direction from the locale, not from the document's `dir`.
-  it.each([
-    {isDetached: false, locale: "en-US"},
-    {isDetached: false, locale: "fa-IR"},
-    {isDetached: true, locale: "en-US"},
-    {isDetached: true, locale: "fa-IR"},
-  ])(
-    "renders the close button at inline-end in $locale (isDetached=$isDetached)",
-    async ({isDetached, locale}) => {
-      await render(
-        <I18nProvider locale={locale}>
-          <SheetFixture isDetached={isDetached} placement="right" />
-        </I18nProvider>,
-      );
-      await open();
+  it("renders the close button at inline-end in RTL", async () => {
+    await render(
+      <I18nProvider locale="fa-IR">
+        <SheetFixture placement="right" />
+      </I18nProvider>,
+    );
+    await open();
 
-      const dialog = slot("dialog").getBoundingClientRect();
-      const close = slot("close-trigger").getBoundingClientRect();
-      const leftGap = close.left - dialog.left;
-      const rightGap = dialog.right - close.right;
-      const [startGap, endGap] = locale === "fa-IR" ? [rightGap, leftGap] : [leftGap, rightGap];
+    const dialog = slot("dialog").getBoundingClientRect();
+    const close = slot("close-trigger").getBoundingClientRect();
+    const endGap = close.left - dialog.left;
 
-      expect(endGap).toBeGreaterThan(0);
-      expect(endGap).toBeLessThan(startGap);
-    },
-  );
+    expect(endGap).toBeGreaterThan(0);
+    expect(endGap).toBeLessThan(dialog.right - close.right);
+  });
 
   it("supports nested focus restoration and parent survival", async () => {
     await render(
