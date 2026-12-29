@@ -62,7 +62,7 @@
     "access": "public"
   },
   "dependencies": {
-    "tailwind-variants": "4.2.1",
+    "tailwind-variants": "4.2.2",
     "tw-animate-css": "1.5.0"
   },
   "devDependencies": {
