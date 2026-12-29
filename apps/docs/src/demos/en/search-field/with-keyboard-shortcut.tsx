@@ -9,8 +9,11 @@ export function WithKeyboardShortcut() {
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Check for Shift+S
-      if (e.shiftKey && e.key === "S" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const target = e.target as HTMLElement;
+      const isTyping = target.isContentEditable || target.matches?.("input, textarea, select");
+
+      // Check for Shift+S, unless the user is typing in a field
+      if (!isTyping && e.shiftKey && e.key === "S" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         inputRef.current?.focus();
       }
