@@ -119,7 +119,7 @@ Slider 通过复合部件组成可拖拽的数值输入。
 使用 `value` 与 `onChange` 进入受控模式。`onChangeEnd` 在拖拽结束或点击定位完成后触发。
 
 ```tsx
-const [volume, setVolume] = useState(50);
+const [volume, setVolume] = useState<number | number[]>(50);
 
 <Slider value={volume} onChange={setVolume} onChangeEnd={(v) => save(v)}>
   <Slider.Output />
@@ -167,12 +167,12 @@ const [volume, setVolume] = useState(50);
 ## 示例
 
 ```tsx
-import { Label, Slider } from 'heroui-native';
+import { Label, Slider, type SliderValue } from 'heroui-native';
 import { useState } from 'react';
 import { View, Text } from 'react-native';
 
 export default function SliderExample() {
-  const [price, setPrice] = useState<number[]>([200, 800]);
+  const [price, setPrice] = useState<SliderValue>([200, 800]);
 
   return (
     <View className="px-8 gap-8">
