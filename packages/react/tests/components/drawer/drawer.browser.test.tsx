@@ -160,6 +160,56 @@ describe("Drawer (browser)", () => {
     await expect.element(trigger).toHaveFocus();
   });
 
+  it.each([
+    {gesture: "a swipe away from the dismiss edge", moves: [-60, -120]},
+    {gesture: "a drag flicked back toward the open position", moves: [40, 10]},
+  ])("supports staying open after $gesture", async ({moves}) => {
+    await render(<DrawerFixture placement="bottom" />);
+
+    await page.getByRole("button", {name: "Open Drawer"}).click();
+
+    const dialog = page.getByRole("dialog");
+
+    await expect.element(dialog).toBeInTheDocument();
+
+    const element = dialog.element() as HTMLElement;
+
+    await expect.poll(() => runningAnimations(element)).toBe(0);
+
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const startY = rect.top + 8;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const dispatch = (type: string, y: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: "touch",
+        }),
+      );
+
+    // Synthetic pointer events have no live pointer to capture.
+    element.setPointerCapture = () => {};
+    element.releasePointerCapture = () => {};
+
+    dispatch("pointerdown", startY);
+    // 20ms between moves makes each step well over the flick velocity.
+    for (const move of moves) {
+      await wait(20);
+      dispatch("pointermove", startY + move);
+    }
+    dispatch("pointerup", startY + moves.at(-1)!);
+    // Give a close the time it needs to unmount the drawer.
+    await wait(600);
+
+    await expect.element(dialog).toBeInTheDocument();
+  });
+
   it("runs the exit transition after a swipe-to-dismiss", async () => {
     await render(<DrawerFixture placement="bottom" />);
 
