@@ -252,24 +252,24 @@ export default function App() {
     
     {/* Colors - Use Tailwind CSS classes */}
     <Switch>
-      <Switch.Content>
-        <Switch.Control className="data-[selected=true]:bg-accent">
+      <Switch.Content className="group">
+        <Switch.Control className="group-data-[selected=true]:bg-accent">
           <Switch.Thumb />
         </Switch.Control>
         Primary
       </Switch.Content>
     </Switch>
     <Switch>
-      <Switch.Content>
-        <Switch.Control className="data-[selected=true]:bg-success">
+      <Switch.Content className="group">
+        <Switch.Control className="group-data-[selected=true]:bg-success">
           <Switch.Thumb />
         </Switch.Control>
         Success
       </Switch.Content>
     </Switch>
     <Switch>
-      <Switch.Content>
-        <Switch.Control className="data-[selected=true]:bg-danger">
+      <Switch.Content className="group">
+        <Switch.Control className="group-data-[selected=true]:bg-danger">
           <Switch.Thumb />
         </Switch.Control>
         Danger
