@@ -39,7 +39,7 @@ export default function App() {
 ### 1. 组件结构
 
 **v2：** 单组件加 `keys` prop  
-**v3：** 复合组件：`Kbd.Abbr`、`Kbd.Key`、`Kbd.Content`
+**v3：** 复合组件：`Kbd.Abbr`、`Kbd.Content`
 
 ### 2. Prop 变更
 
@@ -48,7 +48,7 @@ export default function App() {
 | `keys` | - | 已移除（改用 `Kbd.Abbr` 配合 `keyValue`） |
 | `classNames` | - | 改用 `className` |
 | - | `Kbd` | 新增 `variant` prop（`default` \| `light`） |
-| - | `Kbd.Key` | 用于按键文本的新增子组件（`Kbd.Content` 的替代写法） |
+| - | `Kbd.Content` | 用于按键文本的新增子组件 |
 
 ## 迁移示例
 
@@ -74,29 +74,6 @@ export default function App() {
   </Tab>
 </Tabs>
 
-## Kbd.Key 与 Kbd.Content
-
-v3 提供了两个子组件用于包装按键文本内容：
-
-- **`Kbd.Key`**：用于按键的文本内容（例如字母或数字）。接受 `children` 与 `className` prop。
-- **`Kbd.Content`**：用于包装内容文本的等价写法。接受 `children` 与 `className` prop。
-
-两者在包装非修饰键的文本时可以互换使用：
-
-```tsx
-{/* Using Kbd.Key */}
-<Kbd>
-  <Kbd.Abbr keyValue="command" />
-  <Kbd.Key>K</Kbd.Key>
-</Kbd>
-
-{/* Using Kbd.Content */}
-<Kbd>
-  <Kbd.Abbr keyValue="command" />
-  <Kbd.Content>K</Kbd.Content>
-</Kbd>
-```
-
 ## 组件结构
 
 v3 Kbd 遵循以下结构：
@@ -105,7 +82,7 @@ v3 Kbd 遵循以下结构：
 Kbd (Root)
   ├── Kbd.Abbr (keyValue="command")
   ├── Kbd.Abbr (keyValue="shift") [optional, multiple]
-  └── Kbd.Key or Kbd.Content [optional, for text content]
+  └── Kbd.Content [optional, for text content]
 ```
 
 ## 可用的键值
@@ -131,4 +108,3 @@ Kbd (Root)
 3. **包装子节点**：将文本内容包裹在 `Kbd.Content` 子组件中
 4. **移除 classNames**：改在各子组件上使用 `className` prop
 5. **新增 variant prop**：在 `Kbd` 上新增 `variant` 样式 prop（`default` \| `light`）
-6. **新增 Kbd.Key 子组件**：可作为 `Kbd.Content` 的替代写法用于按键文本

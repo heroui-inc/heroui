@@ -25,11 +25,11 @@ export function CustomValidation() {
         className="w-full"
         name="animal"
         validate={(value) => {
-          if (value.selectedKey == null) {
+          if (value.value == null) {
             return "请选择一种动物";
           }
 
-          if (value.selectedKey === "snake") {
+          if (value.value === "snake") {
             return "不允许选择蛇";
           }
 

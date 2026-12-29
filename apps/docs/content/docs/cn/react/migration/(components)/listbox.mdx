@@ -341,24 +341,25 @@ export default function App() {
 
 ### 虚拟化
 
-v3 仍通过 React Aria 的 `<Virtualizer>` **支持虚拟化**。用 `Virtualizer` 包裹 `ListBox` 的条目，以高效渲染长列表：
+v3 仍通过 React Aria 的 `<Virtualizer>` **支持虚拟化**。用 `Virtualizer` 包裹 `ListBox`，传入布局，并为 `ListBox` 设置高度，以高效渲染长列表：
 
 ```tsx
-import {Virtualizer} from "react-aria-components";
+import {Label, ListBox, ListLayout, Virtualizer} from "@heroui/react";
 
-<ListBox
-  aria-label="Large list"
-  items={items}
-  selectionMode="multiple"
->
-  <Virtualizer>
+<Virtualizer layout={ListLayout} layoutOptions={{rowHeight: 36}}>
+  <ListBox
+    aria-label="Large list"
+    className="h-[400px] overflow-y-auto"
+    items={items}
+    selectionMode="multiple"
+  >
     {(item) => (
       <ListBox.Item id={item.id} textValue={item.name}>
         <Label>{item.name}</Label>
       </ListBox.Item>
     )}
-  </Virtualizer>
-</ListBox>
+  </ListBox>
+</Virtualizer>
 ```
 
 ## 组件剖析

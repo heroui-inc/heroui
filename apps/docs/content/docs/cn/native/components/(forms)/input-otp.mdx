@@ -394,11 +394,3 @@ export default function InputOTPExample() {
 const { value, maxLength, isFocused, isDisabled, isInvalid, slots } =
   useInputOTP();
 ```
-
-### useInputOTPSlot
-
-读取 `InputOTP.Slot` 上下文，须在 `InputOTP.Slot` 内使用。
-
-```tsx
-const { slot, isActive, isCaretVisible } = useInputOTPSlot();
-```

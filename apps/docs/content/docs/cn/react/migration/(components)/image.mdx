@@ -206,7 +206,7 @@ export default function App() {
       return (
         <div className="relative overflow-hidden rounded-lg bg-default">
           {isLoading && (
-            <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-default-300 to-transparent" />
+            <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-surface-tertiary to-transparent" />
           )}
           <img
             src={src}
@@ -374,7 +374,7 @@ export default function App() {
         return (
           <div className={cn("relative overflow-hidden", radiusClasses[radius], shadowClasses[shadow])}>
             {isLoading && (
-              <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-default-300 to-transparent" />
+              <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-surface-tertiary to-transparent" />
             )}
             {imageElement}
           </div>

@@ -4,7 +4,7 @@ import {ComboBox, Input, Label, ListBox} from "@heroui/react";
 
 export function DefaultSelectedKey() {
   return (
-    <ComboBox className="w-[256px]" defaultSelectedKey="cat">
+    <ComboBox className="w-[256px]" defaultValue="cat">
       <Label>Favorite Animal</Label>
       <ComboBox.InputGroup>
         <Input placeholder="Search animals..." />

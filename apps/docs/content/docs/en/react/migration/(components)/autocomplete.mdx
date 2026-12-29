@@ -192,7 +192,8 @@ The hook returns `contains`, `startsWith`, and `endsWith` functions. The `sensit
 | `label` | `Label` | Use `Label` component |
 | `description` | `Description` | Use `Description` component |
 | `placeholder` | `Input` | `placeholder` on Input |
-| `selectedKey`, `onSelectionChange`, `inputValue`, `onInputChange` | `ComboBox` | Same |
+| `selectedKey` / `onSelectionChange` | `value` / `onChange` | Renamed props on ComboBox |
+| `inputValue`, `onInputChange` | `ComboBox` | Same |
 | `allowsCustomValue`, `allowsEmptyCollection`, `defaultFilter` | `ComboBox` | Same |
 | `disabledKeys`, `isDisabled`, `isRequired`, `isInvalid`, `name` | `ComboBox` | Same |
 | `menuTrigger` | `ComboBox` | `"focus"` (default), `"input"`, or `"manual"` |
@@ -259,12 +260,9 @@ The hook returns `contains`, `startsWith`, and `endsWith` functions. The `sensit
     import { useState } from "react";
     import type { Key } from "@heroui/react";
 
-    const [selectedKey, setSelectedKey] = useState<Key | null>("cat");
+    const [value, setValue] = useState<Key | null>("cat");
 
-    <ComboBox
-      selectedKey={selectedKey}
-      onSelectionChange={setSelectedKey}
-    >
+    <ComboBox value={value} onChange={setValue}>
       <Label>Animal</Label>
       <ComboBox.InputGroup>
         <Input placeholder="Search animals..." />

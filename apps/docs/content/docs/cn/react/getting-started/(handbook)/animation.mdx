@@ -51,14 +51,14 @@ HeroUI 组件使用数据属性来公开其动画状态：
 </Button>
 
 // Fade in entrance
-<Alert className="animate-fade-in">
+<Alert className="animate-in fade-in">
   Welcome message
 </Alert>
 
 // Staggered list
 <div className="space-y-2">
-  <Card className="animate-fade-in animate-delay-100">Item 1</Card>
-  <Card className="animate-fade-in animate-delay-200">Item 2</Card>
+  <Card className="animate-in fade-in fill-mode-backwards delay-100">Item 1</Card>
+  <Card className="animate-in fade-in fill-mode-backwards delay-200">Item 2</Card>
 </div>
 ```
 

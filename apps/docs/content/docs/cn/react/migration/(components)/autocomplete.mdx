@@ -192,7 +192,8 @@ const { contains } = useFilter({ sensitivity: "base" });
 | `label` | `Label` | 使用 `Label` 组件 |
 | `description` | `Description` | 使用 `Description` 组件 |
 | `placeholder` | `Input` | 写在 `Input` 的 `placeholder` |
-| `selectedKey`、`onSelectionChange`、`inputValue`、`onInputChange` | `ComboBox` | 与 v2 相同 |
+| `selectedKey` / `onSelectionChange` | `value` / `onChange` | ComboBox 上已重命名 |
+| `inputValue`、`onInputChange` | `ComboBox` | 与 v2 相同 |
 | `allowsCustomValue`、`allowsEmptyCollection`、`defaultFilter` | `ComboBox` | 与 v2 相同 |
 | `disabledKeys`、`isDisabled`、`isRequired`、`isInvalid`、`name` | `ComboBox` | 与 v2 相同 |
 | `menuTrigger` | `ComboBox` | `"focus"`（默认）、`"input"` 或 `"manual"` |
@@ -259,12 +260,9 @@ const { contains } = useFilter({ sensitivity: "base" });
     import { useState } from "react";
     import type { Key } from "@heroui/react";
 
-    const [selectedKey, setSelectedKey] = useState<Key | null>("cat");
+    const [value, setValue] = useState<Key | null>("cat");
 
-    <ComboBox
-      selectedKey={selectedKey}
-      onSelectionChange={setSelectedKey}
-    >
+    <ComboBox value={value} onChange={setValue}>
       <Label>Animal</Label>
       <ComboBox.InputGroup>
         <Input placeholder="Search animals..." />

@@ -42,7 +42,7 @@ export function WithKeyboardShortcut() {
           <Description>Use keyboard shortcut to quickly focus this field</Description>
         </SearchField>
       </div>
-      <div className="text-default-500 flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-sm text-muted">
         <span>Press</span>
         <Kbd>
           <Kbd.Abbr keyValue="shift" />

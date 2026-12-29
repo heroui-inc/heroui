@@ -56,7 +56,7 @@ import { Tabs } from 'heroui-native';
 Tabs 使用复合子组件，将内容划分为可切换的区域。
 
 ```tsx
-<Tabs defaultValue="tab1">
+<Tabs value={activeTab} onValueChange={setActiveTab}>
   <Tabs.List>
     <Tabs.Indicator />
     <Tabs.Trigger value="tab1">

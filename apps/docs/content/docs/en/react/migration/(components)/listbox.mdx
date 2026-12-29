@@ -341,24 +341,25 @@ Use `disabledKeys` to make specific items non-interactive:
 
 ### Virtualization
 
-Virtualization is **still supported** in v3 via React Aria's `<Virtualizer>` component. Wrap your `ListBox` items with `Virtualizer` for efficient rendering of large lists:
+Virtualization is **still supported** in v3 via React Aria's `<Virtualizer>` component. Wrap your `ListBox` in a `Virtualizer`, pass it a layout, and give the `ListBox` a height for efficient rendering of large lists:
 
 ```tsx
-import {Virtualizer} from "react-aria-components";
+import {Label, ListBox, ListLayout, Virtualizer} from "@heroui/react";
 
-<ListBox
-  aria-label="Large list"
-  items={items}
-  selectionMode="multiple"
->
-  <Virtualizer>
+<Virtualizer layout={ListLayout} layoutOptions={{rowHeight: 36}}>
+  <ListBox
+    aria-label="Large list"
+    className="h-[400px] overflow-y-auto"
+    items={items}
+    selectionMode="multiple"
+  >
     {(item) => (
       <ListBox.Item id={item.id} textValue={item.name}>
         <Label>{item.name}</Label>
       </ListBox.Item>
     )}
-  </Virtualizer>
-</ListBox>
+  </ListBox>
+</Virtualizer>
 ```
 
 ## Component Anatomy

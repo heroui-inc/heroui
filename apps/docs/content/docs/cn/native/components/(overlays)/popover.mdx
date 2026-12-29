@@ -209,25 +209,24 @@ import { Popover } from 'heroui-native';
 
 ### 自定义动画
 
-在 `Popover` 根上使用 `animation` 配置展开/收起过渡。
+在 `Popover.Content` 上使用 `animation` 配置展开/收起过渡，`entering` 与 `exiting` 接收 Reanimated 动画。
 
 ```tsx
-<Popover
-  animation={{
-    entering: {
-      type: 'spring',
-      config: { damping: 15, stiffness: 300 },
-    },
-    exiting: {
-      type: 'timing',
-      config: { duration: 200 },
-    },
-  }}
->
+import { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+
+<Popover>
   <Popover.Trigger>...</Popover.Trigger>
   <Popover.Portal>
     <Popover.Overlay />
-    <Popover.Content presentation="popover">...</Popover.Content>
+    <Popover.Content
+      presentation="popover"
+      animation={{
+        entering: FadeInDown.springify().damping(15).stiffness(300),
+        exiting: FadeOutDown.duration(200),
+      }}
+    >
+      ...
+    </Popover.Content>
   </Popover.Portal>
 </Popover>
 ```

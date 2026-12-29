@@ -276,9 +276,9 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 | `defaultInputValue` | `string` | - | Default input value (uncontrolled) |
 | `onInputChange` | `(value: string) => void` | - | Handler called when the input value changes |
 | `selectionMode` | `"single" \| "multiple"` | `"single"` | Whether single or multiple selection is enabled |
-| `selectedKey` | `Key \| null` | - | Current selected key (controlled, single selection) |
-| `defaultSelectedKey` | `Key \| null` | - | Default selected key (uncontrolled, single selection) |
-| `onSelectionChange` | `(key: Key \| null) => void` | - | Handler called when the selection changes (single selection) |
+| `selectedKey` | `Key \| null` | - | **Deprecated.** Use `value` instead. Current selected key (controlled, single selection) |
+| `defaultSelectedKey` | `Key \| null` | - | **Deprecated.** Use `defaultValue` instead. Default selected key (uncontrolled, single selection) |
+| `onSelectionChange` | `(key: Key \| null) => void` | - | **Deprecated.** Use `onChange` instead. Handler called when the selection changes (single selection) |
 | `value` | `Key \| null \| Key[]` | - | The currently selected keys (controlled). `Key[]` when `selectionMode="multiple"` |
 | `defaultValue` | `Key \| null \| Key[]` | - | The initial selected keys (uncontrolled). `Key[]` when `selectionMode="multiple"` |
 | `onChange` | `(value: Key \| null \| Key[]) => void` | - | Handler called when the selection changes |

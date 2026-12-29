@@ -42,7 +42,7 @@ export function WithKeyboardShortcut() {
           <Description>使用键盘快捷键快速聚焦此输入框</Description>
         </SearchField>
       </div>
-      <div className="text-default-500 flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-sm text-muted">
         <span>按</span>
         <Kbd>
           <Kbd.Abbr keyValue="shift" />

@@ -280,9 +280,10 @@ export default function App() {
   <Tab value="v3">
     ```tsx
     import { useState } from "react";
+    import type { Selection } from "@heroui/react";
 
     {/* Single selection */}
-    const [singleSelected, setSingleSelected] = useState(new Set(["text"]));
+    const [singleSelected, setSingleSelected] = useState<Selection>(new Set(["text"]));
     <Dropdown.Menu
       selectedKeys={singleSelected}
       selectionMode="single"
@@ -299,7 +300,7 @@ export default function App() {
     </Dropdown.Menu>
     
     {/* Multiple selection */}
-    const [multiSelected, setMultiSelected] = useState(new Set(["bold"]));
+    const [multiSelected, setMultiSelected] = useState<Selection>(new Set(["bold"]));
     <Dropdown.Menu
       selectedKeys={multiSelected}
       selectionMode="multiple"

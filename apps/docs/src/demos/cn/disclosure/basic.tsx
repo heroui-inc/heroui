@@ -19,7 +19,7 @@ export function Basic() {
           </Button>
         </Disclosure.Heading>
         <Disclosure.Content>
-          <Disclosure.Body className="shadow-panel flex flex-col items-center rounded-3xl bg-surface p-4 text-center">
+          <Disclosure.Body className="flex flex-col items-center rounded-3xl bg-surface p-4 text-center shadow-surface">
             <p className="text-sm text-muted">
               使用手机相机扫描此二维码，即可预览 HeroUI Native 组件。
             </p>
