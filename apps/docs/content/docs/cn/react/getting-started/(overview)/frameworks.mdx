@@ -254,10 +254,10 @@ export default function Index() {
     只有这种方式才能让 Tailwind 工具类与 HeroUI 类名一起使用。
   </Tab>
   <Tab value="预编译 CSS">
-    在入口文件中导入已编译好的样式表，无需配置 Tailwind 构建。该文件不在包的 `exports` 中，因此请使用相对于入口文件的路径导入（此处为 `src/main.ts`）：
+    在入口文件中导入已编译好的样式表，无需配置 Tailwind 构建：
 
     ```ts
-    import "../node_modules/@heroui/styles/dist/heroui.min.css";
+    import "@heroui/styles/dist/heroui.min.css";
     ```
   </Tab>
   <Tab value="CDN">
