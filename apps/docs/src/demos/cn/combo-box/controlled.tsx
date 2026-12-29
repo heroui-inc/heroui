@@ -29,17 +29,13 @@ export function Controlled() {
     },
   ];
 
-  const [selectedKey, setSelectedKey] = useState<Key | null>("cat");
+  const [value, setValue] = useState<Key | null>("cat");
 
-  const selectedAnimal = animals.find((a) => a.id === selectedKey);
+  const selectedAnimal = animals.find((a) => a.id === value);
 
   return (
     <div className="space-y-2">
-      <ComboBox
-        className="w-[256px]"
-        selectedKey={selectedKey}
-        onSelectionChange={(key) => setSelectedKey(key)}
-      >
+      <ComboBox className="w-[256px]" value={value} onChange={setValue}>
         <Label>动物（受控）</Label>
         <ComboBox.InputGroup>
           <Input placeholder="搜索动物…" />

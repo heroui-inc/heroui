@@ -4,7 +4,7 @@ import {ComboBox, Input, Label, ListBox} from "@heroui/react";
 
 export function Disabled() {
   return (
-    <ComboBox isDisabled className="w-[256px]" defaultSelectedKey="cat">
+    <ComboBox isDisabled className="w-[256px]" defaultValue="cat">
       <Label>最喜欢的动物</Label>
       <ComboBox.InputGroup>
         <Input placeholder="搜索动物…" />
