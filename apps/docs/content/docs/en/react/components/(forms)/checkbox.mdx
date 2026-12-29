@@ -239,7 +239,7 @@ When using a render prop on the root `Checkbox`, these field-level values are pr
 
 ### CheckboxButtonRenderProps
 
-`Checkbox.Control` and `Checkbox.Indicator` use button-level render props (`isHovered`, `isPressed`, `isFocusVisible`, etc.). Pass a function as `Checkbox.Control` children or to `Checkbox.Indicator` to access them.
+`Checkbox.Content` provides button-level render props (`isHovered`, `isPressed`, `isFocused`, `isFocusVisible`, and the values above). Pass a function as `Checkbox.Content` children to access them. `Checkbox.Indicator` also accepts a function, which receives the field-level values.
 
 ## Related Components
 

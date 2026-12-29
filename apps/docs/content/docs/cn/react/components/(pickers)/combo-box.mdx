@@ -276,9 +276,9 @@ ComboBox 组件使用以下 CSS 类（[查看源码样式](https://github.com/he
 | `defaultInputValue` | `string` | - | 默认输入值（非受控） |
 | `onInputChange` | `(value: string) => void` | - | 输入值变化时的回调 |
 | `selectionMode` | `"single" \| "multiple"` | `"single"` | 启用单选还是多选 |
-| `selectedKey` | `Key \| null` | - | 当前选中的 key（受控，单选） |
-| `defaultSelectedKey` | `Key \| null` | - | 默认选中的 key（非受控，单选） |
-| `onSelectionChange` | `(key: Key \| null) => void` | - | 选中变化时的回调（单选） |
+| `selectedKey` | `Key \| null` | - | **已弃用。** 请改用 `value`。当前选中的 key（受控，单选） |
+| `defaultSelectedKey` | `Key \| null` | - | **已弃用。** 请改用 `defaultValue`。默认选中的 key（非受控，单选） |
+| `onSelectionChange` | `(key: Key \| null) => void` | - | **已弃用。** 请改用 `onChange`。选中变化时的回调（单选） |
 | `value` | `Key \| null \| Key[]` | - | 当前选中的 key（受控）。当 `selectionMode="multiple"` 时为 `Key[]` |
 | `defaultValue` | `Key \| null \| Key[]` | - | 初始选中的 key（非受控）。当 `selectionMode="multiple"` 时为 `Key[]` |
 | `onChange` | `(value: Key \| null \| Key[]) => void` | - | 选中变化时的回调 |

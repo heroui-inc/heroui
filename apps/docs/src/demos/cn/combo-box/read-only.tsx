@@ -13,7 +13,7 @@ const animals = [
 
 export function ReadOnly() {
   return (
-    <ComboBox isReadOnly className="w-[256px]" defaultSelectedKey="cat">
+    <ComboBox isReadOnly className="w-[256px]" defaultValue="cat">
       <Label>最喜欢的动物</Label>
       <ComboBox.InputGroup>
         <Input placeholder="搜索动物…" />

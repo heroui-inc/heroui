@@ -130,15 +130,15 @@ To customize the RadioGroup component classes, you can use the `@layer component
   }
 
   .radio {
-    @apply gap-4 rounded-lg border border-border p-3 hover:bg-surface-hovered;
+    @apply gap-4 rounded-lg border border-border p-3 hover:bg-surface-hover;
   }
 
   .radio__control {
     @apply border-2 border-accent;
   }
 
-  .radio__indicator {
-    @apply bg-primary;
+  .radio__indicator:empty::before {
+    @apply bg-default;
   }
 
   .radio__content {
@@ -245,7 +245,7 @@ When using a render prop on the root `Radio`, these field-level values are provi
 
 ### RadioButtonRenderProps
 
-`Radio.Control` and `Radio.Indicator` use button-level render props (`isHovered`, `isPressed`, `isFocusVisible`, etc.). Pass a function as `Radio.Control` children or to `Radio.Indicator` to access them.
+`Radio.Content` provides button-level render props (`isHovered`, `isPressed`, `isFocused`, `isFocusVisible`, and the values above). Pass a function as `Radio.Content` children to access them. `Radio.Indicator` also accepts a function, which receives the field-level values.
 
 ## Related Components
 

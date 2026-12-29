@@ -127,7 +127,7 @@ export default function SpinnerExample() {
         <Spinner size="lg" color="success" isLoading={isLoading} />
         <Text className="text-stone-500 mt-4">处理中…</Text>
         <TouchableOpacity onPress={() => setIsLoading(!isLoading)}>
-          <Text className="text-primary mt-2 text-sm">
+          <Text className="text-accent mt-2 text-sm">
             {isLoading ? '点击停止' : '点击开始'}
           </Text>
         </TouchableOpacity>

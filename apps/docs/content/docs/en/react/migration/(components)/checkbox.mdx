@@ -202,7 +202,7 @@ For migrating checkbox groups, see the [CheckboxGroup migration guide](/docs/rea
     {/* Colors - use Tailwind classes */}
     <Checkbox defaultSelected id="primary">
       <Checkbox.Content>
-        <Checkbox.Control className="data-[selected=true]:bg-primary data-[selected=true]:border-accent">
+        <Checkbox.Control className="before:bg-accent">
           <Checkbox.Indicator />
         </Checkbox.Control>
         Primary
@@ -302,7 +302,7 @@ v3 Checkbox supports a render prop pattern that provides state information:
 
 ```tsx
 <Checkbox id="terms">
-  {({isSelected, isIndeterminate, isHovered, isPressed, isFocused, isDisabled}) => (
+  {({isSelected}) => (
     <>
       <Checkbox.Content>
         <Checkbox.Control>
@@ -337,12 +337,12 @@ v3 Checkbox supports a render prop pattern that provides state information:
 Available render props:
 - `isSelected` - Whether checkbox is checked
 - `isIndeterminate` - Whether checkbox is in indeterminate state
-- `isHovered` - Whether checkbox is hovered
-- `isPressed` - Whether checkbox is currently pressed
-- `isFocused` - Whether checkbox is focused
-- `isFocusVisible` - Whether checkbox should show focus indicator
 - `isDisabled` - Whether checkbox is disabled
 - `isReadOnly` - Whether checkbox is read only
+- `isInvalid` - Whether checkbox is invalid
+- `isRequired` - Whether checkbox is required
+
+For interaction state (`isHovered`, `isPressed`, `isFocused`, `isFocusVisible`), pass a function as `Checkbox.Content` children instead.
 
 ## Styling Changes
 

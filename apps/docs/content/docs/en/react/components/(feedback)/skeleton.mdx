@@ -74,8 +74,8 @@ To customize the Skeleton component classes, you can use the `@layer components`
   }
 
   /* Shimmer animation gradient */
-  .skeleton--shimmer:before {
-    @apply viasurface; /* Change shimmer gradient color */
+  .skeleton--shimmer::after {
+    @apply via-surface-secondary; /* Change shimmer gradient color */
   }
 
   /* Pulse animation */
@@ -137,9 +137,18 @@ The Skeleton component supports three animation types, each with different visua
 The shimmer effect creates a gradient that moves across the skeleton element:
 
 ```css
-.skeleton--shimmer:before {
-  @apply animate-skeleton via-surface-3 absolute inset-0 -translate-x-full
-         bg-gradient-to-r from-transparent to-transparent content-[''];
+.skeleton--shimmer {
+  --skeleton-shimmer-direction: 1;
+
+  &:dir(rtl) {
+    --skeleton-shimmer-direction: -1;
+  }
+
+  &::after {
+    @apply absolute inset-0 animate-skeleton bg-linear-to-r from-transparent via-surface-tertiary to-transparent content-[''];
+
+    translate: calc(var(--skeleton-shimmer-direction) * -100%) 0;
+  }
 }
 ```
 
@@ -150,7 +159,7 @@ The shimmer animation is defined in the theme using:
 
   @keyframes skeleton {
     100% {
-      transform: translateX(200%);
+      transform: translateX(calc(var(--skeleton-shimmer-direction, 1) * 200%));
     }
   }
 }

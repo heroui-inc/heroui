@@ -4,7 +4,7 @@ import {Card, Link} from "@heroui/react";
 export function Default() {
   return (
     <Card className="w-[400px]">
-      <CircleDollar aria-label="Dollar sign icon" className="text-primary size-6" role="img" />
+      <CircleDollar aria-label="Dollar sign icon" className="size-6 text-accent" role="img" />
       <Card.Header>
         <Card.Title>Become an Acme Creator!</Card.Title>
         <Card.Description>

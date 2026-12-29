@@ -101,8 +101,9 @@ export default function App() {
   <Tab value="v3">
     ```tsx
     import { useState } from "react";
+    import type { Key } from "@heroui/react";
 
-    const [selected, setSelected] = useState("photos");
+    const [selected, setSelected] = useState<Key>("photos");
 
     <Tabs selectedKey={selected} onSelectionChange={setSelected}>
       <Tabs.ListContainer>

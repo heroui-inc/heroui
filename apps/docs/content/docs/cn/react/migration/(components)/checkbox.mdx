@@ -202,7 +202,7 @@ export default function App() {
     {/* Colors - use Tailwind classes */}
     <Checkbox defaultSelected id="primary">
       <Checkbox.Content>
-        <Checkbox.Control className="data-[selected=true]:bg-primary data-[selected=true]:border-accent">
+        <Checkbox.Control className="before:bg-accent">
           <Checkbox.Indicator />
         </Checkbox.Control>
         Primary
@@ -302,7 +302,7 @@ v3 Checkbox 支持渲染 prop，用于暴露状态信息：
 
 ```tsx
 <Checkbox id="terms">
-  {({isSelected, isIndeterminate, isHovered, isPressed, isFocused, isDisabled}) => (
+  {({isSelected}) => (
     <>
       <Checkbox.Content>
         <Checkbox.Control>
@@ -338,12 +338,12 @@ v3 Checkbox 支持渲染 prop，用于暴露状态信息：
 
 - `isSelected`：是否选中
 - `isIndeterminate`：是否为半选状态
-- `isHovered`：是否悬停
-- `isPressed`：是否处于按下中
-- `isFocused`：是否聚焦
-- `isFocusVisible`：是否应显示焦点环
 - `isDisabled`：是否禁用
 - `isReadOnly`：是否只读
+- `isInvalid`：是否无效
+- `isRequired`：是否必填
+
+如需交互状态（`isHovered`、`isPressed`、`isFocused`、`isFocusVisible`），请改为将函数作为 `Checkbox.Content` 的子节点。
 
 ## 样式变化
 

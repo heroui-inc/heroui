@@ -73,8 +73,8 @@ links:
   }
 
   /* Shimmer animation gradient */
-  .skeleton--shimmer:before {
-    @apply viasurface; /* Change shimmer gradient color */
+  .skeleton--shimmer::after {
+    @apply via-surface-secondary; /* Change shimmer gradient color */
   }
 
   /* Pulse animation */
@@ -162,9 +162,18 @@ Skeleton 支持三种动画类型，视觉效果各不相同：
 闪烁效果会在骨架元素上移动渐变：
 
 ```css
-.skeleton--shimmer:before {
-  @apply animate-skeleton via-surface-3 absolute inset-0 -translate-x-full
-         bg-gradient-to-r from-transparent to-transparent content-[''];
+.skeleton--shimmer {
+  --skeleton-shimmer-direction: 1;
+
+  &:dir(rtl) {
+    --skeleton-shimmer-direction: -1;
+  }
+
+  &::after {
+    @apply absolute inset-0 animate-skeleton bg-linear-to-r from-transparent via-surface-tertiary to-transparent content-[''];
+
+    translate: calc(var(--skeleton-shimmer-direction) * -100%) 0;
+  }
 }
 ```
 
@@ -176,7 +185,7 @@ Skeleton 支持三种动画类型，视觉效果各不相同：
 
   @keyframes skeleton {
     100% {
-      transform: translateX(200%);
+      transform: translateX(calc(var(--skeleton-shimmer-direction, 1) * 200%));
     }
   }
 }

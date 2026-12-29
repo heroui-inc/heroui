@@ -352,7 +352,9 @@ Select 通过复合子组件构建下拉选择界面。
 以编程方式控制打开状态与选中值。
 
 ```tsx
-const [value, setValue] = useState();
+const [value, setValue] = useState<
+  { value: string; label: string } | undefined
+>();
 const [isOpen, setIsOpen] = useState(false);
 
 <Select
@@ -767,7 +769,7 @@ const {
 ```tsx
 import { useSelectAnimation } from 'heroui-native';
 
-const { selectState, progress, isDragging, isGestureReleaseAnimationRunning } =
+const { progress, isDragging, isGestureReleaseAnimationRunning } =
   useSelectAnimation();
 ```
 

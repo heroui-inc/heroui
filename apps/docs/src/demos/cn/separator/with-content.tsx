@@ -27,7 +27,7 @@ export function WithContent() {
           <div className="flex items-center gap-3">
             <img alt={item.title} className="size-12" src={item.iconUrl} />
             <div className="flex-1 space-y-0">
-              <h4 className="text-small font-medium">{item.title}</h4>
+              <h4 className="text-sm font-medium">{item.title}</h4>
               <p className="text-sm text-muted">{item.subtitle}</p>
             </div>
           </div>
