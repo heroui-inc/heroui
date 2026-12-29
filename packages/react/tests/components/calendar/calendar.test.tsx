@@ -294,6 +294,25 @@ describe("Calendar", () => {
       },
     );
 
+    it.each([
+      {close: "selecting a year", key: "{Enter}"},
+      {close: "pressing Escape", key: "{Escape}"},
+    ])("supports returning focus to the trigger after $close", async ({key}) => {
+      renderCalendar();
+
+      const trigger = screen.getByRole("button", {name: /year selector/});
+
+      await user.tab();
+      while (document.activeElement !== trigger) await user.tab();
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("button", {name: "2026"})).toHaveFocus());
+
+      await user.keyboard(`{ArrowRight}${key}`);
+
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
     it("supports Escape dismiss for the year picker", async () => {
       renderCalendar();
 
