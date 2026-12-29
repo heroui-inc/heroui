@@ -180,10 +180,12 @@ function useDrawerDrag(placement: DrawerPlacement | undefined, isDismissable: bo
 
       const dimension = isVertical ? el.offsetHeight : el.offsetWidth;
       const absOffset = Math.abs(currentOffset.current);
-      const absVelocity = Math.abs(velocity.current);
+      // Only a flick toward the edge the drawer came from should dismiss it
+      const dismissVelocity =
+        placement === "top" || placement === "left" ? -velocity.current : velocity.current;
 
       const shouldDismiss =
-        absOffset > dimension * DISMISS_FRACTION || absVelocity > VELOCITY_THRESHOLD;
+        absOffset > dimension * DISMISS_FRACTION || dismissVelocity > VELOCITY_THRESHOLD;
 
       if (shouldDismiss && overlayState) {
         // Keep the inline transform — it compounds with the content exit animation
@@ -200,7 +202,7 @@ function useDrawerDrag(placement: DrawerPlacement | undefined, isDismissable: bo
       currentOffset.current = 0;
       velocity.current = 0;
     },
-    [isVertical, overlayState, snapBack],
+    [isVertical, overlayState, placement, snapBack],
   );
 
   const onPointerCancel = useCallback(
