@@ -1,0 +1,109 @@
+---
+title: v3.2.10
+description: "浮层动画遵循 data-reduce-motion、更清晰的空 secondary 复选框与单选框、Switch 按压反馈、autoFocus 在嵌套 Modal 中生效、自定义指示器与图标保留自身类名、tailwind-variants 4.2、新增 Toast.Root 导出、RTL 下 Sheet、Calendar 与 Dropdown 的修复，以及 ColorSwatchPicker、Autocomplete、Avatar、Toast、Table 与 SearchField 的修复。"
+github:
+  pull: 7185
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">2026 年 12 月 29 日</span>
+</div>
+
+补丁版本：所有浮层现在都遵循 `data-reduce-motion`，并且当操作系统要求减少动态效果时，可以用 `data-reduce-motion="false"` 重新开启动画。`secondary` 变体的空 [Checkbox](/docs/components/checkbox) 与 [Radio](/docs/components/radio-group) 在各种表面上都更容易看清，[Switch](/docs/components/switch) 新增按压反馈，并且三者都仅在可点击的内容上显示指针光标。[Input](/docs/components/input) 及其他文本输入框的 `autoFocus` 现在可在嵌套的 [Modal](/docs/components/modal) 中生效；作为指示器、图标与分隔符传入的自定义元素会保留自身的 `className`。`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.2.2`，[Toast](/docs/components/toast) 补上了此前缺少的 `Toast.Root` 导出。在 RTL 下，[Sheet](/docs/components/sheet) 的关闭按钮、[Calendar](/docs/components/calendar) 年份选择器的方向键以及 [Dropdown](/docs/components/dropdown) 的子菜单箭头现在都遵循阅读方向。本版本还修复了 [ColorSwatchPicker](/docs/components/color-swatch-picker) 在浅色色块上的对勾、被忽略的 `style` 属性、一直隐藏的 [Avatar](/docs/components/avatar) 后备内容、退出中 Toast 的 Tab 顺序、[Table](/docs/components/table) 表头的全选复选框，以及 [SearchField](/docs/components/search-field) 在较窄输入组中的清除按钮。
+
+## 安装
+
+升级到最新版本：
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+  <Tab value="npm">
+    ```bash
+    npm i @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="warning">
+  **`secondary` 变体的 Checkbox 与 Radio 改用 `--fill-secondary`。** 它们为空时的填充不再读取 `--default`。如果你的主题通过覆盖 `--default` 来调整它们的样式，请改为覆盖 `--fill-secondary` 与 `--fill-secondary-hover`。
+</Callout>
+
+<Callout type="info">
+  **`tv` 与 `cn` 合并渐变类的方式有所变化。** `@heroui/react` 与 `@heroui/styles` 从 `tailwind-variants` 重新导出这两个函数，而它现在会将旧式的 `bg-gradient-to-*` 类视为与背景色冲突。例如同时使用 `bg-gradient-to-r` 与 `bg-red-500` 时，只会保留靠后的类。
+</Callout>
+
+<Callout type="info">
+  **使用 AI 助手？** 只需输入 "Hey Cursor, update HeroUI to the latest version"，你的 AI 助手就会自动比较版本并应用所需的更改。了解更多关于 [HeroUI MCP Server](/docs/ui-for-agents/mcp-server) 的信息。
+</Callout>
+
+## 依赖
+
+- **tailwind-variants**：`@heroui/react` 与 `@heroui/styles` 升级至 `tailwind-variants@4.2.2`。HeroUI 自身组件生成的类名保持不变。如果你使用重新导出的 `tv` 并定义了插槽，向插槽函数传入 `null` 现在会移除该变体，而不再回退到父级的值（[#7136](https://github.com/heroui-inc/heroui/pull/7136)、[#7182](https://github.com/heroui-inc/heroui/pull/7182)）。
+- **tw-animate-css**：`@heroui/styles` 升级至 `tw-animate-css@1.5.0`，新增 `animation-delay-*` 等工具类（[#7178](https://github.com/heroui-inc/heroui/pull/7178)）。
+- **工具链**：处理仅用于开发的依赖中尚未解决的 Dependabot 警报，移除未使用的 `rollup-plugin-postcss`，并更新构建、测试与文档工具。此变更仅影响贡献者（[#7113](https://github.com/heroui-inc/heroui/pull/7113)、[#7137](https://github.com/heroui-inc/heroui/pull/7137)、[#7178](https://github.com/heroui-inc/heroui/pull/7178)）。
+
+## 样式
+
+- **`--fill-secondary` 令牌**：新增 `--fill-secondary` 与 `--fill-secondary-hover`，以及 `bg-fill-secondary` 与 `bg-fill-secondary-hover` 工具类。它们比 `--fill` 更深一级：即 `--foreground`，亮色下不透明度为 14% 与 18%，暗色下为 20% 与 25%。参见[主题](/docs/react/getting-started/theming)（[#7142](https://github.com/heroui-inc/heroui/pull/7142)）。
+- **`secondary` 变体的 Checkbox 与 Radio**：`secondary` 变体的空 [Checkbox](/docs/components/checkbox) 与 [Radio](/docs/components/radio-group) 此前使用纯色 `--default` 填充，在 `--surface` 上很淡，在 `--surface-secondary` 与 `--surface-tertiary` 上几乎不可见。现在改用 `--fill-secondary`，在各种表面上都能保持大致相同的对比度。`primary` 变体保持不变（[#7142](https://github.com/heroui-inc/heroui/pull/7142)）。
+
+## API
+
+- **Toast**：新增其他复合组件都具备的 `Toast.Root` 别名，导出 `ToastRoot` 与 `ToastActionButtonProps` 类型，并新增 `Toast.RootProps` 与 `Toast.ActionButtonProps`。`Toast.Props` 与 `Toast.ActionProps` 仍可使用（[#7156](https://github.com/heroui-inc/heroui/pull/7156)）。
+
+## 错误修复
+
+- **减少动态效果**：[Popover](/docs/components/popover)、[Dropdown](/docs/components/dropdown)、[Tooltip](/docs/components/tooltip)、[Select](/docs/components/select)、[ComboBox](/docs/components/combo-box)、[Autocomplete](/docs/components/autocomplete)、[DatePicker](/docs/components/date-picker)、[DateRangePicker](/docs/components/date-range-picker) 与 [ColorPicker](/docs/components/color-picker) 即使在开启减少动态效果时仍会播放进入与退出动画，[Drawer](/docs/components/drawer) 与 [Sheet](/docs/components/sheet) 则会忽略 `data-reduce-motion="true"`。现在它们都会同时遵循该属性与系统设置。`motion-reduce` 变体也会跳过 `data-reduce-motion="false"`，因此当系统要求减少动态效果时，该值可以重新开启动画。参见[动画](/docs/react/getting-started/animation)（[#7104](https://github.com/heroui-inc/heroui/pull/7104)）。
+- **自动聚焦**：在嵌套的 [Modal](/docs/components/modal) 中，[Input](/docs/components/input) 的 `autoFocus` 会让焦点停留在对话框上，因为浏览器在 React Aria 注册新对话框之前就聚焦了输入框，随后外层 Modal 又将焦点拉回。`Input`、`TextArea`、`InputGroup.Input`、`InputGroup.TextArea`、`SearchField.Input` 与 `NumberField.Input` 现在会在挂载后立即聚焦，与 `TextField` 的行为一致。自动聚焦的输入框是否显示焦点环现在取决于最近一次交互方式，因此鼠标点击后可能不会显示（[#7112](https://github.com/heroui-inc/heroui/pull/7112)）。
+- **自定义指示器与图标**：传给 `Accordion.Indicator`、`Disclosure.Indicator`、`Select.Indicator`、`Autocomplete.Indicator`、`SearchField.SearchIcon` 或 [Breadcrumbs](/docs/components/breadcrumbs) 的 `separator` 属性的自定义元素会丢失自身的 `className`。现在它会与插槽类名合并，部件自身的 `className` 仍具有最高优先级（[#7117](https://github.com/heroui-inc/heroui/pull/7117)）。
+- **Checkbox、Radio 与 Switch**：当字段宽于其标签时，标签旁的空白区域会显示指针光标，但点击该处没有任何效果。现在指针光标仅出现在 `Checkbox.Content`、`Radio.Content` 与 `Switch.Content` 上，可点击区域保持不变（[#7116](https://github.com/heroui-inc/heroui/pull/7116)）。
+- **Dropdown**：默认的子菜单箭头在 RTL 下现在指向左侧，自定义的子菜单图标则保持原样（[#7119](https://github.com/heroui-inc/heroui/pull/7119)）。
+- **Sheet**：在 RTL 下，关闭按钮停留在右侧并遮住标题的开头。现在它位于行内结束侧，与 Modal、Drawer 和 AlertDialog 一致。LTR 保持不变（[#7181](https://github.com/heroui-inc/heroui/pull/7181)）。
+- **Calendar**：在 RTL 下，[Calendar](/docs/components/calendar) 与 [RangeCalendar](/docs/components/range-calendar) 年份选择器中左右方向键的移动方向相反。现在焦点会朝方向键所指的方向移动（[#7176](https://github.com/heroui-inc/heroui/pull/7176)）。
+- **Switch**：按住 [Switch](/docs/components/switch) 时的外观与悬停时相同。现在按压期间滑块会缩小至 90%，但禁用、只读或开启减少动态效果时除外（[#7108](https://github.com/heroui-inc/heroui/pull/7108)）。
+- **禁用状态的描述**：禁用的 [Checkbox](/docs/components/checkbox)、[Radio](/docs/components/radio-group) 或 [Switch](/docs/components/switch) 内的描述、错误信息与嵌套标签会被重复调暗，不透明度降至 25%。现在它们只随控件整体调暗一次（[#7141](https://github.com/heroui-inc/heroui/pull/7141)）。
+- **ColorSwatchPicker**：由于选择器有误，对勾在浅色色块上仍为白色，现在会变为黑色。`ColorSwatchPicker.Indicator` 遇到 HSL 与 HSB 颜色时也不再抛出错误（[#7151](https://github.com/heroui-inc/heroui/pull/7151)）。
+- **style 属性**：`ColorSwatchPicker.Item` 会忽略 `style`，`Autocomplete.Popover` 则会忽略以函数形式传入的 `style`。现在两者都会将对象或函数形式的 `style` 与自身的 CSS 变量合并（[#7152](https://github.com/heroui-inc/heroui/pull/7152)）。
+- **Avatar**：当 `delayMs` 在延迟结束前从数字变为 `undefined` 时，`Avatar.Fallback` 会一直隐藏。现在它会立即显示（[#7158](https://github.com/heroui-inc/heroui/pull/7158)）。
+- **Toast**：退出中的通知会保留其在堆叠中的位置，因此关闭最前方的通知时，其根元素在退出动画期间被设置 `aria-hidden="true"` 的同时仍保持 `tabIndex={0}`，axe 会将其报告为 `aria-hidden-focus`。现在退出中的通知总会移出 Tab 顺序，与其内部控件的处理方式一致（[#7101](https://github.com/heroui-inc/heroui/pull/7101)）。
+- **Table**：表头中的全选复选框位于 `surface-secondary` 之上，而行复选框位于 `surface` 之上，因此表头复选框在暗色模式下显得凹陷并带有浅色描边，在亮色模式下使用 `variant="secondary"` 时几乎不可见。`.table__column .checkbox__control` 现在使用无阴影的平面填充，从表头背景色调整而来，`secondary` 复选框则与行使用相同的 `--fill-secondary`，因此无论使用哪种复选框变体，表头在两种主题下都与行保持一致。选中、不确定、无效与焦点状态保持不变。如需为表头复选框控件自定义 `background-color`，选择器的优先级现在至少需要与 `.table__column .checkbox__control` 相同（[#7097](https://github.com/heroui-inc/heroui/pull/7097)、[#7142](https://github.com/heroui-inc/heroui/pull/7142)）。
+- **SearchField**：`SearchField.Input` 无法收缩到其固有宽度以下，因此在较窄的 `SearchField.Group` 中会把 `SearchField.ClearButton` 挤出输入框。现在输入框会收缩以适应宽度（[#7094](https://github.com/heroui-inc/heroui/pull/7094)）。
+
+## 文档
+
+- **面向代理的 Markdown**：带有 `Accept: text/markdown` 请求头访问 `/en/docs/...` 等本地化文档 URL 时，现在会以该语言返回页面的 Markdown，而不是 HTML。普通 HTML 页面访问仍会跳过代理，因此页面依旧为静态生成（[#7092](https://github.com/heroui-inc/heroui/pull/7092)）。
+- **面包屑**：`BreadcrumbList` 结构化数据现在指向每一级的最终 URL 而非重定向地址，所有语言中的首页都链接到 `https://heroui.com`，指向同一 URL 的层级会合并，Native 页面也不再出现指向 React 文档的层级（[#7092](https://github.com/heroui-inc/heroui/pull/7092)）。
+- **站点地图日期**：站点地图中每个页面的 `lastmod` 现在按语言取自该页面最后一次 git 提交的时间，而不是构建时间（[#7092](https://github.com/heroui-inc/heroui/pull/7092)）。
+- **客户端路由**：[框架](/docs/react/getting-started/frameworks)页面新增了在 Next.js App Router 应用中使用 `RouterProvider` 的说明，使 [Link](/docs/components/link) 与 [ListBox](/docs/components/list-box) 选项等组件的 `href` 在导航时不再重新加载页面（[#7121](https://github.com/heroui-inc/heroui/pull/7121)）。
+- **自定义渲染示例**：[Link](/docs/components/link)、[Accordion](/docs/components/accordion)、[Separator](/docs/components/separator)、[Typography](/docs/components/typography)、[ListBox](/docs/components/list-box) 与 [Breadcrumbs](/docs/components/breadcrumbs) 的示例现在返回各组件所期望的元素，从而保留链接与标题语义，并消除 React Aria 的控制台警告（[#7131](https://github.com/heroui-inc/heroui/pull/7131)）。
+- **Alert 示例**：[组合](/docs/react/getting-started/composition)与[设计原则](/docs/react/getting-started/design-principles)页面此前使用了不存在的 [Alert](/docs/components/alert) 部件，复制后会抛出错误。现在改用 `Alert.Indicator` 与 `CloseButton`（[#7135](https://github.com/heroui-inc/heroui/pull/7135)）。
+- **迁移指南**：修复会崩溃、无法通过类型检查，或使用了已不存在的部件与属性的 v3 示例，涉及日期与时间、[ListBox](/docs/react/migration/listbox)、[Kbd](/docs/react/migration/kbd)、[Modal](/docs/react/migration/modal) 与 [Hooks](/docs/react/migration/hooks) 等指南。[Code](/docs/react/migration/code) 指南现在介绍 `Typography.Code`，[Slider](/docs/react/migration/slider) 指南现在介绍 `Slider.Steps` 与 `Slider.Marks`（[#7168](https://github.com/heroui-inc/heroui/pull/7168)、[#7169](https://github.com/heroui-inc/heroui/pull/7169)、[#7171](https://github.com/heroui-inc/heroui/pull/7171)、[#7172](https://github.com/heroui-inc/heroui/pull/7172)、[#7173](https://github.com/heroui-inc/heroui/pull/7173)、[#7174](https://github.com/heroui-inc/heroui/pull/7174)、[#7184](https://github.com/heroui-inc/heroui/pull/7184)）。
+- **组件参考**：属性表、类名与默认主题值重新与当前源码保持一致。[ComboBox](/docs/components/combo-box) 示例改用 `value`、`defaultValue` 与 `onChange`，取代已弃用的选择属性；[Skeleton](/docs/components/skeleton) 与 [RadioGroup](/docs/components/radio-group) 的 CSS 示例现在可以编译（[#7173](https://github.com/heroui-inc/heroui/pull/7173)、[#7184](https://github.com/heroui-inc/heroui/pull/7184)）。
+- **可直接复制的示例**：[样式](/docs/react/getting-started/styling)与[组合](/docs/react/getting-started/composition)页面中的自定义按钮示例现在可通过类型检查并应用自定义尺寸，[Kbd](/docs/components/kbd) 页面改为展示带 `keyValue` 的 `Kbd.Abbr`，`useOverlayState` 与 `linkVariants` 示例也与当前 API 一致（[#7162](https://github.com/heroui-inc/heroui/pull/7162)、[#7163](https://github.com/heroui-inc/heroui/pull/7163)、[#7166](https://github.com/heroui-inc/heroui/pull/7166)、[#7170](https://github.com/heroui-inc/heroui/pull/7170)）。
+- **简介**：生态系统列表现在链接到 HeroUI 团队推出的 Mac 设计画布 [Cape](https://cape.so/)，取代 HeroUI Chat（[#7120](https://github.com/heroui-inc/heroui/pull/7120)）。
+
+## 链接
+
+- [组件文档](/docs/react/components)
+- [GitHub 仓库](https://github.com/heroui-inc/heroui)
+- [GitHub PR #7185](https://github.com/heroui-inc/heroui/pull/7185)
+
+## 贡献者
+
+感谢所有为本次发布做出贡献的人！
+
+<PRContributors />
