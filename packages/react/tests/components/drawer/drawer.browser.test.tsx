@@ -19,26 +19,19 @@ describe("Drawer (browser)", () => {
   it("runs the enter animation when the drawer opens", async () => {
     await render(<DrawerFixture placement="bottom" />);
 
+    // Record the event rather than sampling: a slow click can outlast any sampling window.
     const names: string[] = [];
-    const start = performance.now();
-    const tick = () => {
-      const content = document.querySelector("[data-slot='drawer-content']");
-
-      if (content) {
-        for (const animation of content.getAnimations()) {
-          const name = (animation as CSSAnimation).animationName;
-
-          if (name) names.push(name);
-        }
+    const onAnimationStart = (event: AnimationEvent) => {
+      if ((event.target as Element).matches("[data-slot='drawer-content']")) {
+        names.push(event.animationName);
       }
-      if (performance.now() - start < 500) requestAnimationFrame(tick);
     };
 
-    requestAnimationFrame(tick);
-    await page.getByRole("button", {name: "Open Drawer"}).click();
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    document.addEventListener("animationstart", onAnimationStart);
+    onTestFinished(() => document.removeEventListener("animationstart", onAnimationStart));
 
-    expect(names).toContain("heroui-drawer-enter-bottom");
+    await page.getByRole("button", {name: "Open Drawer"}).click();
+    await expect.poll(() => names, {timeout: 5000}).toContain("heroui-drawer-enter-bottom");
 
     const dialog = page.getByRole("dialog").element() as HTMLElement;
 
