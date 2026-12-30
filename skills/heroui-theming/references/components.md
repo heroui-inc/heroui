@@ -234,4 +234,29 @@ A new modifier is just another class in `@layer components`. Reuse the component
 }
 ```
 
-Use it with `className` (the block class is added by the component): `<Button className="button--brand">` or, on plain HTML, `<button class="button button--brand">`. For a typed prop, extend the variant function: `tv({extend: buttonVariants, variants: {variant: {brand: "button--brand"}}})` (see the Styling guide: `https://heroui.com/docs/react/getting-started/styling.mdx`).
+Use it with `className` (the block class is added by the component): `<Button className="button--brand">` or, on plain HTML, `<button class="button button--brand">`. For a typed prop, wrap the component, add only your own class, and pass a built-in `variant` on to it:
+
+```tsx
+import type {ButtonProps} from "@heroui/react";
+
+import {Button, cn} from "@heroui/react";
+
+type MyButtonProps = Omit<ButtonProps, "className" | "variant"> & {
+  className?: string;
+  variant?: ButtonProps["variant"] | "brand";
+};
+
+export function MyButton({className, variant, ...props}: MyButtonProps) {
+  const isBrand = variant === "brand";
+
+  return (
+    <Button
+      className={cn(isBrand && "button--brand", className)}
+      variant={isBrand ? "primary" : variant}
+      {...props}
+    />
+  );
+}
+```
+
+Do not pass `tv({extend: buttonVariants, ...})` to `className`: `Button` already applies `buttonVariants`, so the element gets a second, conflicting set of classes (e.g. `button--primary` and `button--tertiary` together). See Custom Variants in the Composition guide: `https://heroui.com/docs/react/getting-started/composition.mdx`.

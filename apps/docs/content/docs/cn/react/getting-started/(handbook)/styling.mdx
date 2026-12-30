@@ -146,10 +146,9 @@ HeroUI 使用 [BEM 方法论](https://bem.info/en/methodology/) 来保持类名�
 
 ```tsx
 import { Button as HeroButton, type ButtonProps } from '@heroui/react';
-import { buttonVariants, tv, type VariantProps } from '@heroui/styles';
+import { tv, type VariantProps } from '@heroui/styles';
 
 const customButtonVariants = tv({
-  extend: buttonVariants,
   base: 'font-medium transition-all',
   variants: {
     intent: {
@@ -171,7 +170,7 @@ const customButtonVariants = tv({
 
 type CustomButtonVariants = VariantProps<typeof customButtonVariants>;
 interface CustomButtonProps
-  extends Omit<ButtonProps, 'className' | 'size'>,
+  extends Omit<ButtonProps, 'className' | 'size' | 'variant'>,
   CustomButtonVariants {
   className?: string;
 }
@@ -180,6 +179,7 @@ export function CustomButton({ intent, size, className, ...props }: CustomButton
   return (
     <HeroButton
       className={customButtonVariants({ intent, size, className })}
+      variant={intent}
       {...props}
     />
   );
