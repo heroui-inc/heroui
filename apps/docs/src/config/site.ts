@@ -7,6 +7,7 @@ export const siteConfig = {
       url: "https://x.com/hero_ui",
     },
   ],
+  capeCommunityLibrary: "https://cape.so/community/library?id=51b8c55fc994d326f7dad2e4df03facc",
   cdnUrl: __CDN_URL__,
   creator: "heroui-inc",
   description:

@@ -5,6 +5,7 @@ import type {ReactNode} from "react";
 
 import {LogoFigma} from "@gravity-ui/icons";
 
+import {Iconify} from "@/components/iconify";
 import {useDictionary} from "@/hooks/use-dictionary";
 import {RadixUIIcon, ReactAriaIcon, StorybookIcon, TailwindIcon} from "@/icons/dev";
 import {GitHubIcon} from "@/icons/github";
@@ -31,6 +32,7 @@ function useResourceLinks(links?: ComponentLinksType): ResourceLink[] {
 
   const github = <GitHubIcon />;
   const entries: (ResourceLink | false | undefined)[] = [
+    !!generated.cape && {href: generated.cape, icon: <Iconify icon="cape" />, label: "Cape"},
     !!generated.figma && {href: generated.figma, icon: <LogoFigma />, label: "Figma"},
     !!generated.storybook && {
       href: `${generated.storybook}--docs`,
