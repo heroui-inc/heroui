@@ -62,10 +62,21 @@ function useDrawerDrag(placement: DrawerPlacement | undefined, isDismissable: bo
     [isVertical],
   );
 
+  // The content lays out "left" and "right" with flex start and end, so RTL mirrors them
+  const getSide = useCallback(() => {
+    if (placement !== "left" && placement !== "right") return placement;
+
+    const content = dialogRef.current?.closest("[data-slot='drawer-content']");
+
+    if (!content || getComputedStyle(content).direction !== "rtl") return placement;
+
+    return placement === "left" ? "right" : "left";
+  }, [placement]);
+
   const clamp = useCallback(
     (delta: number) => {
       // Only allow drag in the dismiss direction
-      switch (placement) {
+      switch (getSide()) {
         case "bottom":
           return Math.max(0, delta);
         case "top":
@@ -78,7 +89,7 @@ function useDrawerDrag(placement: DrawerPlacement | undefined, isDismissable: bo
           return delta;
       }
     },
-    [placement],
+    [getSide],
   );
 
   const onPointerDown = useCallback(
@@ -181,8 +192,9 @@ function useDrawerDrag(placement: DrawerPlacement | undefined, isDismissable: bo
       const dimension = isVertical ? el.offsetHeight : el.offsetWidth;
       const absOffset = Math.abs(currentOffset.current);
       // Only a flick toward the edge the drawer came from should dismiss it
+      const side = getSide();
       const dismissVelocity =
-        placement === "top" || placement === "left" ? -velocity.current : velocity.current;
+        side === "top" || side === "left" ? -velocity.current : velocity.current;
 
       const shouldDismiss =
         absOffset > dimension * DISMISS_FRACTION || dismissVelocity > VELOCITY_THRESHOLD;
@@ -202,7 +214,7 @@ function useDrawerDrag(placement: DrawerPlacement | undefined, isDismissable: bo
       currentOffset.current = 0;
       velocity.current = 0;
     },
-    [isVertical, overlayState, placement, snapBack],
+    [isVertical, overlayState, getSide, snapBack],
   );
 
   const onPointerCancel = useCallback(
