@@ -108,8 +108,8 @@ export function ComponentPreviewContainer({
   // Hide off-screen examples, keeping their state. Otherwise opening a menu marks the rest
   // of the page inert, and WebKit then styles every preview before the popover
   // can paint. Storybook only has the one open example, so it toggles immediately.
-  const [showContent, setShowContent] = useState(true);
-  const [reservedHeight, setReservedHeight] = useState<number>();
+  const [offscreen, setOffscreen] = useState<{height: number; keepLabels: boolean}>();
+  const hiddenStyle = offscreen?.keepLabels ? {display: "none"} : undefined;
 
   useEffect(() => {
     const element = containerRef.current;
@@ -121,7 +121,7 @@ export function ComponentPreviewContainer({
         if (!entry) return;
 
         if (entry.isIntersecting) {
-          setShowContent(true);
+          setOffscreen(undefined);
 
           return;
         }
@@ -130,8 +130,11 @@ export function ComponentPreviewContainer({
 
         if (height <= 0) return;
 
-        setReservedHeight(height);
-        setShowContent(false);
+        // Activity detaches refs when hidden. React Aria uses the label ref to
+        // associate a field with its label, so hide labelled demos with CSS.
+        const keepLabels = !!element.querySelector('[data-slot="label"], label[for]');
+
+        setOffscreen({height, keepLabels});
       },
       {rootMargin: "600px 0px"},
     );
@@ -150,17 +153,22 @@ export function ComponentPreviewContainer({
       style={{
         ...style,
         contain: style?.contain ?? "content",
-        ...(showContent ? null : {minHeight: reservedHeight}),
+        ...(offscreen ? {minHeight: offscreen.height} : null),
       }}
     >
-      <Activity mode={showContent ? "visible" : "hidden"}>
+      <Activity mode={offscreen && !offscreen.keepLabels ? "hidden" : "visible"}>
         <>
           {!!description && (
-            <p className="mb-3 text-sm leading-5 text-(--docs-fg-muted)">{description}</p>
+            <p className="mb-3 text-sm leading-5 text-(--docs-fg-muted)" style={hiddenStyle}>
+              {description}
+            </p>
           )}
 
           {/* The stage sits on the page background; the code (and its fade) on the frame. */}
-          <div className="demo-frame flex flex-col rounded-[20px] bg-(--docs-demo) p-2 [--docs-code:var(--docs-demo)]">
+          <div
+            className="demo-frame flex flex-col rounded-[20px] bg-(--docs-demo) p-2 [--docs-code:var(--docs-demo)]"
+            style={hiddenStyle}
+          >
             {/* Preview Section */}
             <div
               data-controls-open={isControlsOpen || undefined}

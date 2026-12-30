@@ -294,17 +294,16 @@ function IconButton({ icon, label, ...props }) {
 
 ## Custom Variants
 
-Create custom variants by extending the component's variant function:
+Create custom variants by defining only your own classes with `tv` and passing `variant` and `size` on to the component:
 
 ```tsx
 import type { ButtonRootProps } from "@heroui/react";
 import type { VariantProps } from "tailwind-variants";
 
 import { Button } from "@heroui/react";
-import { buttonVariants, tv } from "@heroui/styles";
+import { tv } from "@heroui/styles";
 
 const myButtonVariants = tv({
-  extend: buttonVariants,
   base: "text-md text-shadow-lg font-semibold shadow-md data-[pending=true]:opacity-40",
   variants: {
     radius: {
@@ -321,26 +320,39 @@ const myButtonVariants = tv({
     },
     variant: {
       primary: "text-white dark:bg-white/10 dark:text-white dark:hover:bg-white/15",
+      // Empty values keep the Button's own styles
+      secondary: "",
+      tertiary: "",
     },
   },
   defaultVariants: {
     radius: "full",
+    size: "md",
     variant: "primary",
   },
 });
 
 type MyButtonVariants = VariantProps<typeof myButtonVariants>;
-export type MyButtonProps = Omit<ButtonRootProps, "className" | "size"> &
+export type MyButtonProps = Omit<ButtonRootProps, "className" | "size" | "variant"> &
   MyButtonVariants & { className?: string };
 
 function CustomButton({ className, radius, size, variant, ...props }: MyButtonProps) {
-  return <Button className={myButtonVariants({ className, radius, size, variant })} {...props} />;
+  return (
+    <Button
+      className={myButtonVariants({ className, radius, size, variant })}
+      size={size === "xl" ? "lg" : size}
+      variant={variant}
+      {...props}
+    />
+  );
 }
 
 export function CustomVariants() {
   return <CustomButton>Custom Button</CustomButton>;
 }
 ```
+
+**Avoid `extend: buttonVariants` here:** `Button` already applies `buttonVariants` to itself, so extending it for `className` renders a second, conflicting set of classes (e.g. `button--primary` and `button--tertiary` together). For a value `Button` doesn't have, like `xl` above, pass the closest built-in one.
 
 **Type references:** When working with component types, use named type imports or object-style syntax.
 

@@ -294,17 +294,16 @@ function IconButton({ icon, label, ...props }) {
 
 ## 自定义变体
 
-通过扩展组件的变体函数来创建自定义变体：
+使用 `tv` 只定义你自己的类名，并将 `variant` 和 `size` 传给组件，即可创建自定义变体：
 
 ```tsx
 import type { ButtonRootProps } from "@heroui/react";
 import type { VariantProps } from "tailwind-variants";
 
 import { Button } from "@heroui/react";
-import { buttonVariants, tv } from "@heroui/styles";
+import { tv } from "@heroui/styles";
 
 const myButtonVariants = tv({
-  extend: buttonVariants,
   base: "text-md text-shadow-lg font-semibold shadow-md data-[pending=true]:opacity-40",
   variants: {
     radius: {
@@ -321,26 +320,39 @@ const myButtonVariants = tv({
     },
     variant: {
       primary: "text-white dark:bg-white/10 dark:text-white dark:hover:bg-white/15",
+      // Empty values keep the Button's own styles
+      secondary: "",
+      tertiary: "",
     },
   },
   defaultVariants: {
     radius: "full",
+    size: "md",
     variant: "primary",
   },
 });
 
 type MyButtonVariants = VariantProps<typeof myButtonVariants>;
-export type MyButtonProps = Omit<ButtonRootProps, "className" | "size"> &
+export type MyButtonProps = Omit<ButtonRootProps, "className" | "size" | "variant"> &
   MyButtonVariants & { className?: string };
 
 function CustomButton({ className, radius, size, variant, ...props }: MyButtonProps) {
-  return <Button className={myButtonVariants({ className, radius, size, variant })} {...props} />;
+  return (
+    <Button
+      className={myButtonVariants({ className, radius, size, variant })}
+      size={size === "xl" ? "lg" : size}
+      variant={variant}
+      {...props}
+    />
+  );
 }
 
 export function CustomVariants() {
   return <CustomButton>Custom Button</CustomButton>;
 }
 ```
+
+**此处请避免使用 `extend: buttonVariants`：** `Button` 自身已经应用了 `buttonVariants`，若再将其扩展后传给 `className`，会渲染出第二组相互冲突的类名（例如同时出现 `button--primary` 和 `button--tertiary`）。对于 `Button` 没有的值（如上面的 `xl`），请传入最接近的内置值。
 
 **类型引用：** 在使用组件类型时，可以使用命名类型导入或对象样式语法。
 
