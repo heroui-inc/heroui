@@ -74,9 +74,8 @@ const SliderOutput = ({children, className, ...props}: SliderOutputProps) => {
       data-slot="slider-output"
       {...props}
     >
-      {children
-        ? children
-        : ({state}) => state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – ")}
+      {children ??
+        (({state}) => state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – "))}
     </SliderOutputPrimitive>
   );
 };
