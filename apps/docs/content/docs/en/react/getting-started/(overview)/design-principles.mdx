@@ -254,11 +254,10 @@ const CTAButton = ({
 
 ```tsx
 import { Button } from '@heroui/react';
-import { buttonVariants, tv } from '@heroui/styles';
+import { tv } from '@heroui/styles';
 
-// Extend button styles with custom variants
+// Define only the custom classes, Button adds its own
 const myButtonVariants = tv({
-  extend: buttonVariants,
   variants: {
     variant: {
       'primary-cta': 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg',
@@ -267,9 +266,21 @@ const myButtonVariants = tv({
   }
 });
 
+// Map each custom variant to the closest built-in one
+const variantMap = {
+  'primary-cta': 'primary',
+  'secondary-cta': 'outline',
+};
+
 // Use the custom variants
 function CustomButton({ variant, className, ...props }) {
-  return <Button className={myButtonVariants({ variant, className })} {...props} />;
+  return (
+    <Button
+      className={myButtonVariants({ variant, className })}
+      variant={variantMap[variant]}
+      {...props}
+    />
+  );
 }
 
 // Usage
