@@ -506,8 +506,8 @@ importers:
         specifier: 4.3.5
         version: 4.3.5
       tar:
-        specifier: 8.0.5
-        version: 8.0.5
+        specifier: 8.2.2
+        version: 8.2.2
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -7585,8 +7585,8 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
-  tar@8.0.5:
-    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+  tar@8.2.2:
+    resolution: {integrity: sha512-SD0n5qq4mQyn/g6I2TpxzUPzMiCquZOH2E6dRmJ/E9PfV6XFz9Al2lKnGjFIBEVG69k8xnkBCmw+RmD1y7M90w==}
     engines: {node: '>=22'}
 
   tiny-invariant@1.3.3:
@@ -9044,7 +9044,7 @@ snapshots:
 
   '@mdx-js/mdx@3.1.1(supports-color@7.2.0)':
     dependencies:
-      '@types/estree': 1.0.9
+      '@types/estree': 1.0.10
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.5
       '@types/mdx': 2.0.14
@@ -10596,7 +10596,7 @@ snapshots:
 
   '@types/estree-jsx@1.0.5':
     dependencies:
-      '@types/estree': 1.0.9
+      '@types/estree': 1.0.10
 
   '@types/estree@1.0.10': {}
 
@@ -15126,7 +15126,7 @@ snapshots:
 
   tapable@2.3.3: {}
 
-  tar@8.0.5: {}
+  tar@8.2.2: {}
 
   tiny-invariant@1.3.3: {}
 
