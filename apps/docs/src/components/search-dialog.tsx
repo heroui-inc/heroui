@@ -25,6 +25,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 
 import {useProComponents} from "@/components/pro-components-provider";
 import {useDictionary} from "@/hooks/use-dictionary";
+import {useDocsAgentAvailable} from "@/hooks/use-docs-agent-available";
 import {HEROUI_DOCS_AGENT_ID} from "@/lib/heroui-agent";
 import {readsAsQuestion} from "@/lib/search-question";
 import {cn} from "@/utils/cn";
@@ -227,7 +228,7 @@ export default function CustomSearchDialog(props: SharedProps) {
   };
 
   const prompt = search.trim();
-  const isAiEnabled = locale === "en";
+  const isAiEnabled = useDocsAgentAvailable() && locale === "en";
 
   const askAi = useCallback(() => {
     if (!prompt) return;

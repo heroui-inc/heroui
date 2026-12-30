@@ -6,6 +6,7 @@ import {Sparkles} from "@gravity-ui/icons";
 import {useAgent} from "@heroui/agent/next";
 import {Button, Kbd, Tooltip} from "@heroui/react";
 
+import {useDocsAgentAvailable} from "@/hooks/use-docs-agent-available";
 import {HEROUI_DOCS_AGENT_ID} from "@/lib/heroui-agent";
 import {cn} from "@/utils/cn";
 
@@ -14,6 +15,9 @@ export function HeroUIDocsAgentTrigger({
   ...props
 }: Omit<ComponentProps<typeof Button>, "children" | "onPress">) {
   const agent = useAgent(HEROUI_DOCS_AGENT_ID);
+  const agentAvailable = useDocsAgentAvailable();
+
+  if (!agentAvailable) return null;
 
   return (
     <Tooltip delay={300}>

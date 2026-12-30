@@ -14,6 +14,7 @@ import {WebMCPProvider} from "@/components/ai/webmcp-provider";
 import {LocaleLink} from "@/components/locale-link";
 import {ProComponentsProvider} from "@/components/pro-components-provider";
 import {DictionaryProvider} from "@/hooks/use-dictionary";
+import {useDocsAgentAvailable} from "@/hooks/use-docs-agent-available";
 import {translations} from "@/lib/layout.shared";
 
 const SearchDialog = dynamic(() => import("@/components/search-dialog"), {
@@ -31,6 +32,8 @@ export function CustomRootProvider({
   lang: string;
   proComponents: ProSearchItem[];
 }) {
+  const agentAvailable = useDocsAgentAvailable();
+
   return (
     <DictionaryProvider dict={dict}>
       <ProComponentsProvider items={proComponents}>
@@ -46,7 +49,7 @@ export function CustomRootProvider({
           <Toast.Provider />
 
           <WebMCPProvider />
-          {lang === "en" ? <HeroUIDocsAgent /> : null}
+          {lang === "en" && agentAvailable ? <HeroUIDocsAgent /> : null}
         </RootProvider>
       </ProComponentsProvider>
     </DictionaryProvider>

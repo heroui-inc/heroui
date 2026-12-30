@@ -3,6 +3,7 @@ import type {Dictionary} from "@/lib/dictionaries";
 
 import {ExternalLink} from "@/components/external-link";
 import {Iconify} from "@/components/iconify";
+import {siteConfig} from "@/config/site";
 
 export function getHomeLayoutLinks(dict: Dictionary): LinkItemType[] {
   const nav = dict.nav;
@@ -58,9 +59,15 @@ export function getHomeLayoutLinks(dict: Dictionary): LinkItemType[] {
         },
         {
           external: true,
+          icon: <Iconify icon="cape" />,
+          text: "Cape",
+          url: siteConfig.capeCommunityLibrary,
+        },
+        {
+          external: true,
           icon: <Iconify icon="figma" />,
           text: "Figma",
-          url: "https://www.figma.com/community/file/1546526812159103429",
+          url: siteConfig.figmaCommunityFile,
         },
         {
           external: true,
