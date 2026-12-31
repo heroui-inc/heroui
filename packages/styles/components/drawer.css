@@ -172,6 +172,15 @@
   animation: heroui-drawer-enter-right var(--drawer-enter-duration) var(--drawer-enter-ease);
 }
 
+/* RTL mirrors the flex start and end, so "left" and "right" slide from the opposite edge */
+.drawer__content--left[data-entering="true"]:dir(rtl) {
+  animation-name: heroui-drawer-enter-right;
+}
+
+.drawer__content--right[data-entering="true"]:dir(rtl) {
+  animation-name: heroui-drawer-enter-left;
+}
+
 .drawer__content[data-entering="true"] {
   @apply motion-reduce:animate-none;
 }
@@ -259,6 +268,14 @@
 
 .drawer__content--right[data-exiting="true"] .drawer__dialog {
   translate: 100% 0;
+}
+
+.drawer__content--left[data-exiting="true"]:dir(rtl) .drawer__dialog {
+  translate: 100% 0;
+}
+
+.drawer__content--right[data-exiting="true"]:dir(rtl) .drawer__dialog {
+  translate: -100% 0;
 }
 
 .drawer__content--top[data-exiting="true"] .drawer__dialog {
