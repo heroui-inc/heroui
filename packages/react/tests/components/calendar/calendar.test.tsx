@@ -313,6 +313,20 @@ describe("Calendar", () => {
       await waitFor(() => expect(trigger).toHaveFocus());
     });
 
+    it("supports keeping focus on the grid when a controlled picker stays open", async () => {
+      const onOpenChange = vi.fn();
+
+      renderCalendar({isYearPickerOpen: true, onYearPickerOpenChange: onOpenChange});
+
+      const year = screen.getByRole("button", {name: "2026"});
+
+      await waitFor(() => expect(year).toHaveFocus());
+      await user.keyboard("{Escape}");
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(year).toHaveFocus();
+    });
+
     it("supports Escape dismiss for the year picker", async () => {
       renderCalendar();
 
