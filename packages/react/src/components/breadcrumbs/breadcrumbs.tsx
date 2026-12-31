@@ -11,6 +11,7 @@ import {
   Breadcrumbs as BreadcrumbsPrimitive,
 } from "react-aria-components/Breadcrumbs";
 
+import {getElementChild} from "../../utils/children";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {IconChevronRight} from "../icons";
 import {Link} from "../link";
@@ -67,12 +68,12 @@ const BreadcrumbsItem = ({
     if (!separator)
       return <IconChevronRight className={slots?.separator()} data-slot="breadcrumbs-separator" />;
 
-    if (React.isValidElement(separator)) {
-      const element = separator as React.ReactElement<{
-        className?: string;
-        "data-slot"?: "breadcrumbs-separator";
-      }>;
+    const element = getElementChild<{
+      className?: string;
+      "data-slot"?: "breadcrumbs-separator";
+    }>(separator);
 
+    if (element) {
       return React.cloneElement(element, {
         className: composeSlotClassName(slots?.separator, element.props.className),
         "data-slot": "breadcrumbs-separator",

@@ -10,6 +10,8 @@ const HYDRATION_WARNING =
   /Hydration|did not match|Text content does not match|Expected server HTML|Minified React error #(418|419|422|423|425)/i;
 
 export type SsrSmokeOptions = {
+  /** Tree for the server render when it differs from the hydrated one. Defaults to `ui`. */
+  serverUi?: ReactElement;
   wrapper?: (props: {children: ReactNode}) => ReactNode;
 };
 
@@ -23,9 +25,9 @@ const wrap = (ui: ReactElement, wrapper?: SsrSmokeOptions["wrapper"]): ReactElem
   return isValidElement(wrapped) ? wrapped : createElement("div", null, wrapped);
 };
 
-/** `renderToString` → `hydrateRoot`; fails on hydration console errors. */
+/** `renderToString` → `hydrateRoot`; fails on hydration warnings and on any recoverable error. */
 export const ssrSmoke = async (ui: ReactElement, options: SsrSmokeOptions = {}) => {
-  const tree = wrap(ui, options.wrapper);
+  const tree = wrap(options.serverUi ?? ui, options.wrapper);
   const html = renderToString(tree);
 
   expect(html.length).toBeGreaterThan(0);
@@ -36,6 +38,7 @@ export const ssrSmoke = async (ui: ReactElement, options: SsrSmokeOptions = {}) 
   document.body.appendChild(container);
 
   const errors: unknown[] = [];
+  const recoverableErrors: unknown[] = [];
   // eslint-disable-next-line no-console
   const originalError = console.error;
 
@@ -70,7 +73,10 @@ export const ssrSmoke = async (ui: ReactElement, options: SsrSmokeOptions = {}) 
 
   try {
     await act(async () => {
-      root = hydrateRoot(container, wrap(ui, options.wrapper));
+      root = hydrateRoot(container, wrap(ui, options.wrapper), {
+        // This replaces React's default handler, so every error collected here must fail the test.
+        onRecoverableError: (error) => recoverableErrors.push(error),
+      });
     });
 
     const hydrationErrors = errors.filter((entry) => {
@@ -79,6 +85,7 @@ export const ssrSmoke = async (ui: ReactElement, options: SsrSmokeOptions = {}) 
       return HYDRATION_WARNING.test(text);
     });
 
+    expect(recoverableErrors).toEqual([]);
     expect(hydrationErrors).toEqual([]);
   } finally {
     globalThis.setTimeout = originalSetTimeout;

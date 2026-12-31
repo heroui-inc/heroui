@@ -20,6 +20,7 @@ import {
 } from "react-aria-components/Popover";
 import {useSlottedContext} from "react-aria-components/slots";
 
+import {getElementChild} from "../../utils/children";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {usePopoverExitHold} from "../../utils/use-popover-exit-hold";
@@ -137,16 +138,13 @@ const PopoverArrow = ({children, className, ...props}: PopoverArrowProps) => {
     </svg>
   );
 
-  const arrow = React.isValidElement(children)
-    ? React.cloneElement(
-        children as React.ReactElement<{
-          className?: string;
-          "data-slot"?: "popover-overlay-arrow";
-        }>,
-        {
-          "data-slot": "popover-overlay-arrow",
-        },
-      )
+  const element = getElementChild<{className?: string; "data-slot"?: "popover-overlay-arrow"}>(
+    children,
+  );
+  const arrow = element
+    ? React.cloneElement(element, {
+        "data-slot": "popover-overlay-arrow",
+      })
     : defaultArrow;
 
   return (

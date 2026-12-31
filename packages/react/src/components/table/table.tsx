@@ -20,6 +20,7 @@ import {
 } from "react-aria-components/Table";
 import {cx} from "tailwind-variants";
 
+import {getElementChild} from "../../utils/children";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronUp} from "../icons";
@@ -381,6 +382,12 @@ const TableSortableColumnHeader = ({
   let indicatorElement: ReactNode = null;
 
   if (shouldRenderIndicator) {
+    const element = getElementChild<{
+      className?: string;
+      "data-direction"?: TableSortDirection;
+      "data-slot"?: "table-sortable-column-indicator";
+    }>(indicator);
+
     if (indicator === undefined) {
       indicatorElement = (
         <IconChevronUp
@@ -389,13 +396,7 @@ const TableSortableColumnHeader = ({
           data-slot="table-sortable-column-indicator"
         />
       );
-    } else if (React.isValidElement(indicator)) {
-      const element = indicator as React.ReactElement<{
-        className?: string;
-        "data-direction"?: TableSortDirection;
-        "data-slot"?: "table-sortable-column-indicator";
-      }>;
-
+    } else if (element) {
       indicatorElement = React.cloneElement(element, {
         className: composeSlotClassName(slots?.sortableColumnIndicator, element.props.className),
         "data-direction": sortDirection,

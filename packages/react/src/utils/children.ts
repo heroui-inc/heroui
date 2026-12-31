@@ -1,4 +1,4 @@
-import type {ReactNode} from "react";
+import type {ReactElement, ReactNode} from "react";
 
 import {Children, isValidElement} from "react";
 
@@ -22,4 +22,22 @@ export const pickChildren = <T = ReactNode>(
   const targetChildren = target.length > 0 ? target : undefined;
 
   return [withoutTargetChildren, targetChildren];
+};
+
+/**
+ * Returns the single element in `children`, or `null` when there is none.
+ *
+ * An element created in a server component can reach a client component as a lazy
+ * reference, which `isValidElement` rejects. `Children.forEach` resolves it.
+ */
+export const getElementChild = <P = unknown>(children: unknown): ReactElement<P> | null => {
+  let element: ReactElement<P> | null = null;
+
+  if (Children.count(children) === 1) {
+    Children.forEach(children, (child) => {
+      if (isValidElement<P>(child)) element = child;
+    });
+  }
+
+  return element;
 };

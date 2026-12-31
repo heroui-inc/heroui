@@ -18,6 +18,7 @@ import {
 } from "react-aria-components/Select";
 
 import {dataAttr} from "../../utils/assertion";
+import {getElementChild} from "../../utils/children";
 import {
   composeClonedSlotClassName,
   composeSlotClassName,
@@ -210,13 +211,13 @@ const SelectIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">({
   const state = use(SelectStateContext);
   const isOpen = useFrameDeferred(state?.isOpen ?? false);
 
-  if (children && React.isValidElement(children)) {
-    const element = children as React.ReactElement<{
-      className?: string;
-      "data-slot"?: "select-indicator";
-      "data-open"?: Booleanish;
-    }>;
+  const element = getElementChild<{
+    className?: string;
+    "data-slot"?: "select-indicator";
+    "data-open"?: Booleanish;
+  }>(children);
 
+  if (element) {
     return React.cloneElement(element, {
       ...(props as any),
       className: composeClonedSlotClassName(slots?.indicator, element.props.className, className),

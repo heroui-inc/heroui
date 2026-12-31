@@ -10,6 +10,7 @@ import {Group as GroupPrimitive} from "react-aria-components/Group";
 import {Input as InputPrimitive} from "react-aria-components/Input";
 import {NumberField as NumberFieldPrimitive} from "react-aria-components/NumberField";
 
+import {getElementChild} from "../../utils/children";
 import {useResolvedClassName} from "../../utils/compose";
 import {useAutoFocus} from "../../utils/use-auto-focus";
 import {IconMinus, IconPlus} from "../icons";
@@ -118,11 +119,7 @@ const NumberFieldIncrementButton = ({
       slot="increment"
       {...props}
     >
-      {children && React.isValidElement(children) ? (
-        children
-      ) : (
-        <IconPlus data-slot="number-field-increment-button-icon" />
-      )}
+      {getElementChild(children) ?? <IconPlus data-slot="number-field-increment-button-icon" />}
     </ButtonPrimitive>
   );
 };
@@ -148,11 +145,7 @@ const NumberFieldDecrementButton = ({
       slot="decrement"
       {...props}
     >
-      {children && React.isValidElement(children) ? (
-        children
-      ) : (
-        <IconMinus data-slot="number-field-decrement-button-icon" />
-      )}
+      {getElementChild(children) ?? <IconMinus data-slot="number-field-decrement-button-icon" />}
     </ButtonPrimitive>
   );
 };

@@ -17,6 +17,7 @@ import {
 import {Heading as DisclosureHeadingPrimitive} from "react-aria-components/Heading";
 
 import {dataAttr} from "../../utils/assertion";
+import {getElementChild} from "../../utils/children";
 import {
   composeClonedSlotClassName,
   composeSlotClassName,
@@ -175,13 +176,13 @@ const DisclosureIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg"
   const {isExpanded} = use(DisclosureStateContext)!;
   const {slots} = use(DisclosureContext);
 
-  if (children && React.isValidElement(children)) {
-    const element = children as React.ReactElement<{
-      className?: string;
-      "data-slot"?: "disclosure-indicator";
-      "data-expanded"?: Booleanish;
-    }>;
+  const element = getElementChild<{
+    className?: string;
+    "data-slot"?: "disclosure-indicator";
+    "data-expanded"?: Booleanish;
+  }>(children);
 
+  if (element) {
     return React.cloneElement(element, {
       ...(props as any),
       "data-expanded": dataAttr(isExpanded),
