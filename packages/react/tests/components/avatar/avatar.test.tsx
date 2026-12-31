@@ -132,6 +132,24 @@ describe("Avatar", () => {
 
         expect(screen.getByText("JD")).toBeInTheDocument();
       });
+
+      it("renders the fallback immediately when delayMs changes to undefined", () => {
+        const {rerender} = render(
+          <Avatar>
+            <Avatar.Fallback delayMs={600}>JD</Avatar.Fallback>
+          </Avatar>,
+        );
+
+        expect(screen.queryByText("JD")).toBeNull();
+
+        rerender(
+          <Avatar>
+            <Avatar.Fallback>JD</Avatar.Fallback>
+          </Avatar>,
+        );
+
+        expect(screen.getByText("JD")).toBeInTheDocument();
+      });
     });
   });
 

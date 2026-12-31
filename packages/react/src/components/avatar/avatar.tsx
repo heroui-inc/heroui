@@ -146,12 +146,27 @@ interface AvatarFallbackProps extends ComponentPropsWithRef<"span"> {
 
 const AvatarFallback = ({asChild, className, color, delayMs, ...props}: AvatarFallbackProps) => {
   const {imageLoadingStatus, slots} = React.use(AvatarContext);
-  const [canRender, setCanRender] = React.useState(delayMs === undefined);
+
+  const [fallbackState, setFallbackState] = React.useState({
+    delayMs,
+    canRender: delayMs === undefined,
+  });
+
+  if (fallbackState.delayMs !== delayMs) {
+    setFallbackState({
+      delayMs,
+      canRender: delayMs === undefined,
+    });
+  }
+
+  const canRender = fallbackState.canRender;
 
   React.useEffect(() => {
     if (delayMs === undefined) return;
 
-    const timerId = window.setTimeout(() => setCanRender(true), delayMs);
+    const timerId = window.setTimeout(() => {
+      setFallbackState({delayMs, canRender: true});
+    }, delayMs);
 
     return () => window.clearTimeout(timerId);
   }, [delayMs]);
