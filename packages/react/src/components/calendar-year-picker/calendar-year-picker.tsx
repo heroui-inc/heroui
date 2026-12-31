@@ -389,16 +389,21 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
     };
   }, [focusYearCell, focusedYear, isYearPickerOpen, itemsKey, years]);
 
-  // The grid is hidden once closed, so hand focus back to the trigger before that
-  const closeYearPicker = React.useCallback(() => {
-    if (gridRef.current?.contains(document.activeElement)) {
-      calendarRef.current
-        ?.querySelector<HTMLElement>("[data-slot='calendar-year-picker-trigger']")
-        ?.focus();
-    }
+  const previousOpenRef = React.useRef(isYearPickerOpen);
 
-    setIsYearPickerOpen(false);
-  }, [calendarRef, setIsYearPickerOpen]);
+  // Hand focus back to the trigger once the picker has actually closed. A controlled
+  // picker that stays open keeps focus on the grid.
+  React.useLayoutEffect(() => {
+    const justClosed = !isYearPickerOpen && previousOpenRef.current;
+
+    previousOpenRef.current = isYearPickerOpen;
+
+    if (!justClosed || !gridRef.current?.contains(document.activeElement)) return;
+
+    calendarRef.current
+      ?.querySelector<HTMLElement>("[data-slot='calendar-year-picker-trigger']")
+      ?.focus();
+  }, [calendarRef, isYearPickerOpen]);
 
   const handleYearSelect = React.useCallback(
     (year: number) => {
@@ -408,10 +413,10 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
         return;
       }
 
-      closeYearPicker();
+      setIsYearPickerOpen(false);
       onChange(item.id);
     },
-    [closeYearPicker, itemByYear, onChange],
+    [itemByYear, onChange, setIsYearPickerOpen],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -423,7 +428,7 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
 
     if (e.key === "Escape" && isYearPickerOpen) {
       e.preventDefault();
-      closeYearPicker();
+      setIsYearPickerOpen(false);
 
       return;
     }
