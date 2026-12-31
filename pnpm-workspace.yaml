@@ -14,8 +14,9 @@ overrides:
   # Security patches for transitive dependencies. Drop once the parents
   # (eslint, fumadocs-*, postcss-svgo, next, postcss, css-tree, cssnano,
   # @tailwindcss/typography) ship updated ranges.
-  # GHSA-2883-xcg3-v3hh, GHSA-w27v-7q3p-w38r, GHSA-4vpr-x523-8j87
-  js-yaml@4: "^4.3.2"
+  # GHSA-2883-xcg3-v3hh, GHSA-w27v-7q3p-w38r, GHSA-4vpr-x523-8j87,
+  # GHSA-2xrw-5p2q-h55j
+  js-yaml@4: "^4.3.3"
   nanoid@3: "^3.3.18"
   svgo@2: "^2.8.4"
   # GHSA-wq5f-xc86-pv6w
@@ -29,15 +30,17 @@ overrides:
   brace-expansion@5: "^5.1.6"
   # GHSA-g3hv-75wg-m249 — no 10.x backport; consumers (ts-morph, typescript-estree)
   # only call minimatch(), which 11 keeps.
-  # GHSA-3924-r96c-gp9w, GHSA-p9q2-3w37-w9wr — fixed in 11.0.25; minimatch@11 covers glob@14.
+  # GHSA-3924-r96c-gp9w, GHSA-p9q2-3w37-w9wr — fixed in 11.0.25; minimatch@11 covers glob@15.
   minimatch@10: "^11.0.25"
   minimatch@11: "^11.0.25"
-  # GHSA-3g3m-2fjr-6pw4 — no 13.x backport; react-docgen-typescript only calls globSync().
-  glob@13: "^14.0.6"
+  # GHSA-3g3m-2fjr-6pw4, GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v, GHSA-ph72-6qx5-m2gq,
+  # GHSA-w4g8-mp59-hhc3 — last two are only fixed in 15.x; react-docgen-typescript only
+  # calls globSync(), which 15 keeps.
+  glob@13: "^15.0.14"
   # GHSA-ghv9-86vm-4v8m — via eslint, dotenv-cli
   cross-spawn@7: "^7.1.0"
-  # GHSA-37g9-w4hg-h9qr — via storybook
-  ws@8: "^8.23.0"
+  # GHSA-37g9-w4hg-h9qr, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 — via storybook, @vitest/browser
+  ws@8: "^8.23.4"
 
 saveExact: true
 
