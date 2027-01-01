@@ -6,6 +6,7 @@ import type {ComponentPropsWithRef, ReactNode} from "react";
 import type {CalendarHeadingProps, CalendarYearPickerProps} from "react-aria/useCalendar";
 
 import {calendarYearPickerVariants} from "@heroui/styles";
+import {toCalendar, today} from "@internationalized/date";
 import React from "react";
 import {useCalendarHeading, useCalendarYearPicker} from "react-aria/useCalendar";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
@@ -245,7 +246,7 @@ interface CalendarYearPickerGridContextValue {
   slots: ReturnType<typeof calendarYearPickerVariants>;
   isYearPickerOpen: boolean;
   activeKey: string | null;
-  currentYear: number;
+  currentKey: string | null;
   focusedKey: string | null;
   years: YearItem[];
   selectYear: (key: string | null) => void;
@@ -478,15 +479,17 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
     }
   };
 
-  // Hoisted out of the cells so a grid renders one Date instead of one per year, and
-  // read per render rather than memoized on [] so it stays correct across midnight on
-  // Dec 31. It's a number, so the context memo below still compares it by value.
-  const currentYear = new Date().getFullYear();
+  // Hoisted out of the cells so a grid resolves today once instead of once per year, and
+  // read per render rather than memoized on [] so it stays correct across the new year. It's
+  // a string, so the context memo below still compares it by value.
+  const currentDate = toCalendar(today(state.timeZone), state.focusedDate.calendar);
+  const currentItem = items.find((item) => getYearDifference(currentDate, item.date) === 0);
+  const currentKey = currentItem ? getYearKey(currentItem.date) : null;
 
   const contextValue = React.useMemo(
     () => ({
       activeKey,
-      currentYear,
+      currentKey,
       focusedKey,
       isYearPickerOpen,
       selectYear: handleYearSelect,
@@ -494,7 +497,7 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
       slots,
       years,
     }),
-    [activeKey, currentYear, focusedKey, handleYearSelect, isYearPickerOpen, slots, years],
+    [activeKey, currentKey, focusedKey, handleYearSelect, isYearPickerOpen, slots, years],
   );
 
   return (
@@ -523,7 +526,7 @@ CalendarYearPickerGrid.displayName = "HeroUI.CalendarYearPicker.Grid";
  * CalendarYearPickerGridBody
  * -----------------------------------------------------------------------------------------------*/
 const CalendarYearPickerGridBody = ({children}: CalendarYearPickerGridBodyProps) => {
-  const {currentYear, focusedKey, isYearPickerOpen, selectYear, years} =
+  const {currentKey, focusedKey, isYearPickerOpen, selectYear, years} =
     useCalendarYearPickerGridContext();
 
   return (
@@ -532,7 +535,7 @@ const CalendarYearPickerGridBody = ({children}: CalendarYearPickerGridBodyProps)
         const {formattedYear, key, year} = item;
         const values: CalendarYearPickerCellRenderProps = {
           formattedYear,
-          isCurrentYear: year === currentYear,
+          isCurrentYear: key === currentKey,
           isOpen: isYearPickerOpen,
           isSelected: key === focusedKey,
           selectYear: () => selectYear(key),
@@ -569,7 +572,7 @@ const CalendarYearPickerCell = ({
 }: CalendarYearPickerCellProps) => {
   const {
     activeKey,
-    currentYear,
+    currentKey,
     focusedKey,
     isYearPickerOpen,
     selectYear,
@@ -588,7 +591,7 @@ const CalendarYearPickerCell = ({
   const formattedYear = item?.formattedYear ?? String(year);
   const values: CalendarYearPickerCellRenderProps = {
     formattedYear,
-    isCurrentYear: year === currentYear,
+    isCurrentYear: key != null && key === currentKey,
     isOpen: isYearPickerOpen,
     isSelected,
     selectYear: () => selectYear(key),

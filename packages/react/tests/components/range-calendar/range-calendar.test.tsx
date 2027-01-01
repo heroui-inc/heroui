@@ -515,6 +515,61 @@ describe("RangeCalendar", () => {
         expect(cells[199]).toHaveTextContent(last);
       },
     );
+
+    describe("isCurrentYear", () => {
+      beforeEach(() => {
+        vi.useFakeTimers({toFake: ["Date"]});
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      // The Hebrew year changes in September, so one Gregorian year covers two Hebrew ones.
+      it.each([
+        {calendar: "gregory", expected: "2026", now: "2026-03-15"},
+        {calendar: "buddhist", expected: "2569 BE", now: "2026-03-15"},
+        {calendar: "hebrew", expected: "5786", now: "2026-03-15"},
+        {calendar: "hebrew", expected: "5787", now: "2026-10-15"},
+        {calendar: "japanese", expected: "8 Reiwa", now: "2026-03-15"},
+      ])("exposes $expected as current in the $calendar calendar", ({calendar, expected, now}) => {
+        vi.setSystemTime(new Date(`${now}T12:00:00Z`));
+
+        render(
+          <I18nProvider locale={`en-US-u-ca-${calendar}`}>
+            <RangeCalendar
+              aria-label="Current year"
+              defaultValue={singleDay(new CalendarDate(2024, 3, 15))}
+            >
+              <RangeCalendar.YearPickerGrid>
+                <RangeCalendar.YearPickerGridBody>
+                  {(body) => (
+                    <RangeCalendar.YearPickerCell year={body.year}>
+                      {(cell) => (
+                        <span
+                          data-body-current={body.isCurrentYear}
+                          data-cell-current={cell.isCurrentYear}
+                        >
+                          {cell.formattedYear}
+                        </span>
+                      )}
+                    </RangeCalendar.YearPickerCell>
+                  )}
+                </RangeCalendar.YearPickerGridBody>
+              </RangeCalendar.YearPickerGrid>
+            </RangeCalendar>
+          </I18nProvider>,
+        );
+
+        const getCurrent = (attribute: string) =>
+          Array.from(document.querySelectorAll(`[${attribute}="true"]`)).map(
+            (element) => element.textContent,
+          );
+
+        expect(getCurrent("data-body-current")).toEqual([expected]);
+        expect(getCurrent("data-cell-current")).toEqual([expected]);
+      });
+    });
   });
 
   it("supports focus-visible via keyboard", async () => {
