@@ -55,7 +55,7 @@ export default function App() {
 ### 2. Year Picker
 
 **v2:** Built-in month/year pickers via `showMonthAndYearPickers` prop
-**v3:** Dedicated compound components: `Calendar.YearPickerTrigger`, `Calendar.YearPickerGrid`, `Calendar.YearPickerGridBody`, `Calendar.YearPickerCell`. These select years only. For direct month selection, compose a [Month Select](/docs/react/components/calendar#month-select)
+**v3:** Dedicated compound components: `Calendar.YearPickerTrigger`, `Calendar.YearPickerGrid`, `Calendar.YearPickerGridBody`, `Calendar.YearPickerCell`. These select years only. For direct month selection, compose a [Month Picker](/docs/react/components/calendar#month-picker)
 
 ### 3. Prop Changes
 
@@ -73,7 +73,7 @@ export default function App() {
 | `isReadOnly` | `isReadOnly` | Same |
 | `isInvalid` | `isInvalid` | Same |
 | `visibleMonths` | `visibleDuration` | Changed to `{months: number}` object |
-| `showMonthAndYearPickers` | - | Use `Calendar.YearPickerTrigger` and `Calendar.YearPickerGrid` for years, and a [Month Select](/docs/react/components/calendar#month-select) for months |
+| `showMonthAndYearPickers` | - | Use `Calendar.YearPickerTrigger` and `Calendar.YearPickerGrid` for years, and a [Month Picker](/docs/react/components/calendar#month-picker) for months |
 | `onHeaderExpandedChange` | `onYearPickerOpenChange` | Renamed |
 | `color` | - | Removed (use Tailwind CSS) |
 | `calendarWidth` | - | Removed (use `className` or Tailwind CSS) |
@@ -186,7 +186,7 @@ export default function App() {
 
 ### Month and Year Pickers
 
-The v3 example below replaces the year picker only. To also select months directly, add a [Month Select](/docs/react/components/calendar#month-select) to the header.
+The v3 example below replaces the year picker only. To also select months directly, add a [Month Picker](/docs/react/components/calendar#month-picker) to the header.
 
 <Tabs items={["v2", "v3"]}>
   <Tab value="v2">

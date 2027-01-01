@@ -53,15 +53,15 @@ export default () => (
 
 ### Year Picker
 
-`Calendar.YearPickerTrigger`, `Calendar.YearPickerGrid`, and their body/cell subcomponents provide an integrated year navigation pattern. The built-in picker selects years only. To jump directly to a month, see [Month Select](#month-select).
+`Calendar.YearPickerTrigger`, `Calendar.YearPickerGrid`, and their body/cell subcomponents provide an integrated year navigation pattern. The built-in picker selects years only. To jump directly to a month, see [Month Picker](#month-picker).
 
 <ComponentPreview name="calendar-year-picker" />
 
-### Month Select
+### Month Picker
 
 Calendar has no built-in month picker. Compose [Select](/docs/react/components/select) with `CalendarMonthPicker` from `react-aria-components` to jump directly to a month. It provides localized month names and moves the focused date, so the selected date is preserved and `onChange` is not called.
 
-<ComponentPreview name="calendar-month-select" />
+<ComponentPreview name="calendar-month-picker" />
 
 **Note:** `CalendarMonthPicker` lists every month in the focused year, including months outside `minValue` and `maxValue`. Selecting one of those moves focus to the nearest allowed date.
 

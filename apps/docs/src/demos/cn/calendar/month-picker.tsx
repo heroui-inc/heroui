@@ -4,12 +4,12 @@ import {Calendar, ListBox, Select} from "@heroui/react";
 import {DateFormatter, parseDate} from "@internationalized/date";
 import {CalendarMonthPicker, useLocale} from "react-aria-components";
 
-export function MonthSelect() {
+export function MonthPicker() {
   const {locale} = useLocale();
   const yearFormatter = new DateFormatter(locale, {year: "numeric"});
 
   return (
-    <Calendar aria-label="Event date" defaultValue={parseDate("2025-06-15")}>
+    <Calendar aria-label="活动日期" defaultValue={parseDate("2025-06-15")}>
       {({state}) => (
         <>
           <Calendar.Header className="gap-2">
