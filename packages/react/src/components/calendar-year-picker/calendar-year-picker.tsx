@@ -11,7 +11,7 @@ import {useCalendarHeading, useCalendarYearPicker} from "react-aria/useCalendar"
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
 import {useLocale} from "react-aria-components/I18nProvider";
 
-import {getYearRange} from "../../utils/calendar";
+import {getYearDifference, getYearRange, moveToYearOf} from "../../utils/calendar";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronRight} from "../icons";
@@ -294,12 +294,10 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
     return getYearRange(state.minValue, state.maxValue).length;
   }, [state.maxValue, state.minValue, visibleYearsProp]);
 
-  const {
-    "aria-label": yearGridAriaLabel,
-    items,
-    onChange,
-    value: focusedItemId,
-  } = useCalendarYearPicker({format, visibleYears}, state);
+  const {"aria-label": yearGridAriaLabel, items} = useCalendarYearPicker(
+    {format, visibleYears},
+    state,
+  );
 
   // useCalendarYearPicker returns a new `items` array every render — derive a stable
   // key so effects don't re-run and steal focus back to the selected year.
@@ -321,7 +319,11 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [itemsKey, labelsKey],
   );
-  const focusedYear = items[focusedItemId as number]?.date.year ?? state.focusedDate.year;
+  // The hook's own `value` compares eras, so it misses the focused year when an era changes
+  // partway through it (e.g. 2019 is both Heisei 31 and Reiwa 1).
+  const focusedYear =
+    items.find((item) => getYearDifference(state.focusedDate, item.date) === 0)?.date.year ??
+    state.focusedDate.year;
 
   const getFormattedYear = React.useCallback(
     (year: number) => itemByYear.get(year)?.formatted ?? String(year),
@@ -398,9 +400,13 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
       }
 
       setIsYearPickerOpen(false);
-      onChange(item.id);
+      // Don't use the hook's `onChange`: it focuses `item.date`, which is the month and day of
+      // minValue/maxValue when the visible years are anchored to that bound.
+      state.setFocusedDate(
+        moveToYearOf(state.focusedDate, item.date, state.minValue, state.maxValue),
+      );
     },
-    [itemByYear, onChange, setIsYearPickerOpen],
+    [itemByYear, setIsYearPickerOpen, state],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

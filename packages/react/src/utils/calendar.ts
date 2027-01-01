@@ -1,6 +1,13 @@
-import type {DateValue} from "@internationalized/date";
+import type {CalendarDate, DateValue} from "@internationalized/date";
 
-import {isSameDay, startOfWeek, startOfYear} from "@internationalized/date";
+import {
+  GregorianCalendar,
+  isSameDay,
+  startOfWeek,
+  startOfYear,
+  toCalendar,
+  toCalendarDate,
+} from "@internationalized/date";
 
 /**
  * Returns the year offset between the Gregorian calendar and the given
@@ -51,6 +58,54 @@ export function getYearRange(start?: DateValue | null, end?: DateValue | null): 
   }
 
   return years;
+}
+
+/** Gregorian year on a continuous scale, where 1 BC is year 0. */
+function getContinuousGregorianYear(date: DateValue): number {
+  const {era, year} = toCalendar(date, new GregorianCalendar());
+
+  return era === "BC" ? 1 - year : year;
+}
+
+/**
+ * Returns how many years to add to `from` to reach the calendar year of `to`, counted in the
+ * calendar system of `from`. Year numbers restart with each era (e.g. Japanese), so dates in
+ * different eras are compared by their Gregorian year instead.
+ */
+export function getYearDifference(from: DateValue, to: DateValue): number {
+  const target = toCalendar(to, from.calendar);
+
+  if (from.era !== target.era) {
+    return getContinuousGregorianYear(target) - getContinuousGregorianYear(from);
+  }
+
+  const difference = target.year - from.year;
+
+  return from.calendar.isInverseEra?.(from) ? -difference : difference;
+}
+
+/**
+ * Moves `date` to the calendar year of `target`, keeping its month and day where they exist in
+ * that year, then constrains it to the bounds. Bounds can use another calendar system (usually
+ * Gregorian), so they are converted to keep the result in the calendar of `date`.
+ */
+export function moveToYearOf(
+  date: CalendarDate,
+  target: DateValue,
+  minValue?: DateValue | null,
+  maxValue?: DateValue | null,
+): CalendarDate {
+  const moved = date.add({years: getYearDifference(date, target)});
+
+  if (minValue && moved.compare(toCalendarDate(minValue)) < 0) {
+    return toCalendar(toCalendarDate(minValue), date.calendar);
+  }
+
+  if (maxValue && moved.compare(toCalendarDate(maxValue)) > 0) {
+    return toCalendar(toCalendarDate(maxValue), date.calendar);
+  }
+
+  return moved;
 }
 
 type DayOfWeek = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
