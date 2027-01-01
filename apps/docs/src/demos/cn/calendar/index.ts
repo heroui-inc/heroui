@@ -8,6 +8,7 @@ export {Disabled} from "./disabled";
 export {FocusedValue} from "./focused-value";
 export {InternationalCalendar} from "./international-calendar";
 export {MinMaxDates} from "./min-max-dates";
+export {MonthSelect} from "./month-select";
 export {MultipleSelection} from "./multiple-selection";
 export {MultipleMonths} from "./multiple-months";
 export {WeeksInMonth} from "./weeks-in-month";

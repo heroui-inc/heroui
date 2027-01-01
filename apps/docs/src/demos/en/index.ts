@@ -542,6 +542,10 @@ export const demos: Record<string, DemoItem> = {
     loader: () => import("./calendar/year-picker").then((m) => m.YearPicker),
     file: "en/calendar/year-picker.tsx",
   },
+  "calendar-month-select": {
+    loader: () => import("./calendar/month-select").then((m) => m.MonthSelect),
+    file: "en/calendar/month-select.tsx",
+  },
   "calendar-controlled": {
     loader: () => import("./calendar/controlled").then((m) => m.Controlled),
     file: "en/calendar/controlled.tsx",
