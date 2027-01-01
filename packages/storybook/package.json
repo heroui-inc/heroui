@@ -35,7 +35,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
-    "glob": "14.0.9",
+    "glob": "15.0.14",
     "postcss": "8.5.35",
     "storybook": "10.6.11",
     "tailwindcss": "4.3.5",

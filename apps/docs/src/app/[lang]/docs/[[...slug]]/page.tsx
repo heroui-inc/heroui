@@ -91,8 +91,11 @@ export default async function Page(props: {params: Promise<{lang: string; slug?:
   // Read raw MDX content for frontmatter extraction
   const rawContent = await getRawMDXContent(page.path);
 
-  // Extract links from MDX content
-  const links = extractLinksFromMDX(rawContent);
+  // The Cape library covers all React components. Individual pages can opt out in frontmatter.
+  const frontmatterLinks = extractLinksFromMDX(rawContent);
+  const links = page.url.includes("/docs/react/components/")
+    ? {cape: true, ...frontmatterLinks}
+    : frontmatterLinks;
 
   // Extract GitHub info from MDX content
   const githubInfo = extractGithubFromMDX(rawContent);

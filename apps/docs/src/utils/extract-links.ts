@@ -19,6 +19,7 @@ export interface ComponentLinksType {
   storybook?: string;
   themes?: string;
   tailwind?: string;
+  cape?: boolean;
   figma?: boolean;
   [key: string]: string | boolean | undefined;
 }
@@ -138,6 +139,7 @@ export function generateComponentLinks(links: ComponentLinksType | null) {
   }
 
   return {
+    cape: links.cape ? siteConfig.capeCommunityLibrary : undefined,
     figma: links.figma ? siteConfig.figmaCommunityFile : undefined,
     rac: links.rac ? `https://react-aria.adobe.com/${links.rac}` : undefined,
     radix: links.radix
