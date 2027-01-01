@@ -2,8 +2,9 @@ import type {DateValue} from "@internationalized/date";
 import type {ComponentProps} from "react";
 
 import {render, screen, setupUser} from "@heroui/testing/helpers";
-import {CalendarDate} from "@internationalized/date";
+import {CalendarDate, HebrewCalendar, JapaneseCalendar, toCalendar} from "@internationalized/date";
 
+import {I18nProvider} from "@/components/rac";
 import {RangeCalendar} from "@/components/range-calendar";
 
 type DateRange = {
@@ -14,38 +15,45 @@ type DateRange = {
 const MIN_VALUE = new CalendarDate(2020, 1, 1);
 const MAX_VALUE = new CalendarDate(2030, 12, 31);
 
-const renderRangeCalendar = (props: Partial<ComponentProps<typeof RangeCalendar>> = {}) =>
+const renderRangeCalendar = (
+  props: Partial<ComponentProps<typeof RangeCalendar>> = {},
+  locale = "en-US",
+) =>
   render(
-    <RangeCalendar
-      aria-label="Trip dates"
-      defaultValue={{start: new CalendarDate(2026, 8, 1), end: new CalendarDate(2026, 8, 5)}}
-      maxValue={MAX_VALUE}
-      minValue={MIN_VALUE}
-      {...props}
-    >
-      <RangeCalendar.Header>
-        <RangeCalendar.YearPickerTrigger>
-          <RangeCalendar.YearPickerTriggerHeading />
-          <RangeCalendar.YearPickerTriggerIndicator />
-        </RangeCalendar.YearPickerTrigger>
-        <RangeCalendar.NavButton slot="previous" />
-        <RangeCalendar.NavButton slot="next" />
-      </RangeCalendar.Header>
-      <RangeCalendar.Grid>
-        <RangeCalendar.GridHeader>
-          {(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}
-        </RangeCalendar.GridHeader>
-        <RangeCalendar.GridBody>
-          {(date) => <RangeCalendar.Cell date={date} />}
-        </RangeCalendar.GridBody>
-      </RangeCalendar.Grid>
-      <RangeCalendar.YearPickerGrid>
-        <RangeCalendar.YearPickerGridBody>
-          {({year}) => <RangeCalendar.YearPickerCell year={year} />}
-        </RangeCalendar.YearPickerGridBody>
-      </RangeCalendar.YearPickerGrid>
-    </RangeCalendar>,
+    <I18nProvider locale={locale}>
+      <RangeCalendar
+        aria-label="Trip dates"
+        defaultValue={{start: new CalendarDate(2026, 8, 1), end: new CalendarDate(2026, 8, 5)}}
+        maxValue={MAX_VALUE}
+        minValue={MIN_VALUE}
+        {...props}
+      >
+        <RangeCalendar.Header>
+          <RangeCalendar.YearPickerTrigger>
+            <RangeCalendar.YearPickerTriggerHeading />
+            <RangeCalendar.YearPickerTriggerIndicator />
+          </RangeCalendar.YearPickerTrigger>
+          <RangeCalendar.NavButton slot="previous" />
+          <RangeCalendar.NavButton slot="next" />
+        </RangeCalendar.Header>
+        <RangeCalendar.Grid>
+          <RangeCalendar.GridHeader>
+            {(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}
+          </RangeCalendar.GridHeader>
+          <RangeCalendar.GridBody>
+            {(date) => <RangeCalendar.Cell date={date} />}
+          </RangeCalendar.GridBody>
+        </RangeCalendar.Grid>
+        <RangeCalendar.YearPickerGrid>
+          <RangeCalendar.YearPickerGridBody>
+            {({year}) => <RangeCalendar.YearPickerCell year={year} />}
+          </RangeCalendar.YearPickerGridBody>
+        </RangeCalendar.YearPickerGrid>
+      </RangeCalendar>
+    </I18nProvider>,
   );
+
+const singleDay = (date: CalendarDate) => ({end: date, start: date});
 
 const getDayCell = (day: number) => {
   const button = Array.from(
@@ -261,6 +269,166 @@ describe("RangeCalendar", () => {
       expect(document.querySelector('[data-slot="calendar-year-picker-grid"]')).toHaveAttribute(
         "aria-hidden",
         "true",
+      );
+    });
+
+    describe("keeping the visible month", () => {
+      const selectYear = async (year: number) => {
+        await user.click(screen.getByRole("button", {name: /year selector/}));
+        await user.click(
+          document.querySelector(
+            `[data-slot="calendar-year-picker-year-cell"][data-year="${year}"]`,
+          ) as HTMLElement,
+        );
+      };
+
+      it.each([
+        {expected: "2026-09-15", from: new CalendarDate(2025, 9, 15), year: 2026},
+        {expected: "1986-09-15", from: new CalendarDate(1985, 9, 15), year: 1986},
+        {expected: "2023-02-28", from: new CalendarDate(2024, 2, 29), year: 2023},
+        {expected: "1900-09-15", from: new CalendarDate(2025, 9, 15), year: 1900},
+        {expected: "2099-09-15", from: new CalendarDate(2025, 9, 15), year: 2099},
+      ])("supports the default bounds (to $expected)", async ({expected, from, year}) => {
+        const onFocusChange = vi.fn();
+
+        renderRangeCalendar({
+          defaultValue: singleDay(from),
+          maxValue: undefined,
+          minValue: undefined,
+          onFocusChange,
+        });
+
+        expect(
+          document.querySelectorAll('[data-slot="calendar-year-picker-year-cell"]'),
+        ).toHaveLength(200);
+
+        await selectYear(year);
+
+        expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+      });
+
+      it("renders the same month in the chosen year", async () => {
+        renderRangeCalendar({
+          defaultValue: singleDay(new CalendarDate(2025, 9, 15)),
+          maxValue: undefined,
+          minValue: undefined,
+        });
+
+        await selectYear(2026);
+
+        expect(screen.getByRole("grid", {name: /September 2026/})).toBeInTheDocument();
+      });
+
+      it.each([
+        {expected: "2020-03-10", year: 2020},
+        {expected: "2024-02-15", year: 2024},
+        {expected: "2030-01-20", year: 2030},
+      ])("supports clamping $year to minValue and maxValue", async ({expected, year}) => {
+        const onFocusChange = vi.fn();
+
+        renderRangeCalendar({
+          defaultValue: singleDay(new CalendarDate(2026, 2, 15)),
+          maxValue: new CalendarDate(2030, 1, 20),
+          minValue: new CalendarDate(2020, 3, 10),
+          onFocusChange,
+        });
+
+        await selectYear(year);
+
+        expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+      });
+
+      // Nisan is month 7 in a common year and month 8 in a leap year.
+      it.each([
+        {from: 5786, fromMonth: 7, toMonth: 8, year: 5787},
+        {from: 5787, fromMonth: 8, toMonth: 7, year: 5788},
+      ])(
+        "supports Hebrew years with a different month count ($from to $year)",
+        async ({from, fromMonth, toMonth, year}) => {
+          const onFocusChange = vi.fn();
+
+          renderRangeCalendar(
+            {
+              defaultValue: singleDay(new CalendarDate(new HebrewCalendar(), from, fromMonth, 10)),
+              maxValue: undefined,
+              minValue: undefined,
+              onFocusChange,
+            },
+            "en-US-u-ca-hebrew",
+          );
+
+          await selectYear(year);
+
+          expect(onFocusChange.mock.lastCall?.[0]).toMatchObject({day: 10, month: toMonth, year});
+          expect(screen.getByRole("grid", {name: /Nisan/})).toBeInTheDocument();
+        },
+      );
+
+      it("supports Gregorian bounds with a non-Gregorian calendar", async () => {
+        const onFocusChange = vi.fn();
+
+        renderRangeCalendar(
+          {
+            defaultValue: singleDay(new CalendarDate(2027, 9, 15)),
+            onFocusChange,
+          },
+          "en-US-u-ca-buddhist",
+        );
+
+        // React Aria anchors the cells to maxValue, so they carry its Gregorian years.
+        await selectYear(2028);
+
+        expect(onFocusChange.mock.lastCall?.[0]).toMatchObject({day: 15, month: 9, year: 2571});
+      });
+
+      it("supports clamping to a Gregorian bound without leaving the displayed calendar", async () => {
+        renderRangeCalendar(
+          {
+            defaultValue: singleDay(new CalendarDate(2027, 9, 15)),
+            maxValue: new CalendarDate(2030, 6, 30),
+          },
+          "en-US-u-ca-buddhist",
+        );
+
+        await selectYear(2030);
+
+        expect(screen.getByRole("grid", {name: /June 2573/})).toBeInTheDocument();
+      });
+
+      // Heisei 20 is 2008. The 2019 cell is Heisei 31 or Reiwa 1 depending on the bound it is
+      // anchored to, and either one stands for the whole year.
+      it.each([
+        {era: "reiwa", expected: "2020-09-15", selectedYear: 2, year: 2},
+        {era: "heisei", expected: "2009-09-15", selectedYear: 21, year: 21},
+        {era: "reiwa", expected: "2019-09-15", selectedYear: 1, year: 31},
+      ])(
+        "supports Japanese eras (year $year to $expected)",
+        async ({era, expected, selectedYear, year}) => {
+          const onFocusChange = vi.fn();
+          const japanese = new JapaneseCalendar();
+
+          renderRangeCalendar(
+            {
+              defaultValue: singleDay(new CalendarDate(2008, 9, 15)),
+              maxValue: toCalendar(new CalendarDate(2024, 12, 31), japanese),
+              minValue: toCalendar(new CalendarDate(2008, 1, 1), japanese),
+              onFocusChange,
+            },
+            "en-US-u-ca-japanese",
+          );
+
+          await selectYear(year);
+
+          expect(onFocusChange.mock.lastCall?.[0].era).toBe(era);
+          expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+
+          const selected = document.querySelectorAll(
+            '[data-slot="calendar-year-picker-year-cell"][data-selected="true"]',
+          );
+
+          expect(selected).toHaveLength(1);
+          expect(selected[0]).toHaveAttribute("data-year", String(selectedYear));
+        },
       );
     });
   });

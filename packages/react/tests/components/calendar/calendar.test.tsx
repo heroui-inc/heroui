@@ -2,7 +2,7 @@ import type {DateValue} from "@internationalized/date";
 import type {ComponentProps, ReactNode} from "react";
 
 import {act, render, screen, setupUser, waitFor} from "@heroui/testing/helpers";
-import {CalendarDate} from "@internationalized/date";
+import {CalendarDate, HebrewCalendar, JapaneseCalendar, toCalendar} from "@internationalized/date";
 
 import {Calendar} from "@/components/calendar";
 import {I18nProvider} from "@/components/rac";
@@ -44,6 +44,12 @@ const renderCalendar = (
     </Calendar>,
     options,
   );
+
+const inLocale = (locale: string) => ({
+  wrapper: ({children}: {children: ReactNode}) => (
+    <I18nProvider locale={locale}>{children}</I18nProvider>
+  ),
+});
 
 const getDayCell = (label: string) =>
   screen.getByRole("button", {name: (accessibleName) => accessibleName.includes(label)});
@@ -269,14 +275,7 @@ describe("Calendar", () => {
     ])(
       "supports arrow keys that follow the visual order of the years in $direction",
       async ({locale, next, previous}) => {
-        renderCalendar(
-          {},
-          {
-            wrapper: ({children}: {children: ReactNode}) => (
-              <I18nProvider locale={locale}>{children}</I18nProvider>
-            ),
-          },
-        );
+        renderCalendar({}, inLocale(locale));
 
         const getYear = (year: number) => screen.getByRole("button", {name: String(year)});
 
@@ -307,6 +306,163 @@ describe("Calendar", () => {
       expect(document.querySelector('[data-slot="calendar-year-picker-grid"]')).toHaveAttribute(
         "aria-hidden",
         "true",
+      );
+    });
+
+    describe("keeping the visible month", () => {
+      const selectYear = async (year: number) => {
+        await user.click(screen.getByRole("button", {name: /year selector/}));
+        await user.click(
+          document.querySelector(
+            `[data-slot="calendar-year-picker-year-cell"][data-year="${year}"]`,
+          ) as HTMLElement,
+        );
+      };
+
+      it.each([
+        {expected: "2026-09-15", from: new CalendarDate(2025, 9, 15), year: 2026},
+        {expected: "1986-09-15", from: new CalendarDate(1985, 9, 15), year: 1986},
+        {expected: "2023-02-28", from: new CalendarDate(2024, 2, 29), year: 2023},
+        {expected: "1900-09-15", from: new CalendarDate(2025, 9, 15), year: 1900},
+        {expected: "2099-09-15", from: new CalendarDate(2025, 9, 15), year: 2099},
+      ])("supports the default bounds (to $expected)", async ({expected, from, year}) => {
+        const onFocusChange = vi.fn();
+
+        renderCalendar({
+          defaultValue: from,
+          maxValue: undefined,
+          minValue: undefined,
+          onFocusChange,
+        });
+
+        expect(
+          document.querySelectorAll('[data-slot="calendar-year-picker-year-cell"]'),
+        ).toHaveLength(200);
+
+        await selectYear(year);
+
+        expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+      });
+
+      it("renders the same month in the chosen year", async () => {
+        renderCalendar({
+          defaultValue: new CalendarDate(2025, 9, 15),
+          maxValue: undefined,
+          minValue: undefined,
+        });
+
+        await selectYear(2026);
+
+        expect(screen.getByRole("grid", {name: /September 2026/})).toBeInTheDocument();
+      });
+
+      it.each([
+        {expected: "2020-03-10", year: 2020},
+        {expected: "2024-02-15", year: 2024},
+        {expected: "2030-01-20", year: 2030},
+      ])("supports clamping $year to minValue and maxValue", async ({expected, year}) => {
+        const onFocusChange = vi.fn();
+
+        renderCalendar({
+          defaultValue: new CalendarDate(2026, 2, 15),
+          maxValue: new CalendarDate(2030, 1, 20),
+          minValue: new CalendarDate(2020, 3, 10),
+          onFocusChange,
+        });
+
+        await selectYear(year);
+
+        expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+      });
+
+      // Nisan is month 7 in a common year and month 8 in a leap year.
+      it.each([
+        {from: 5786, fromMonth: 7, toMonth: 8, year: 5787},
+        {from: 5787, fromMonth: 8, toMonth: 7, year: 5788},
+      ])(
+        "supports Hebrew years with a different month count ($from to $year)",
+        async ({from, fromMonth, toMonth, year}) => {
+          const onFocusChange = vi.fn();
+
+          renderCalendar(
+            {
+              defaultValue: new CalendarDate(new HebrewCalendar(), from, fromMonth, 10),
+              maxValue: undefined,
+              minValue: undefined,
+              onFocusChange,
+            },
+            inLocale("en-US-u-ca-hebrew"),
+          );
+
+          await selectYear(year);
+
+          expect(onFocusChange.mock.lastCall?.[0]).toMatchObject({day: 10, month: toMonth, year});
+          expect(screen.getByRole("grid", {name: /Nisan/})).toBeInTheDocument();
+        },
+      );
+
+      it("supports Gregorian bounds with a non-Gregorian calendar", async () => {
+        const onFocusChange = vi.fn();
+
+        renderCalendar(
+          {
+            defaultValue: new CalendarDate(2027, 9, 15),
+            onFocusChange,
+          },
+          inLocale("en-US-u-ca-buddhist"),
+        );
+
+        // React Aria anchors the cells to maxValue, so they carry its Gregorian years.
+        await selectYear(2028);
+
+        expect(onFocusChange.mock.lastCall?.[0]).toMatchObject({day: 15, month: 9, year: 2571});
+      });
+
+      it("supports clamping to a Gregorian bound without leaving the displayed calendar", async () => {
+        renderCalendar(
+          {defaultValue: new CalendarDate(2027, 9, 15), maxValue: new CalendarDate(2030, 6, 30)},
+          inLocale("en-US-u-ca-buddhist"),
+        );
+
+        await selectYear(2030);
+
+        expect(screen.getByRole("grid", {name: /June 2573/})).toBeInTheDocument();
+      });
+
+      // Heisei 20 is 2008. The 2019 cell is Heisei 31 or Reiwa 1 depending on the bound it is
+      // anchored to, and either one stands for the whole year.
+      it.each([
+        {era: "reiwa", expected: "2020-09-15", selectedYear: 2, year: 2},
+        {era: "heisei", expected: "2009-09-15", selectedYear: 21, year: 21},
+        {era: "reiwa", expected: "2019-09-15", selectedYear: 1, year: 31},
+      ])(
+        "supports Japanese eras (year $year to $expected)",
+        async ({era, expected, selectedYear, year}) => {
+          const onFocusChange = vi.fn();
+          const japanese = new JapaneseCalendar();
+
+          renderCalendar(
+            {
+              defaultValue: new CalendarDate(2008, 9, 15),
+              maxValue: toCalendar(new CalendarDate(2024, 12, 31), japanese),
+              minValue: toCalendar(new CalendarDate(2008, 1, 1), japanese),
+              onFocusChange,
+            },
+            inLocale("en-US-u-ca-japanese"),
+          );
+
+          await selectYear(year);
+
+          expect(onFocusChange.mock.lastCall?.[0].era).toBe(era);
+          expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+
+          const selected = document.querySelectorAll(
+            '[data-slot="calendar-year-picker-year-cell"][data-selected="true"]',
+          );
+
+          expect(selected).toHaveLength(1);
+          expect(selected[0]).toHaveAttribute("data-year", String(selectedYear));
+        },
       );
     });
   });
