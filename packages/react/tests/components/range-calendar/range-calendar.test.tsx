@@ -1,7 +1,7 @@
 import type {DateValue} from "@internationalized/date";
 import type {ComponentProps} from "react";
 
-import {render, screen, setupUser} from "@heroui/testing/helpers";
+import {render, screen, setupUser, waitFor} from "@heroui/testing/helpers";
 import {CalendarDate, HebrewCalendar, JapaneseCalendar, toCalendar} from "@internationalized/date";
 
 import {I18nProvider} from "@/components/rac";
@@ -430,6 +430,145 @@ describe("RangeCalendar", () => {
           expect(selected[0]).toHaveAttribute("data-year", String(selectedYear));
         },
       );
+    });
+
+    describe("years that repeat across eras", () => {
+      // Heisei 1 (1989) to Reiwa 12 (2030), so years 2 to 12 appear once in each era.
+      const renderEras = (onFocusChange?: (date: DateValue) => void) =>
+        renderRangeCalendar(
+          {
+            defaultValue: singleDay(new CalendarDate(2026, 9, 15)),
+            maxValue: toCalendar(new CalendarDate(2030, 12, 31), new JapaneseCalendar()),
+            minValue: toCalendar(new CalendarDate(1989, 1, 8), new JapaneseCalendar()),
+            onFocusChange,
+          },
+          "en-US-u-ca-japanese",
+        );
+      const getYear = (name: string) => screen.getByRole("button", {name});
+
+      it("renders one labelled cell per year and selects only the focused one", async () => {
+        renderEras();
+        await user.click(screen.getByRole("button", {name: /year selector/}));
+
+        const cells = Array.from(
+          document.querySelectorAll('[data-slot="calendar-year-picker-year-cell"]'),
+        );
+
+        expect(cells).toHaveLength(42);
+        expect(new Set(cells.map((cell) => cell.textContent)).size).toBe(42);
+        expect(cells.filter((cell) => cell.hasAttribute("data-selected"))).toEqual([
+          getYear("8 Reiwa"),
+        ]);
+      });
+
+      it.each([
+        {expected: "1996-09-15", name: "8 Heisei"},
+        {expected: "2020-09-15", name: "2 Reiwa"},
+      ])("supports selecting $name", async ({expected, name}) => {
+        const onFocusChange = vi.fn();
+
+        renderEras(onFocusChange);
+        await user.click(screen.getByRole("button", {name: /year selector/}));
+        await user.click(getYear(name));
+
+        expect(onFocusChange.mock.lastCall?.[0].toString()).toBe(expected);
+      });
+
+      it("supports arrow keys from the focused era", async () => {
+        renderEras();
+        await user.click(screen.getByRole("button", {name: /year selector/}));
+        await waitFor(() => expect(getYear("8 Reiwa")).toHaveFocus());
+
+        await user.keyboard("{ArrowRight}");
+        expect(getYear("9 Reiwa")).toHaveFocus();
+
+        await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
+        expect(getYear("30 Heisei")).toHaveFocus();
+      });
+    });
+
+    it.each([
+      {first: "33 Meiji", heading: "September 8 Reiwa", last: "81 Reiwa", locale: "japanese"},
+      {first: "12 B.R.O.C.", heading: "September 115 Minguo", last: "188 Minguo", locale: "roc"},
+      {first: "1279 AP", heading: "Shahrivar 1405 AP", last: "1478 AP", locale: "persian"},
+      {first: "7392", heading: "Meskerem 7519", last: "7591", locale: "ethioaa"},
+      {first: "1900", heading: "September 2026", last: "2099", locale: "gregory"},
+    ])(
+      "supports default bounds of about 1900 to 2099 CE in the $locale calendar",
+      ({first, heading, last, locale}) => {
+        renderRangeCalendar(
+          {
+            defaultValue: singleDay(new CalendarDate(2026, 9, 15)),
+            maxValue: undefined,
+            minValue: undefined,
+          },
+          `en-US-u-ca-${locale}`,
+        );
+
+        const cells = document.querySelectorAll('[data-slot="calendar-year-picker-year-cell"]');
+
+        expect(
+          document.querySelector('[data-slot="calendar-year-picker-trigger-heading"]'),
+        ).toHaveTextContent(heading);
+        expect(cells).toHaveLength(200);
+        expect(cells[0]).toHaveTextContent(first);
+        expect(cells[199]).toHaveTextContent(last);
+      },
+    );
+
+    describe("isCurrentYear", () => {
+      beforeEach(() => {
+        vi.useFakeTimers({toFake: ["Date"]});
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      // The Hebrew year changes in September, so one Gregorian year covers two Hebrew ones.
+      it.each([
+        {calendar: "gregory", expected: "2026", now: "2026-03-15"},
+        {calendar: "buddhist", expected: "2569 BE", now: "2026-03-15"},
+        {calendar: "hebrew", expected: "5786", now: "2026-03-15"},
+        {calendar: "hebrew", expected: "5787", now: "2026-10-15"},
+        {calendar: "japanese", expected: "8 Reiwa", now: "2026-03-15"},
+      ])("exposes $expected as current in the $calendar calendar", ({calendar, expected, now}) => {
+        vi.setSystemTime(new Date(`${now}T12:00:00Z`));
+
+        render(
+          <I18nProvider locale={`en-US-u-ca-${calendar}`}>
+            <RangeCalendar
+              aria-label="Current year"
+              defaultValue={singleDay(new CalendarDate(2024, 3, 15))}
+            >
+              <RangeCalendar.YearPickerGrid>
+                <RangeCalendar.YearPickerGridBody>
+                  {(body) => (
+                    <RangeCalendar.YearPickerCell year={body.year}>
+                      {(cell) => (
+                        <span
+                          data-body-current={body.isCurrentYear}
+                          data-cell-current={cell.isCurrentYear}
+                        >
+                          {cell.formattedYear}
+                        </span>
+                      )}
+                    </RangeCalendar.YearPickerCell>
+                  )}
+                </RangeCalendar.YearPickerGridBody>
+              </RangeCalendar.YearPickerGrid>
+            </RangeCalendar>
+          </I18nProvider>,
+        );
+
+        const getCurrent = (attribute: string) =>
+          Array.from(document.querySelectorAll(`[${attribute}="true"]`)).map(
+            (element) => element.textContent,
+          );
+
+        expect(getCurrent("data-body-current")).toEqual([expected]);
+        expect(getCurrent("data-cell-current")).toEqual([expected]);
+      });
     });
   });
 
