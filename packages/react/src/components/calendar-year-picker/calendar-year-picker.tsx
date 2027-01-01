@@ -11,7 +11,7 @@ import {useCalendarHeading, useCalendarYearPicker} from "react-aria/useCalendar"
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
 import {useLocale} from "react-aria-components/I18nProvider";
 
-import {getYearDifference, getYearRange, moveToYearOf} from "../../utils/calendar";
+import {getYearDifference, getYearKey, getYearRange, moveToYearOf} from "../../utils/calendar";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronRight} from "../icons";
@@ -244,14 +244,23 @@ interface CalendarYearPickerCellProps
 interface CalendarYearPickerGridContextValue {
   slots: ReturnType<typeof calendarYearPickerVariants>;
   isYearPickerOpen: boolean;
-  activeYear: number;
+  activeKey: string | null;
   currentYear: number;
-  focusedYear: number;
-  years: number[];
-  getFormattedYear: (year: number) => string;
-  selectYear: (year: number) => void;
-  setActiveYear: (year: number) => void;
+  focusedKey: string | null;
+  years: YearItem[];
+  selectYear: (key: string | null) => void;
+  setActiveKey: (key: string | null) => void;
 }
+
+/** Year numbers repeat across eras (e.g. Heisei 8 and Reiwa 8), so cells are tracked by `key`. */
+interface YearItem {
+  formattedYear: string;
+  key: string;
+  year: number;
+}
+
+/** Tells a cell which item it renders, because its public `year` prop can be ambiguous. */
+const CalendarYearPickerItemContext = React.createContext<YearItem | null>(null);
 
 const CalendarYearPickerGridContext =
   React.createContext<CalendarYearPickerGridContextValue | null>(null);
@@ -301,7 +310,7 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
 
   // useCalendarYearPicker returns a new `items` array every render — derive a stable
   // key so effects don't re-run and steal focus back to the selected year.
-  const itemsKey = items.map((item) => `${item.id}:${item.date.year}`).join("|");
+  const itemsKey = items.map((item) => getYearKey(item.date)).join("|");
 
   // `item.formatted` depends on locale, time zone and the `format` prop, none of which
   // `itemsKey` encodes — so anything serving `formatted` needs its own key, or it keeps
@@ -313,27 +322,26 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
   // render; `itemsKey` captures the same content with a stable identity. Without this
   // the effects below re-run on every render and steal focus back to the selected year.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const years = React.useMemo(() => items.map((item) => item.date.year), [itemsKey]);
-  const itemByYear = React.useMemo(
-    () => new Map(items.map((item) => [item.date.year, item])),
+  const yearKeys = React.useMemo(() => items.map((item) => getYearKey(item.date)), [itemsKey]);
+  const years = React.useMemo<YearItem[]>(
+    () =>
+      items.map((item) => ({
+        formattedYear: item.formatted,
+        key: getYearKey(item.date),
+        year: item.date.year,
+      })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [itemsKey, labelsKey],
   );
   // The hook's own `value` compares eras, so it misses the focused year when an era changes
   // partway through it (e.g. 2019 is both Heisei 31 and Reiwa 1).
-  const focusedYear =
-    items.find((item) => getYearDifference(state.focusedDate, item.date) === 0)?.date.year ??
-    state.focusedDate.year;
+  const focusedItem = items.find((item) => getYearDifference(state.focusedDate, item.date) === 0);
+  const focusedKey = focusedItem ? getYearKey(focusedItem.date) : null;
 
-  const getFormattedYear = React.useCallback(
-    (year: number) => itemByYear.get(year)?.formatted ?? String(year),
-    [itemByYear],
-  );
+  const [activeKey, setActiveKey] = React.useState(focusedKey);
 
-  const [activeYear, setActiveYear] = React.useState(focusedYear);
-
-  if (isYearPickerOpen && years.length > 0 && !years.includes(activeYear)) {
-    setActiveYear(years[0]!);
+  if (isYearPickerOpen && yearKeys.length > 0 && !yearKeys.includes(activeKey!)) {
+    setActiveKey(yearKeys[0]!);
   }
   const wasYearPickerOpenRef = React.useRef(false);
 
@@ -354,12 +362,12 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
     }
   }, [calendarGridSlot, calendarRef, state.focusedDate]);
 
-  const focusYearCell = React.useCallback((year: number) => {
+  const focusYearCell = React.useCallback((key: string) => {
     const yearGrid = gridRef.current;
 
     if (!yearGrid) return;
 
-    const yearCell = yearGrid.querySelector<HTMLElement>(`[data-year='${year}']`);
+    const yearCell = yearGrid.querySelector<HTMLElement>(`[data-key='${key}']`);
 
     if (yearCell) {
       yearCell.focus();
@@ -373,27 +381,25 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
 
     wasYearPickerOpenRef.current = isYearPickerOpen;
 
-    if (!justOpened || years.length === 0) return;
+    const [firstKey] = yearKeys;
 
-    const [firstYear] = years;
+    if (!justOpened || firstKey == null) return;
 
-    if (firstYear == null) return;
-
-    const nextActiveYear = years.includes(focusedYear) ? focusedYear : firstYear;
+    const nextActiveKey = focusedKey ?? firstKey;
 
     const rafId = requestAnimationFrame(() => {
-      setActiveYear(nextActiveYear);
-      focusYearCell(nextActiveYear);
+      setActiveKey(nextActiveKey);
+      focusYearCell(nextActiveKey);
     });
 
     return () => {
       cancelAnimationFrame(rafId);
     };
-  }, [focusYearCell, focusedYear, isYearPickerOpen, itemsKey, years]);
+  }, [focusYearCell, focusedKey, isYearPickerOpen, yearKeys]);
 
   const handleYearSelect = React.useCallback(
-    (year: number) => {
-      const item = itemByYear.get(year);
+    (key: string | null) => {
+      const item = items.find(({date}) => getYearKey(date) === key);
 
       if (item == null) {
         return;
@@ -406,7 +412,7 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
         moveToYearOf(state.focusedDate, item.date, state.minValue, state.maxValue),
       );
     },
-    [itemByYear, setIsYearPickerOpen, state],
+    [items, setIsYearPickerOpen, state],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -423,11 +429,11 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
       return;
     }
 
-    if (!isYearPickerOpen || years.length === 0) {
+    if (!isYearPickerOpen || yearKeys.length === 0) {
       return;
     }
 
-    const currentIndex = years.indexOf(activeYear);
+    const currentIndex = yearKeys.indexOf(activeKey!);
 
     if (currentIndex === -1) {
       return;
@@ -440,13 +446,13 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
 
     switch (e.key) {
       case isRTL ? "ArrowLeft" : "ArrowRight":
-        nextIndex = Math.min(currentIndex + 1, years.length - 1);
+        nextIndex = Math.min(currentIndex + 1, yearKeys.length - 1);
         break;
       case isRTL ? "ArrowRight" : "ArrowLeft":
         nextIndex = Math.max(currentIndex - 1, 0);
         break;
       case "ArrowDown":
-        nextIndex = Math.min(currentIndex + 3, years.length - 1);
+        nextIndex = Math.min(currentIndex + 3, yearKeys.length - 1);
         break;
       case "ArrowUp":
         nextIndex = Math.max(currentIndex - 3, 0);
@@ -455,20 +461,20 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
         nextIndex = 0;
         break;
       case "End":
-        nextIndex = years.length - 1;
+        nextIndex = yearKeys.length - 1;
         break;
       default:
         return;
     }
 
     if (nextIndex !== currentIndex) {
-      const nextYear = years[nextIndex];
+      const nextKey = yearKeys[nextIndex];
 
-      if (nextYear == null) return;
+      if (nextKey == null) return;
 
       e.preventDefault();
-      setActiveYear(nextYear);
-      focusYearCell(nextYear);
+      setActiveKey(nextKey);
+      focusYearCell(nextKey);
     }
   };
 
@@ -479,26 +485,16 @@ const CalendarYearPickerGrid = <E extends keyof React.JSX.IntrinsicElements = "d
 
   const contextValue = React.useMemo(
     () => ({
-      activeYear,
+      activeKey,
       currentYear,
-      focusedYear,
-      getFormattedYear,
+      focusedKey,
       isYearPickerOpen,
       selectYear: handleYearSelect,
-      setActiveYear,
+      setActiveKey,
       slots,
       years,
     }),
-    [
-      activeYear,
-      currentYear,
-      focusedYear,
-      getFormattedYear,
-      handleYearSelect,
-      isYearPickerOpen,
-      slots,
-      years,
-    ],
+    [activeKey, currentYear, focusedKey, handleYearSelect, isYearPickerOpen, slots, years],
   );
 
   return (
@@ -527,31 +523,30 @@ CalendarYearPickerGrid.displayName = "HeroUI.CalendarYearPicker.Grid";
  * CalendarYearPickerGridBody
  * -----------------------------------------------------------------------------------------------*/
 const CalendarYearPickerGridBody = ({children}: CalendarYearPickerGridBodyProps) => {
-  const {currentYear, focusedYear, getFormattedYear, isYearPickerOpen, selectYear, years} =
+  const {currentYear, focusedKey, isYearPickerOpen, selectYear, years} =
     useCalendarYearPickerGridContext();
 
   return (
     <>
-      {years.map((year) => {
-        const isSelected = year === focusedYear;
-        const formattedYear = getFormattedYear(year);
+      {years.map((item) => {
+        const {formattedYear, key, year} = item;
         const values: CalendarYearPickerCellRenderProps = {
           formattedYear,
           isCurrentYear: year === currentYear,
           isOpen: isYearPickerOpen,
-          isSelected,
-          selectYear: () => selectYear(year),
+          isSelected: key === focusedKey,
+          selectYear: () => selectYear(key),
           year,
         };
 
         return (
-          <React.Fragment key={year}>
+          <CalendarYearPickerItemContext key={key} value={item}>
             {typeof children === "function" ? (
               children(values)
             ) : (
               <CalendarYearPickerCell year={year} />
             )}
-          </React.Fragment>
+          </CalendarYearPickerItemContext>
         );
       })}
     </>
@@ -573,24 +568,30 @@ const CalendarYearPickerCell = ({
   ...props
 }: CalendarYearPickerCellProps) => {
   const {
-    activeYear,
+    activeKey,
     currentYear,
-    focusedYear,
-    getFormattedYear,
+    focusedKey,
     isYearPickerOpen,
     selectYear,
-    setActiveYear,
+    setActiveKey,
     slots,
+    years,
   } = useCalendarYearPickerGridContext();
-  const isSelected = year === focusedYear;
-  const isActive = year === activeYear;
-  const formattedYear = getFormattedYear(year);
+  const itemContext = React.use(CalendarYearPickerItemContext);
+  // A cell rendered outside the grid body, or for another year than its item, only has the year
+  // number to go by. Where that repeats, it means the latest era.
+  const item =
+    itemContext?.year === year ? itemContext : years.findLast((other) => other.year === year);
+  const key = item?.key ?? null;
+  const isSelected = key != null && key === focusedKey;
+  const isActive = key != null && key === activeKey;
+  const formattedYear = item?.formattedYear ?? String(year);
   const values: CalendarYearPickerCellRenderProps = {
     formattedYear,
     isCurrentYear: year === currentYear,
     isOpen: isYearPickerOpen,
     isSelected,
-    selectYear: () => selectYear(year),
+    selectYear: () => selectYear(key),
     year,
   };
 
@@ -599,6 +600,7 @@ const CalendarYearPickerCell = ({
       aria-label={formattedYear}
       aria-selected={isSelected}
       className={useResolvedClassName(className, slots.yearCell())}
+      data-key={key ?? undefined}
       data-selected={isSelected || undefined}
       data-slot="calendar-year-picker-year-cell"
       data-year={year}
@@ -606,11 +608,11 @@ const CalendarYearPickerCell = ({
       slot={null}
       onFocus={(event) => {
         onFocus?.(event);
-        setActiveYear(year);
+        setActiveKey(key);
       }}
       onPress={(event) => {
         onPress?.(event);
-        selectYear(year);
+        selectYear(key);
       }}
       {...props}
     >

@@ -1,6 +1,7 @@
-import type {CalendarDate, DateValue} from "@internationalized/date";
+import type {Calendar, DateValue} from "@internationalized/date";
 
 import {
+  CalendarDate,
   GregorianCalendar,
   isSameDay,
   startOfWeek,
@@ -18,8 +19,9 @@ export function getGregorianYearOffset(identifier: string): number {
     case "buddhist":
       return 543;
     case "ethiopic":
-    case "ethioaa":
       return -8;
+    case "ethioaa":
+      return 5492;
     case "coptic":
       return -284;
     case "hebrew":
@@ -31,13 +33,36 @@ export function getGregorianYearOffset(identifier: string): number {
     case "islamic-umalqura":
       return -579;
     case "persian":
-      return -600;
-    case "roc":
-    case "japanese":
+      return -621;
     case "gregory":
     default:
       return 0;
   }
+}
+
+/**
+ * Default minValue and maxValue for a calendar system, covering about 1900 to 2099 CE in whole
+ * calendar years.
+ */
+export function getDefaultBounds(calendar: Calendar): {
+  maxValue: CalendarDate;
+  minValue: CalendarDate;
+} {
+  // These calendars have Gregorian years but number them by era, and the range spans several
+  // eras, so no single offset can express it.
+  if (calendar.identifier === "japanese" || calendar.identifier === "roc") {
+    return {
+      maxValue: toCalendar(new CalendarDate(2099, 12, 31), calendar),
+      minValue: toCalendar(new CalendarDate(1900, 1, 1), calendar),
+    };
+  }
+
+  const yearOffset = getGregorianYearOffset(calendar.identifier);
+
+  return {
+    maxValue: new CalendarDate(calendar, 2099 + yearOffset, 12, 31),
+    minValue: new CalendarDate(calendar, 1900 + yearOffset, 1, 1),
+  };
 }
 
 /**
@@ -58,6 +83,11 @@ export function getYearRange(start?: DateValue | null, end?: DateValue | null): 
   }
 
   return years;
+}
+
+/** Identifies a calendar year. Year numbers alone repeat across eras in some calendars. */
+export function getYearKey(date: DateValue): string {
+  return `${date.era}-${date.year}`;
 }
 
 /** Gregorian year on a continuous scale, where 1 BC is year 0. */

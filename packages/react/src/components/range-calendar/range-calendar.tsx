@@ -7,7 +7,7 @@ import type {ComponentPropsWithRef, ReactNode} from "react";
 import type {DateValue} from "react-aria-components/Calendar";
 
 import {rangeCalendarVariants} from "@heroui/styles";
-import {CalendarDate, DateFormatter, createCalendar} from "@internationalized/date";
+import {DateFormatter, createCalendar} from "@internationalized/date";
 import React, {createContext, use} from "react";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
 import {useLocale} from "react-aria-components/I18nProvider";
@@ -23,7 +23,7 @@ import {
 import {cx} from "tailwind-variants";
 
 import {dataAttr} from "../../utils/assertion";
-import {getGregorianYearOffset} from "../../utils/calendar";
+import {getDefaultBounds} from "../../utils/calendar";
 import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {useControlledState} from "../../utils/use-controlled-state";
@@ -121,24 +121,11 @@ function RangeCalendarRoot<T extends DateValue = DateValue>({
 
     return createCalendar(calendarIdentifier);
   }, [locale]);
-  const gregorianYearOffset = React.useMemo(
-    () => getGregorianYearOffset(calendarProp.identifier),
-    [calendarProp.identifier],
-  );
   // React Aria memoizes calendar state against minValue/maxValue identity, so
   // these bounds must be stable across renders.
-  const minValue = React.useMemo(
-    () =>
-      minValueProp ??
-      (new CalendarDate(calendarProp, 1900 + gregorianYearOffset, 1, 1) as unknown as T),
-    [minValueProp, calendarProp, gregorianYearOffset],
-  );
-  const maxValue = React.useMemo(
-    () =>
-      maxValueProp ??
-      (new CalendarDate(calendarProp, 2099 + gregorianYearOffset, 12, 31) as unknown as T),
-    [maxValueProp, calendarProp, gregorianYearOffset],
-  );
+  const defaultBounds = React.useMemo(() => getDefaultBounds(calendarProp), [calendarProp]);
+  const minValue = minValueProp ?? (defaultBounds.minValue as unknown as T);
+  const maxValue = maxValueProp ?? (defaultBounds.maxValue as unknown as T);
   const dayViewBase = React.useMemo(
     () => (isDayView && visibleDays != null ? {days: visibleDays, firstDayOfWeek} : undefined),
     [isDayView, visibleDays, firstDayOfWeek],
