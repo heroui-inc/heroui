@@ -157,4 +157,46 @@ describe("Tabs (browser)", () => {
       list.removeEventListener("transitionrun", onTransitionRun);
     }
   });
+
+  it.each([
+    {from: "vertical", to: "horizontal", overflowing: {height: 88}},
+    {from: "horizontal", to: "vertical", overflowing: {width: 160}},
+  ] as const)(
+    "hides the scroll buttons when switching from an overflowing $from list to a fitting $to list",
+    async ({from, overflowing, to}) => {
+      const fixture = (orientation: "vertical" | "horizontal") => (
+        <Tabs orientation={orientation} style={{width: 440}}>
+          <Tabs.ListContainer style={orientation === from ? overflowing : undefined}>
+            <Tabs.List aria-label="Workspace">
+              {["Home", "News", "Tasks", "Help"].map((id) => (
+                <Tabs.Tab key={id} id={id}>
+                  {id}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
+          <Tabs.Panel id="Home">Home panel</Tabs.Panel>
+        </Tabs>
+      );
+      const screen = await render(fixture(from));
+      const scrollButtons = page.getByRole("button", {name: /^Scroll tabs/});
+
+      await expect.poll(() => scrollButtons.elements().length).toBe(1);
+
+      await screen.rerender(fixture(to));
+
+      // Hidden buttons leave the accessibility tree, so none should match by role.
+      await expect.poll(() => scrollButtons.elements().length).toBe(0);
+
+      // The end edge of the last tab is where a leftover button would intercept the press.
+      const help = page.getByRole("tab", {name: "Help"});
+      const {height, width} = help.element().getBoundingClientRect();
+
+      await help.click({
+        position:
+          to === "horizontal" ? {x: width - 8, y: height / 2} : {x: width / 2, y: height - 4},
+      });
+      await expect.element(help).toHaveAttribute("aria-selected", "true");
+    },
+  );
 });
