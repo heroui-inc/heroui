@@ -55,7 +55,7 @@ export default function App() {
 ### 2. 年份选择器
 
 **v2：** 通过 `showMonthAndYearPickers` prop 提供内置月份 / 年份选择器  
-**v3：** 使用专用复合组件：`Calendar.YearPickerTrigger`、`Calendar.YearPickerGrid`、`Calendar.YearPickerGridBody`、`Calendar.YearPickerCell`
+**v3：** 使用专用复合组件：`Calendar.YearPickerTrigger`、`Calendar.YearPickerGrid`、`Calendar.YearPickerGridBody`、`Calendar.YearPickerCell`。这些组件仅支持选择年份；如需直接选择月份，请组合使用[月份选择](/docs/react/components/calendar#月份选择)
 
 ### 3. Prop 变更
 
@@ -73,7 +73,7 @@ export default function App() {
 | `isReadOnly` | `isReadOnly` | 保持一致 |
 | `isInvalid` | `isInvalid` | 保持一致 |
 | `visibleMonths` | `visibleDuration` | 改为 `{months: number}` 对象 |
-| `showMonthAndYearPickers` | - | 使用 `Calendar.YearPickerTrigger` 和 `Calendar.YearPickerGrid` |
+| `showMonthAndYearPickers` | - | 年份使用 `Calendar.YearPickerTrigger` 和 `Calendar.YearPickerGrid`，月份使用[月份选择](/docs/react/components/calendar#月份选择) |
 | `onHeaderExpandedChange` | `onYearPickerOpenChange` | 已重命名 |
 | `color` | - | 已移除（请改用 Tailwind CSS） |
 | `calendarWidth` | - | 已移除（请改用 `className` 或 Tailwind CSS） |
@@ -185,6 +185,8 @@ export default function App() {
 </Tabs>
 
 ### 月份和年份选择器
+
+下方的 v3 示例仅替代年份选择器。如需直接选择月份，请在头部添加[月份选择](/docs/react/components/calendar#月份选择)。
 
 <Tabs items={["v2", "v3"]}>
   <Tab value="v2">
@@ -446,7 +448,7 @@ Calendar (Root)
 ## 总结
 
 1. **组件结构**：单一组件 → 带显式布局控制的复合组件
-2. **年份选择器**：`showMonthAndYearPickers` prop → 专用的 `Calendar.YearPickerTrigger` 和 `Calendar.YearPickerGrid` 组件
+2. **年份选择器**：`showMonthAndYearPickers` prop → 专用的 `Calendar.YearPickerTrigger` 和 `Calendar.YearPickerGrid` 组件（仅支持年份）
 3. **多个月份**：`visibleMonths={n}` → `visibleDuration={{months: n}}`，并使用多个带 `offset` 的 `Calendar.Grid` 组件
 4. **color 已移除**：请改用 Tailwind CSS 类
 5. **顶部 / 底部内容**：prop 已移除 → 直接将内容作为 children 放在 `Calendar` 内
