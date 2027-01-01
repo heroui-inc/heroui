@@ -255,6 +255,58 @@ describe("ScrollShadow (browser)", () => {
     });
   });
 
+  describe("orientation changes", () => {
+    it.each([
+      {from: "vertical", to: "horizontal", position: "start"},
+      {from: "vertical", to: "horizontal", position: "middle"},
+      {from: "horizontal", to: "vertical", position: "start"},
+      {from: "horizontal", to: "vertical", position: "middle"},
+    ] as const)(
+      "clears the $from state when switching to $to from the $position",
+      async ({from, position, to}) => {
+        // Overflows along `from` only, so nothing is scrollable after the switch.
+        const fixture = (orientation: "vertical" | "horizontal") => (
+          <ScrollShadow
+            data-testid="scroller"
+            orientation={orientation}
+            style={{height: VIEWPORT, width: VIEWPORT}}
+          >
+            <div style={from === "vertical" ? {height: 1200} : {height: 20, width: 1200}}>
+              Content
+            </div>
+          </ScrollShadow>
+        );
+        const attributesOf = {
+          horizontal: ["data-left-scroll", "data-right-scroll", "data-left-right-scroll"],
+          vertical: ["data-top-scroll", "data-bottom-scroll", "data-top-bottom-scroll"],
+        };
+        const screen = await render(fixture(from));
+        const scroller = scrollerOf();
+
+        if (position === "middle") {
+          scroller.scrollTo(from === "vertical" ? {top: 400} : {left: 400});
+        }
+
+        const [, endAttribute, bothAttribute] = attributesOf[from];
+
+        await expect
+          .poll(() => scroller.getAttribute(position === "middle" ? bothAttribute! : endAttribute!))
+          .toBe("true");
+
+        await screen.rerender(fixture(to));
+
+        const [nextStartAttribute, nextEndAttribute] = attributesOf[to];
+
+        await expect.poll(() => scroller.getAttribute(nextStartAttribute!)).toBe("false");
+        expect(scroller).toHaveAttribute(nextEndAttribute!, "false");
+
+        for (const attribute of attributesOf[from]) {
+          expect(scroller).not.toHaveAttribute(attribute);
+        }
+      },
+    );
+  });
+
   describe("disabled detection", () => {
     it.each(["vertical", "horizontal"] as const)(
       "supports disabling and re-enabling an overflowing %s container",

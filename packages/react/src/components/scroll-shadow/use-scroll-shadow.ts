@@ -73,7 +73,14 @@ export const useScrollShadow = (props: UseScrollShadowProps) => {
 
       const notify = onVisibilityChangeRef.current;
 
+      // The element outlives an orientation change, so drop the other axis's state here.
+      // Otherwise its last values stay behind and consumers reading both axes, such as
+      // the Tabs scroll buttons, act on overflow that no longer exists.
       if (isVertical) {
+        delete el.dataset["leftScroll"];
+        delete el.dataset["rightScroll"];
+        delete el.dataset["leftRightScroll"];
+
         if (hasScrollBefore && hasScrollAfter) {
           el.dataset["topBottomScroll"] = "true";
           delete el.dataset["topScroll"];
@@ -96,6 +103,10 @@ export const useScrollShadow = (props: UseScrollShadowProps) => {
           }
         }
       } else {
+        delete el.dataset["topScroll"];
+        delete el.dataset["bottomScroll"];
+        delete el.dataset["topBottomScroll"];
+
         if (hasScrollBefore && hasScrollAfter) {
           el.dataset["leftRightScroll"] = "true";
           delete el.dataset["leftScroll"];
