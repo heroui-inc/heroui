@@ -10,7 +10,7 @@
 | Setup                 | How                                                                                                  | Tailwind utilities | `@apply` in your CSS |
 | --------------------- | ---------------------------------------------------------------------------------------------------- | ------------------ | -------------------- |
 | Tailwind CSS v4 build | `@import "tailwindcss"; @import "@heroui/styles";` in the main CSS file                              | Yes                | Yes                  |
-| Prebuilt file         | Link `node_modules/@heroui/styles/dist/heroui.min.css` (copy it to your static assets)               | No                 | No                   |
+| Prebuilt file         | `import "@heroui/styles/dist/heroui.min.css"`, or copy the file from `node_modules`                  | No                 | No                   |
 | CDN                   | `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@heroui/styles@3/dist/heroui.min.css" />` | No                 | No                   |
 
 Notes:
