@@ -124,4 +124,54 @@ describe("Table (browser)", () => {
       });
     }
   });
+
+  describe("focus-visible guard", () => {
+    it("suppresses the row focus ring when data-focused is set without data-focus-visible", async () => {
+      await render(fixture());
+
+      const row = page.getByRole("row", {name: /Kate/}).element() as HTMLElement;
+      const cell = page.getByRole("rowheader", {name: "Kate"}).element() as HTMLElement;
+
+      // Focus the row programmatically; in Chromium `:focus-visible` can match
+      // while React Aria sets `data-focused="true"` without `data-focus-visible`.
+      row.setAttribute("data-focused", "true");
+      row.removeAttribute("data-focus-visible");
+      row.focus();
+
+      expect(getComputedStyle(cell).boxShadow).toBe("none");
+
+      // Once `data-focus-visible="true"` is set, the inset row focus ring renders.
+      row.setAttribute("data-focus-visible", "true");
+
+      expect(getComputedStyle(cell).boxShadow).not.toBe("none");
+    });
+
+    it("shows the keyboard focus ring on table header columns and cells and suppresses it without data-focus-visible", async () => {
+      await render(fixture());
+
+      const column = page.getByRole("columnheader", {name: "Member"}).element() as HTMLElement;
+
+      column.focus();
+      column.setAttribute("data-focused", "true");
+      column.removeAttribute("data-focus-visible");
+
+      expect(getComputedStyle(column).boxShadow).toBe("none");
+
+      column.setAttribute("data-focus-visible", "true");
+
+      expect(getComputedStyle(column).boxShadow).not.toBe("none");
+
+      const cell = page.getByRole("rowheader", {name: "Kate"}).element() as HTMLElement;
+
+      cell.focus();
+      cell.setAttribute("data-focused", "true");
+      cell.removeAttribute("data-focus-visible");
+
+      expect(getComputedStyle(cell).boxShadow).toBe("none");
+
+      cell.setAttribute("data-focus-visible", "true");
+
+      expect(getComputedStyle(cell).boxShadow).not.toBe("none");
+    });
+  });
 });
