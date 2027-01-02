@@ -44,12 +44,23 @@ function getServerSystemPreference(): undefined {
 function applyThemeToDOM(resolved: string, previous?: string) {
   if (previous === resolved) return;
 
-  if (previous) {
-    document.documentElement.classList.remove(previous);
+  const root = document.documentElement;
+
+  // On the first run the page can already carry a theme from its HTML, such as
+  // `<html class="dark" data-theme="dark">`. It has to go as well, or both apply.
+  const stale = previous ?? root.getAttribute("data-theme");
+
+  if (stale && stale !== resolved) {
+    root.classList.remove(stale);
   }
 
-  document.documentElement.classList.add(resolved);
-  document.documentElement.setAttribute("data-theme", resolved);
+  // The built-in themes also work as a class alone, and they exclude each other.
+  if (resolved === "light" || resolved === "dark") {
+    root.classList.remove(resolved === "light" ? "dark" : "light");
+  }
+
+  root.classList.add(resolved);
+  root.setAttribute("data-theme", resolved);
 }
 
 /**
