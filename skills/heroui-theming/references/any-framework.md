@@ -10,13 +10,13 @@
 | Setup                 | How                                                                                                  | Tailwind utilities | `@apply` in your CSS |
 | --------------------- | ---------------------------------------------------------------------------------------------------- | ------------------ | -------------------- |
 | Tailwind CSS v4 build | `@import "tailwindcss"; @import "@heroui/styles";` in the main CSS file                              | Yes                | Yes                  |
-| Prebuilt file         | Link `node_modules/@heroui/styles/dist/heroui.min.css` (copy it to your static assets)               | No                 | No                   |
+| Prebuilt file         | `import "@heroui/styles/dist/heroui.min.css"`, or copy the file from `node_modules`                  | No                 | No                   |
 | CDN                   | `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@heroui/styles@3/dist/heroui.min.css" />` | No                 | No                   |
 
 Notes:
 
 - Pin the CDN version in production (`@heroui/styles@3.2.7`), since component markup and CSS must match.
-- `dist/heroui.min.css` is not in the package's `exports` map. Bundlers that enforce `exports` reject `import "@heroui/styles/dist/heroui.min.css"`; copy or link the file by path instead.
+- `dist/heroui.min.css` is in the package's `exports` map from 3.2.10, so bundlers can `import "@heroui/styles/dist/heroui.min.css"`. With 3.2.9 and earlier, copy or link the file by path instead.
 - The prebuilt file contains HeroUI's component classes, theme tokens, and Tailwind's base reset (preflight: margins, borders, and heading sizes are reset page-wide). It does **not** contain Tailwind utilities, so `class="flex gap-4 bg-background"` does nothing there. Write layout CSS yourself or use the Tailwind build.
 
 ### Selective imports (Tailwind build)

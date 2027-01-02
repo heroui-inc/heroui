@@ -38,6 +38,7 @@
     "./themes/*.css": "./themes/*.css",
     "./utilities": "./utilities/index.css",
     "./variants": "./variants/index.css",
+    "./dist/heroui.min.css": "./dist/heroui.min.css",
     "./package.json": "./package.json"
   },
   "sideEffects": [
