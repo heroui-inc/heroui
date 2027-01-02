@@ -293,6 +293,39 @@ describe("Calendar", () => {
       },
     );
 
+    it.each([
+      {close: "selecting a year", key: "{Enter}"},
+      {close: "pressing Escape", key: "{Escape}"},
+    ])("supports returning focus to the trigger after $close", async ({key}) => {
+      renderCalendar();
+
+      const trigger = screen.getByRole("button", {name: /year selector/});
+
+      await user.tab();
+      while (document.activeElement !== trigger) await user.tab();
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("button", {name: "2026"})).toHaveFocus());
+
+      await user.keyboard(`{ArrowRight}${key}`);
+
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it("supports keeping focus on the grid when a controlled picker stays open", async () => {
+      const onOpenChange = vi.fn();
+
+      renderCalendar({isYearPickerOpen: true, onYearPickerOpenChange: onOpenChange});
+
+      const year = screen.getByRole("button", {name: "2026"});
+
+      await waitFor(() => expect(year).toHaveFocus());
+      await user.keyboard("{Escape}");
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(year).toHaveFocus();
+    });
+
     it("supports Escape dismiss for the year picker", async () => {
       renderCalendar();
 
