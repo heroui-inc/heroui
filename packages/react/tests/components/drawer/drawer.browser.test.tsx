@@ -19,26 +19,19 @@ describe("Drawer (browser)", () => {
   it("runs the enter animation when the drawer opens", async () => {
     await render(<DrawerFixture placement="bottom" />);
 
+    // Record the event rather than sampling: a slow click can outlast any sampling window.
     const names: string[] = [];
-    const start = performance.now();
-    const tick = () => {
-      const content = document.querySelector("[data-slot='drawer-content']");
-
-      if (content) {
-        for (const animation of content.getAnimations()) {
-          const name = (animation as CSSAnimation).animationName;
-
-          if (name) names.push(name);
-        }
+    const onAnimationStart = (event: AnimationEvent) => {
+      if ((event.target as Element).matches("[data-slot='drawer-content']")) {
+        names.push(event.animationName);
       }
-      if (performance.now() - start < 500) requestAnimationFrame(tick);
     };
 
-    requestAnimationFrame(tick);
-    await page.getByRole("button", {name: "Open Drawer"}).click();
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    document.addEventListener("animationstart", onAnimationStart);
+    onTestFinished(() => document.removeEventListener("animationstart", onAnimationStart));
 
-    expect(names).toContain("heroui-drawer-enter-bottom");
+    await page.getByRole("button", {name: "Open Drawer"}).click();
+    await expect.poll(() => names, {timeout: 5000}).toContain("heroui-drawer-enter-bottom");
 
     const dialog = page.getByRole("dialog").element() as HTMLElement;
 
@@ -165,6 +158,148 @@ describe("Drawer (browser)", () => {
     await expect.element(dialog).not.toBeInTheDocument();
     expect(isDocumentScrollLocked()).toBe(false);
     await expect.element(trigger).toHaveFocus();
+  });
+
+  it.each([
+    {gesture: "a swipe away from the dismiss edge", moves: [-60, -120]},
+    {gesture: "a drag flicked back toward the open position", moves: [40, 10]},
+  ])("supports staying open after $gesture", async ({moves}) => {
+    await render(<DrawerFixture placement="bottom" />);
+
+    await page.getByRole("button", {name: "Open Drawer"}).click();
+
+    const dialog = page.getByRole("dialog");
+
+    await expect.element(dialog).toBeInTheDocument();
+
+    const element = dialog.element() as HTMLElement;
+
+    await expect.poll(() => runningAnimations(element)).toBe(0);
+
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const startY = rect.top + 8;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const dispatch = (type: string, y: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: "touch",
+        }),
+      );
+
+    // Synthetic pointer events have no live pointer to capture.
+    element.setPointerCapture = () => {};
+    element.releasePointerCapture = () => {};
+
+    dispatch("pointerdown", startY);
+    // 20ms between moves makes each step well over the flick velocity.
+    for (const move of moves) {
+      await wait(20);
+      dispatch("pointermove", startY + move);
+    }
+    dispatch("pointerup", startY + moves.at(-1)!);
+    // Give a close the time it needs to unmount the drawer.
+    await wait(600);
+
+    await expect.element(dialog).toBeInTheDocument();
+  });
+
+  // In RTL the content's flex start and end are mirrored, so "left" sits on the right edge.
+  it.each([
+    {placement: "left" as const, towardEdge: 1},
+    {placement: "right" as const, towardEdge: -1},
+  ])("supports flicking a $placement drawer toward its edge in RTL", async (args) => {
+    document.documentElement.dir = "rtl";
+    onTestFinished(() => {
+      document.documentElement.removeAttribute("dir");
+    });
+
+    await render(<DrawerFixture placement={args.placement} />);
+
+    await page.getByRole("button", {name: "Open Drawer"}).click();
+
+    const dialog = page.getByRole("dialog");
+
+    await expect.element(dialog).toBeInTheDocument();
+
+    const element = dialog.element() as HTMLElement;
+
+    await expect.poll(() => runningAnimations(element)).toBe(0);
+
+    const rect = element.getBoundingClientRect();
+    const startX = rect.left + rect.width / 2;
+    const y = rect.top + 8;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const dispatch = (type: string, x: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: "touch",
+        }),
+      );
+    const flick = async (direction: number) => {
+      dispatch("pointerdown", startX);
+      for (const move of [30, 60]) {
+        await wait(20);
+        dispatch("pointermove", startX + move * direction);
+      }
+      dispatch("pointerup", startX + 60 * direction);
+    };
+
+    // Synthetic pointer events have no live pointer to capture.
+    element.setPointerCapture = () => {};
+    element.releasePointerCapture = () => {};
+
+    await flick(-args.towardEdge);
+    await wait(600);
+    await expect.element(dialog).toBeInTheDocument();
+
+    await flick(args.towardEdge);
+    await expect.element(dialog).not.toBeInTheDocument();
+  });
+
+  it.each([
+    {placement: "left" as const, edge: "right", translate: "100%"},
+    {placement: "right" as const, edge: "left", translate: "-100%"},
+  ])("supports sliding a $placement drawer from the $edge edge in RTL", async (args) => {
+    document.documentElement.dir = "rtl";
+    onTestFinished(() => {
+      document.documentElement.removeAttribute("dir");
+    });
+
+    const names: string[] = [];
+    const onAnimationStart = (event: AnimationEvent) => {
+      if ((event.target as Element).matches("[data-slot='drawer-content']")) {
+        names.push(event.animationName);
+      }
+    };
+
+    document.addEventListener("animationstart", onAnimationStart);
+    onTestFinished(() => document.removeEventListener("animationstart", onAnimationStart));
+
+    await render(<DrawerFixture placement={args.placement} />);
+    await page.getByRole("button", {name: "Open Drawer"}).click();
+    await expect.poll(() => names, {timeout: 5000}).toContain(`heroui-drawer-enter-${args.edge}`);
+
+    const dialog = page.getByRole("dialog").element() as HTMLElement;
+
+    await expect.poll(() => runningAnimations(dialog)).toBe(0);
+    // The exit unmounts too fast to sample, so apply its state and read where it ends up.
+    dialog.closest("[data-slot='drawer-content']")!.setAttribute("data-exiting", "true");
+    await expect
+      .poll(() => getComputedStyle(dialog).translate, {timeout: 5000})
+      .toBe(args.translate);
   });
 
   it("runs the exit transition after a swipe-to-dismiss", async () => {

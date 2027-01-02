@@ -80,6 +80,31 @@ describe("Slider", () => {
     expect(document.querySelector('[data-slot="slider-output"]')).toHaveTextContent("30");
   });
 
+  it.each([
+    [0, "0"],
+    ["", ""],
+    [false, ""],
+    [null, "30"],
+  ] as const)("renders Slider.Output with %j as children", (content, expected) => {
+    render(
+      <Slider aria-label="Volume" defaultValue={30}>
+        <Slider.Output>{content}</Slider.Output>
+      </Slider>,
+    );
+
+    expect(screen.getByRole("status").textContent).toBe(expected);
+  });
+
+  it("supports a custom Slider.Output render function for a range", () => {
+    render(
+      <Slider aria-label="Range" defaultValue={[20, 80]}>
+        <Slider.Output>{({state}) => state.values.join("/")}</Slider.Output>
+      </Slider>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("20/80");
+  });
+
   it("calls onChange when value is incremented or decremented", async () => {
     const onChange = vi.fn();
 

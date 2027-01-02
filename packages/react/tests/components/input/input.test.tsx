@@ -1,6 +1,7 @@
 import type {ComponentProps} from "react";
 
 import {render, screen, setupUser} from "@heroui/testing/helpers";
+import {createRef} from "react";
 
 import {Input} from "@/components/input";
 
@@ -51,5 +52,15 @@ describe("Input", () => {
     renderInput({disabled: true});
 
     expect(screen.getByRole("textbox", {name: "Name"})).toBeDisabled();
+  });
+
+  it("supports autoFocus and forwards ref", () => {
+    const ref = createRef<HTMLInputElement>();
+
+    renderInput({autoFocus: true, ref});
+    const input = screen.getByRole("textbox", {name: "Name"});
+
+    expect(input).toHaveFocus();
+    expect(ref.current).toBe(input);
   });
 });

@@ -7,24 +7,16 @@ packages:
   - "!apps/*/.turbo"
 
 overrides:
-  # GHSA-gcqx-w48m-w2h4: the patch below replaces the resolver's only
-  # deepmerge call (cloning static defaults) with Node 22+ structuredClone.
-  # Remove this override and patch once upstream drops/fixes deepmerge.
-  "@rollup/plugin-node-resolve@16.0.3>deepmerge": "-"
   # Security patches for transitive dependencies. Drop once the parents
-  # (eslint, fumadocs-*, postcss-svgo, next, postcss, css-tree, cssnano,
-  # @tailwindcss/typography) ship updated ranges.
+  # (eslint, fumadocs-*, next, postcss, css-tree) ship updated ranges.
   # GHSA-2883-xcg3-v3hh, GHSA-w27v-7q3p-w38r, GHSA-4vpr-x523-8j87,
   # GHSA-2xrw-5p2q-h55j
   js-yaml@4: "^4.3.3"
   nanoid@3: "^3.3.18"
-  svgo@2: "^2.8.4"
   # GHSA-wq5f-xc86-pv6w
   sharp: "^0.35.5"
   # GHSA-68fv-2mgg-jv7q
   source-map-js: "^1.2.2"
-  # GHSA-rj75-hqrm-r3gf — 6.x has no release; 7.0.0 only makes walk insertions safe.
-  postcss-selector-parser: "^7.1.6"
   # GHSA-q2hr-2g5m-vwhr — minimatch 11.0.25+ needs brace-expansion ^5.1.6.
   brace-expansion@1: "^1.1.21"
   brace-expansion@5: "^5.1.6"
@@ -41,6 +33,8 @@ overrides:
   cross-spawn@7: "^7.1.0"
   # GHSA-37g9-w4hg-h9qr, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 — via storybook, @vitest/browser
   ws@8: "^8.23.4"
+  # GHSA-mc5p-3gj7-h877 — via @commitlint/*
+  es-toolkit: "^1.53.1"
 
 saveExact: true
 
@@ -55,6 +49,3 @@ allowBuilds:
   "msgpackr-extract": true
   "sharp": true
   "unrs-resolver": true
-
-patchedDependencies:
-  "@rollup/plugin-node-resolve@16.0.3": patches/@rollup__plugin-node-resolve@16.0.3.patch

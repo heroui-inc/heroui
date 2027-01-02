@@ -50,6 +50,25 @@ describe("SearchField", () => {
     );
   });
 
+  it("supports a custom search icon and keeps its className", () => {
+    render(
+      <SearchField name="search">
+        <Label>Search</Label>
+        <SearchField.Group>
+          <SearchField.SearchIcon className="part-class">
+            <svg className="child-class" data-testid="custom-icon" />
+          </SearchField.SearchIcon>
+          <SearchField.Input placeholder="Search..." />
+        </SearchField.Group>
+      </SearchField>,
+    );
+
+    const icon = screen.getByTestId("custom-icon");
+
+    expect(icon).toHaveClass("search-field__search-icon", "child-class", "part-class");
+    expect(icon).toHaveAttribute("data-slot", "search-field-search-icon");
+  });
+
   it("supports typing and calls onChange", async () => {
     const onChange = vi.fn();
 

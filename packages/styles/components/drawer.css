@@ -62,9 +62,11 @@
     will-change: opacity;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  /*
+   * motion-reduce adds one attribute of specificity over `transition` above.
+   * Keep it after so any tie still resolves to motion-reduce.
+   */
+  @apply motion-reduce:transition-none;
 }
 
 /**
@@ -170,10 +172,17 @@
   animation: heroui-drawer-enter-right var(--drawer-enter-duration) var(--drawer-enter-ease);
 }
 
+/* RTL mirrors the flex start and end, so "left" and "right" slide from the opposite edge */
+.drawer__content--left[data-entering="true"]:dir(rtl) {
+  animation-name: heroui-drawer-enter-right;
+}
+
+.drawer__content--right[data-entering="true"]:dir(rtl) {
+  animation-name: heroui-drawer-enter-left;
+}
+
 .drawer__content[data-entering="true"] {
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  @apply motion-reduce:animate-none;
 }
 
 @keyframes heroui-drawer-enter-bottom {
@@ -212,10 +221,7 @@
 
   will-change: translate;
   transition: translate var(--drawer-enter-duration) var(--drawer-enter-ease);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  @apply motion-reduce:transition-none;
 
   /* Bottom/top placement: full width, auto height */
   &[data-placement="bottom"] {
@@ -262,6 +268,14 @@
 
 .drawer__content--right[data-exiting="true"] .drawer__dialog {
   translate: 100% 0;
+}
+
+.drawer__content--left[data-exiting="true"]:dir(rtl) .drawer__dialog {
+  translate: 100% 0;
+}
+
+.drawer__content--right[data-exiting="true"]:dir(rtl) .drawer__dialog {
+  translate: -100% 0;
 }
 
 .drawer__content--top[data-exiting="true"] .drawer__dialog {

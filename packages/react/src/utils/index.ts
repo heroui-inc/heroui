@@ -4,6 +4,7 @@ export * from "./compose";
 export * from "./collection-prop-injection";
 export * from "./field-slots-gate";
 export * from "./use-has-text-slot";
+export * from "./use-auto-focus";
 export * from "./logger";
 export * from "./dom";
 export * from "./variants";

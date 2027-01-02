@@ -11,35 +11,35 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@gravity-ui/icons": "2.23.1",
+    "@gravity-ui/icons": "2.25.0",
     "@heroui/react": "workspace:*",
     "@heroui/styles": "workspace:*",
-    "@iconify/react": "6.0.4",
+    "@iconify/react": "6.0.5",
     "apcach": "0.6.4",
     "culori": "4.0.2",
     "react": "19.3.1",
     "react-aria-components": "1.23.0",
     "react-dom": "19.3.1",
     "react-scan": "0.5.7",
-    "tailwind-variants": "4.1.0"
+    "tailwind-variants": "4.2.2"
   },
   "devDependencies": {
     "@heroui/standard": "workspace:*",
-    "@storybook/addon-a11y": "10.6.8",
-    "@storybook/addon-docs": "10.6.8",
+    "@storybook/addon-a11y": "10.6.11",
+    "@storybook/addon-docs": "10.6.11",
     "@storybook/icons": "2.2.0",
-    "@storybook/react": "10.6.8",
-    "@storybook/react-vite": "10.6.8",
+    "@storybook/react": "10.6.11",
+    "@storybook/react-vite": "10.6.11",
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.4.0",
     "glob": "15.0.14",
-    "postcss": "8.5.33",
-    "storybook": "10.6.8",
+    "postcss": "8.5.35",
+    "storybook": "10.6.11",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
   }
 }

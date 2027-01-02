@@ -18,7 +18,12 @@ import {
 } from "react-aria-components/Select";
 
 import {dataAttr} from "../../utils/assertion";
-import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
+import {getElementChild} from "../../utils/children";
+import {
+  composeClonedSlotClassName,
+  composeSlotClassName,
+  useResolvedClassName,
+} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {FieldSlotsGate} from "../../utils/field-slots-gate";
 import {useFrameDeferred} from "../../utils/use-frame-deferred";
@@ -206,20 +211,19 @@ const SelectIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">({
   const state = use(SelectStateContext);
   const isOpen = useFrameDeferred(state?.isOpen ?? false);
 
-  if (children && React.isValidElement(children)) {
-    return React.cloneElement(
-      children as React.ReactElement<{
-        className?: string;
-        "data-slot"?: "select-indicator";
-        "data-open"?: Booleanish;
-      }>,
-      {
-        ...(props as any),
-        className: composeSlotClassName(slots?.indicator, className),
-        "data-slot": "select-indicator",
-        "data-open": dataAttr(isOpen),
-      },
-    );
+  const element = getElementChild<{
+    className?: string;
+    "data-slot"?: "select-indicator";
+    "data-open"?: Booleanish;
+  }>(children);
+
+  if (element) {
+    return React.cloneElement(element, {
+      ...(props as any),
+      className: composeClonedSlotClassName(slots?.indicator, element.props.className, className),
+      "data-slot": "select-indicator",
+      "data-open": dataAttr(isOpen),
+    });
   }
 
   return (

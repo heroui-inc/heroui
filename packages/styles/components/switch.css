@@ -2,9 +2,6 @@
 .switch {
   @apply flex flex-col items-start gap-1 no-highlight;
 
-  /* Cursor */
-  cursor: var(--cursor-interactive);
-
   /* Default tokens for switch control states */
   --switch-control-bg: var(--default);
   --switch-control-bg-hover: color-mix(in oklab, var(--switch-control-bg), transparent 20%);
@@ -16,9 +13,9 @@
   &[data-disabled="true"] {
     @apply status-disabled;
 
-    [data-slot="description"],
-    [data-slot="field-error"] {
-      @apply status-disabled;
+    /* The field root already dims nested content, including a nested Label. */
+    [data-slot="label"] {
+      @apply opacity-100;
     }
 
     .switch__thumb {
@@ -144,7 +141,9 @@
 
 /* Switch content — the clickable label (control + label text) */
 .switch__content {
-  @apply relative inline-flex cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+  @apply relative inline-flex items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+
+  cursor: var(--cursor-interactive);
 }
 
 /* Size-specific control dimensions */
@@ -182,7 +181,8 @@
    */
   transition:
     inset-inline-start 300ms var(--ease-out-fluid),
-    background-color 200ms var(--ease-out);
+    background-color 200ms var(--ease-out),
+    scale 150ms var(--ease-in-out);
   @apply motion-reduce:transition-none;
 
   /* Selected/checked state - slide to the end of the track */
@@ -196,8 +196,11 @@
       0px 0px 1px 0px rgb(0 0 0 / 0.3);
   }
 
-  .switch:active &,
-  .switch[data-pressed="true"] & {
+  /* A pointer can leave the label while :active still matches. */
+  .switch:not([data-disabled="true"], [data-readonly="true"])
+    [data-slot="switch-content"]:is(:hover:active, [data-pressed="true"])
+    & {
+    @apply motion-safe:scale-90;
   }
 }
 

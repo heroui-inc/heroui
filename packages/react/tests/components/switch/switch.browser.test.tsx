@@ -1,8 +1,11 @@
 import type {CSSProperties} from "react";
 
 import {render} from "@heroui/testing/browser";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
+import {Description} from "@/components/description";
+import {FieldError} from "@/components/field-error";
+import {Label} from "@/components/label";
 import {Switch} from "@/components/switch";
 
 import "@/styles.css";
@@ -17,17 +20,19 @@ const SwitchFixture = ({
   defaultSelected,
   dir,
   direction,
+  isReadOnly,
   size,
   width,
 }: {
   defaultSelected?: boolean;
   dir: "ltr" | "rtl";
   direction: CSSProperties["direction"];
+  isReadOnly?: boolean;
   size: "sm" | "md" | "lg";
   width?: string;
 }) => (
   <div dir={dir} style={dir === direction ? undefined : {direction}}>
-    <Switch defaultSelected={defaultSelected} size={size}>
+    <Switch defaultSelected={defaultSelected} isReadOnly={isReadOnly} size={size}>
       <Switch.Content>
         <Switch.Control data-testid="track" style={{width}}>
           <Switch.Thumb data-testid="thumb" />
@@ -49,6 +54,34 @@ const expectedGap = () =>
   Number.parseFloat(getComputedStyle(page.getByTestId("thumb").element()).marginInlineStart);
 
 describe("Switch (browser)", () => {
+  it("exposes the interactive cursor only over clickable content", async () => {
+    await render(
+      <div style={{width: 320}}>
+        <Switch>
+          <Switch.Content>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <Label>Enable notifications</Label>
+          </Switch.Content>
+        </Switch>
+      </div>,
+    );
+
+    const control = page.getByRole("switch", {name: "Enable notifications"});
+    const field = control.element().closest<HTMLElement>('[data-slot="switch"]')!;
+    const label = page.getByText("Enable notifications");
+    const {height, width} = field.getBoundingClientRect();
+
+    await userEvent.click(field, {position: {x: width - 4, y: height / 2}});
+    await expect.element(control).not.toBeChecked();
+    expect(getComputedStyle(field).cursor).not.toBe("pointer");
+
+    expect(getComputedStyle(label.element()).cursor).toBe("pointer");
+    await label.click();
+    await expect.element(control).toBeChecked();
+  });
+
   for (const {dir, direction, name} of directions) {
     describe(name, () => {
       for (const size of ["sm", "md", "lg"] as const) {
@@ -79,6 +112,80 @@ describe("Switch (browser)", () => {
       }
     });
   }
+
+  it.each([
+    {isReadOnly: false, reduceMotion: false},
+    {isReadOnly: false, reduceMotion: true},
+    {isReadOnly: true, reduceMotion: false},
+  ])(
+    "renders Space press feedback (read-only $isReadOnly, reduced motion $reduceMotion)",
+    async ({isReadOnly, reduceMotion}) => {
+      await render(
+        <div data-reduce-motion={reduceMotion}>
+          <SwitchFixture dir="ltr" direction="ltr" isReadOnly={isReadOnly} size="md" />
+        </div>,
+      );
+
+      const control = page.getByRole("switch", {name: "Enable notifications"});
+      const content = page.getByText("Enable notifications");
+      const thumb = page.getByTestId("thumb").element();
+      const width = () => thumb.getBoundingClientRect().width;
+      const initialWidth = width();
+
+      await userEvent.tab();
+      await expect.element(control).toHaveFocus();
+      await userEvent.keyboard("[Space>]");
+
+      try {
+        await expect.element(content).toHaveAttribute("data-pressed", "true");
+        expect(control.element()).not.toBeChecked();
+
+        await Promise.all(thumb.getAnimations().map((animation) => animation.finished));
+        if (isReadOnly || reduceMotion) {
+          expect(width()).toBe(initialWidth);
+        } else {
+          expect(width()).toBeCloseTo(initialWidth * 0.9, 1);
+        }
+      } finally {
+        await userEvent.keyboard("[/Space]");
+      }
+
+      await expect.element(content).not.toHaveAttribute("data-pressed");
+      if (isReadOnly) {
+        expect(control.element()).not.toBeChecked();
+      } else {
+        await expect.element(control).toBeChecked();
+      }
+      await expect.poll(width).toBe(initialWidth);
+    },
+  );
+
+  it("supports native press feedback until the pointer leaves the switch", async () => {
+    // Keep the native press but prevent React Aria from setting data-pressed.
+    await render(
+      <div data-reduce-motion="false" onPointerDownCapture={(event) => event.stopPropagation()}>
+        <SwitchFixture dir="ltr" direction="ltr" size="md" />
+        <span>Outside</span>
+      </div>,
+    );
+
+    const content = page.getByText("Enable notifications");
+    const thumb = page.getByTestId("thumb").element();
+    const width = () => thumb.getBoundingClientRect().width;
+    const initialWidth = width();
+
+    await userEvent.pointer({keys: "[MouseLeft>]", target: content});
+
+    try {
+      expect(content.element()).not.toHaveAttribute("data-pressed");
+      await expect.poll(width).toBeLessThan(initialWidth);
+
+      await userEvent.pointer({target: page.getByText("Outside")});
+      await expect.poll(width).toBe(initialWidth);
+    } finally {
+      await userEvent.pointer("[/MouseLeft]");
+    }
+  });
 
   it("supports resizing a selected track with inherited CSS RTL", async () => {
     await render(<SwitchFixture defaultSelected dir="ltr" direction="rtl" size="md" />);
@@ -122,5 +229,30 @@ describe("Switch (browser)", () => {
     for (const animation of animations) animation.finish();
 
     expect(thumbGap("right")).toBeCloseTo(expectedGap(), 1);
+  });
+
+  it("supports a single disabled opacity for description, field error, and nested label", async () => {
+    await render(
+      <Switch isDisabled isInvalid>
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <Label>Enable notifications</Label>
+        </Switch.Content>
+        <Description>Used for account alerts.</Description>
+        <FieldError>Enable notifications to continue.</FieldError>
+      </Switch>,
+    );
+
+    const field = document.querySelector('[data-slot="switch"]')!;
+    const label = document.querySelector('[data-slot="label"]')!;
+    const description = document.querySelector('[data-slot="description"]')!;
+    const fieldError = document.querySelector('[data-slot="field-error"]')!;
+
+    expect(getComputedStyle(field).opacity).toBe("0.5");
+    expect(getComputedStyle(label).opacity).toBe("1");
+    expect(getComputedStyle(description).opacity).toBe("1");
+    expect(getComputedStyle(fieldError).opacity).toBe("1");
   });
 });

@@ -33,17 +33,14 @@ const TagRoot = ({children, className, ...restProps}: TagRootProps) => {
   const slots = useMemo(() => tagVariants({size, variant}), [size, variant]);
 
   const textValue = useMemo(() => {
-    if (typeof children === "string") {
-      return children;
-    }
+    if (typeof children === "function") return undefined;
 
-    if (typeof children === "object") {
-      return Children.toArray(children)
-        .filter((node) => typeof node === "string")
-        .at(0);
-    }
+    // `Room {count}` arrives as ["Room ", 3], so join every text and number piece.
+    const text = Children.toArray(children)
+      .filter((node) => typeof node === "string" || typeof node === "number")
+      .join("");
 
-    return undefined;
+    return text || undefined;
   }, [children]);
 
   // Extract custom RemoveButton from children if present

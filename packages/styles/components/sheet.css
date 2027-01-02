@@ -189,7 +189,7 @@
 }
 
 .sheet__close-trigger {
-  @apply absolute top-3 right-3 z-10 cursor-(--cursor-interactive) text-muted outline-none no-highlight;
+  @apply absolute end-3 top-3 z-10 cursor-(--cursor-interactive) text-muted outline-none no-highlight;
 
   &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
@@ -209,9 +209,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet__backdrop,
-  .sheet__content {
-    @apply [animation-duration:1ms];
-  }
+.sheet__backdrop,
+.sheet__content {
+  @apply motion-reduce:[animation-duration:1ms];
 }

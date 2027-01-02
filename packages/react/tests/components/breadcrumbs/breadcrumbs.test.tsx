@@ -35,6 +35,18 @@ describe("Breadcrumbs", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
+  it("supports a custom separator and keeps its className", () => {
+    renderBreadcrumbs({separator: <span className="custom-separator" data-testid="separator" />});
+
+    const separators = screen.getAllByTestId("separator");
+
+    expect(separators).toHaveLength(2);
+    separators.forEach((separator) => {
+      expect(separator).toHaveClass("breadcrumbs__separator", "custom-separator");
+      expect(separator).toHaveAttribute("data-slot", "breadcrumbs-separator");
+    });
+  });
+
   it("renders each item as a link with data-slot", () => {
     renderBreadcrumbs();
 

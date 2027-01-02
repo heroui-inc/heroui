@@ -1,0 +1,117 @@
+---
+title: v3.2.10
+description: Overlay animations that respect data-reduce-motion, clearer empty secondary checkboxes and radios, press feedback on Switch, autoFocus inside nested Modals, custom indicator and icon classes that are kept, tailwind-variants 4.2, a Toast.Root export, a Calendar year picker that keeps the month and supports era-based calendars, custom icons from server components, RTL fixes for Sheet, Drawer, Calendar, and Dropdown, and fixes for Drawer, Tabs, Tag, Slider, ColorSwatchPicker, Autocomplete, Avatar, Toast, Table, and SearchField.
+github:
+  pull: 7185
+---
+
+<div className="flex items-center gap-3 mb-6">
+  <span className="text-sm text-muted">January 1, 2027</span>
+</div>
+
+Patch release: every overlay now respects `data-reduce-motion`, and `data-reduce-motion="false"` can turn motion back on when the operating system asks for less. Empty `secondary` [Checkbox](/docs/components/checkbox) and [Radio](/docs/components/radio-group) controls are easier to see on every surface, [Switch](/docs/components/switch) shows press feedback, and all three show the pointer cursor only over content you can click. `autoFocus` on [Input](/docs/components/input) and the other text inputs works inside a nested [Modal](/docs/components/modal), and custom elements passed as indicators, icons, and separators keep their own `className` and render when they come from a server component. Choosing a year in the [Calendar](/docs/components/calendar) year picker keeps the visible month, and the picker works with calendars that count years by era. `@heroui/react` and `@heroui/styles` move to `tailwind-variants@4.2.2`, and [Toast](/docs/components/toast) gains the `Toast.Root` export it was missing. In RTL, the [Sheet](/docs/components/sheet) close button, [Drawer](/docs/components/drawer) slides and drags, the Calendar year picker arrow keys, and the [Dropdown](/docs/components/dropdown) submenu chevron follow the reading direction. This release also fixes Drawers that closed on a swipe away from their edge, a leftover [Tabs](/docs/components/tabs) scroll button, incomplete [Tag](/docs/components/tag-group) names, [Slider](/docs/components/slider) outputs of `0`, [ColorSwatchPicker](/docs/components/color-swatch-picker) checkmarks on light colors, dropped `style` props, a stuck [Avatar](/docs/components/avatar) fallback, the tab order of an exiting Toast, the [Table](/docs/components/table) header selection checkbox, and the [SearchField](/docs/components/search-field) clear button in narrow groups.
+
+## Installation
+
+Update to the latest version:
+
+<Tabs items={["npm", "pnpm", "yarn", "bun"]}>
+  <Tab value="npm">
+    ```bash
+    npm i @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @heroui/styles@latest @heroui/react@latest
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="warning">
+  **Secondary Checkbox and Radio use `--fill-secondary`.** Their empty fill no longer reads `--default`. If your theme overrides `--default` to restyle them, override `--fill-secondary` and `--fill-secondary-hover` instead.
+</Callout>
+
+<Callout type="info">
+  **`tv` and `cn` merge gradients differently.** `@heroui/react` and `@heroui/styles` re-export both from `tailwind-variants`, which now treats legacy `bg-gradient-to-*` classes as conflicting with background colors. Combining `bg-gradient-to-r` with `bg-red-500`, for example, keeps only the later class.
+</Callout>
+
+<Callout type="info">
+  **Using AI assistants?** Simply prompt "Hey Cursor, update HeroUI to the latest version" and your AI assistant will automatically compare versions and apply the necessary changes. Learn more about the [HeroUI MCP Server](/docs/ui-for-agents/mcp-server).
+</Callout>
+
+## Dependencies
+
+- **tailwind-variants**: Bump `@heroui/react` and `@heroui/styles` to `tailwind-variants@4.2.2`. The classes HeroUI's own components produce are unchanged. If you use the re-exported `tv` with slots, passing `null` to a slot function now drops that variant instead of falling back to the parent value ([#7136](https://github.com/heroui-inc/heroui/pull/7136), [#7182](https://github.com/heroui-inc/heroui/pull/7182)).
+- **tw-animate-css**: Bump `@heroui/styles` to `tw-animate-css@1.5.0`, which adds utilities such as `animation-delay-*` ([#7178](https://github.com/heroui-inc/heroui/pull/7178)).
+- **Tooling**: Resolve the open Dependabot alerts in development-only dependencies, drop the unused `rollup-plugin-postcss`, and update the build, test, and docs tooling. This only affects contributors ([#7113](https://github.com/heroui-inc/heroui/pull/7113), [#7137](https://github.com/heroui-inc/heroui/pull/7137), [#7178](https://github.com/heroui-inc/heroui/pull/7178), [#7193](https://github.com/heroui-inc/heroui/pull/7193), [#7195](https://github.com/heroui-inc/heroui/pull/7195)).
+
+## Styles
+
+- **`--fill-secondary` token**: Add `--fill-secondary` and `--fill-secondary-hover`, plus the `bg-fill-secondary` and `bg-fill-secondary-hover` utilities. They are a stronger step of `--fill`: `--foreground` at 14% and 18% opacity in light, 20% and 25% in dark. See [Theming](/docs/react/getting-started/theming) ([#7142](https://github.com/heroui-inc/heroui/pull/7142)).
+- **Secondary Checkbox and Radio**: Empty `secondary` [Checkbox](/docs/components/checkbox) and [Radio](/docs/components/radio-group) controls used a solid `--default` fill that was faint on `--surface` and nearly disappeared on `--surface-secondary` and `--surface-tertiary`. They now use `--fill-secondary`, which keeps about the same contrast on every surface. The `primary` variant is unchanged ([#7142](https://github.com/heroui-inc/heroui/pull/7142)).
+
+## API
+
+- **Toast**: Add the `Toast.Root` alias every other compound component has, export `ToastRoot` and the `ToastActionButtonProps` type, and add `Toast.RootProps` and `Toast.ActionButtonProps`. `Toast.Props` and `Toast.ActionProps` still work ([#7156](https://github.com/heroui-inc/heroui/pull/7156)).
+
+## Bug Fixes
+
+- **Reduced motion**: [Popover](/docs/components/popover), [Dropdown](/docs/components/dropdown), [Tooltip](/docs/components/tooltip), [Select](/docs/components/select), [ComboBox](/docs/components/combo-box), [Autocomplete](/docs/components/autocomplete), [DatePicker](/docs/components/date-picker), [DateRangePicker](/docs/components/date-range-picker), and [ColorPicker](/docs/components/color-picker) played their enter and exit animations even with reduced motion on, and [Drawer](/docs/components/drawer) and [Sheet](/docs/components/sheet) ignored `data-reduce-motion="true"`. All of them now follow both the attribute and the system setting. The `motion-reduce` variant also skips `data-reduce-motion="false"`, so that value turns motion back on when the system asks for less. See [Animation](/docs/react/getting-started/animation) ([#7104](https://github.com/heroui-inc/heroui/pull/7104)).
+- **Auto focus**: `autoFocus` on [Input](/docs/components/input) inside a nested [Modal](/docs/components/modal) left focus on the dialog, because the browser focused the input before React Aria registered the new dialog and the outer Modal pulled focus back. `Input`, `TextArea`, `InputGroup.Input`, `InputGroup.TextArea`, `SearchField.Input`, and `NumberField.Input` now focus just after mount, as `TextField` already did. The focus ring on an auto-focused input now follows the last interaction, so it may not show after a mouse click ([#7112](https://github.com/heroui-inc/heroui/pull/7112)).
+- **Custom indicators and icons**: A custom element passed to `Accordion.Indicator`, `Disclosure.Indicator`, `Select.Indicator`, `Autocomplete.Indicator`, or `SearchField.SearchIcon`, or to the [Breadcrumbs](/docs/components/breadcrumbs) `separator` prop, lost its own `className`. It is now merged with the slot class, and a `className` on the part itself still wins ([#7117](https://github.com/heroui-inc/heroui/pull/7117)).
+- **Icons from server components**: A custom icon passed from a server component could be replaced by the default one, sometimes with a hydration mismatch. This affected `SearchField.SearchIcon`, the `Accordion`, `Autocomplete`, `Disclosure`, and `Select` indicators, the [NumberField](/docs/components/number-field) increment and decrement buttons, and the [Popover](/docs/components/popover) and [Tooltip](/docs/components/tooltip) arrows. The custom icon now renders on the server and after hydration. The [Breadcrumbs](/docs/components/breadcrumbs) separator and the `Table.SortableColumnHeader` indicator also keep their slot class and `data-*` attributes in this case ([#7130](https://github.com/heroui-inc/heroui/pull/7130)).
+- **Checkbox, Radio, and Switch**: When the field was wider than its label, the empty space beside the label showed a pointer cursor although clicking there did nothing. The pointer now appears only over `Checkbox.Content`, `Radio.Content`, and `Switch.Content`. Click targets are unchanged ([#7116](https://github.com/heroui-inc/heroui/pull/7116)).
+- **Dropdown**: The default submenu chevron now points left in RTL. A custom submenu icon is left as passed ([#7119](https://github.com/heroui-inc/heroui/pull/7119)).
+- **Sheet**: In RTL, the close button stayed on the right and covered the start of the heading. It now sits at the inline end, as in Modal, Drawer, and AlertDialog. LTR is unchanged ([#7181](https://github.com/heroui-inc/heroui/pull/7181)).
+- **Drawer**: A quick swipe in any direction closed a [Drawer](/docs/components/drawer), even away from its edge or when flicking back to cancel a drag. Only a flick toward the edge it came from now dismisses it, and dragging past 30% still does. In RTL, `left` and `right` drawers now slide and drag toward the side they are on ([#7186](https://github.com/heroui-inc/heroui/pull/7186)).
+- **Calendar**: In RTL, the left and right arrow keys moved the wrong way in the [Calendar](/docs/components/calendar) and [RangeCalendar](/docs/components/range-calendar) year picker. They now move focus in the direction of the arrow ([#7176](https://github.com/heroui-inc/heroui/pull/7176)).
+- **Calendar year picker**: Choosing a year could jump to January or December when no `minValue` and `maxValue` were set. It now keeps the visible month and day, limited to the allowed range, in Calendar, RangeCalendar, [DatePicker](/docs/components/date-picker), and [DateRangePicker](/docs/components/date-range-picker). February 29 becomes February 28 in a common year ([#7207](https://github.com/heroui-inc/heroui/pull/7207)).
+- **Non-Gregorian calendars**: Years that share a number across eras, such as Heisei 8 and Reiwa 8 in the Japanese calendar, are now separate cells in the year picker with the right label and selection. With no bounds set, Japanese and ROC calendars no longer open at year 1900 of the current era, and the default range covers about 1900 to 2099 CE in the Japanese, ROC, Persian, and Ethiopic Amete Alem calendars. For Persian, including the `fa-IR` locale, that changes the default from 1300–1499 to 1279–1478. `isCurrentYear` now marks the current year in the displayed calendar ([#7209](https://github.com/heroui-inc/heroui/pull/7209)).
+- **Switch**: Holding a [Switch](/docs/components/switch) looked the same as hovering it. The thumb now shrinks to 90% while pressed, except when the switch is disabled or read-only, or when reduced motion is on ([#7108](https://github.com/heroui-inc/heroui/pull/7108)).
+- **Disabled descriptions**: Descriptions, error messages, and nested labels inside a disabled [Checkbox](/docs/components/checkbox), [Radio](/docs/components/radio-group), or [Switch](/docs/components/switch) were dimmed twice, down to 25% opacity. They now dim once, with the rest of the control ([#7141](https://github.com/heroui-inc/heroui/pull/7141)).
+- **ColorSwatchPicker**: The checkmark stayed white on light swatches because of a broken selector, and now turns black. `ColorSwatchPicker.Indicator` also no longer throws for HSL and HSB colors ([#7151](https://github.com/heroui-inc/heroui/pull/7151)).
+- **Style props**: `ColorSwatchPicker.Item` ignored `style`, and `Autocomplete.Popover` ignored it when passed as a function. Both now merge objects and functions with their own CSS variables ([#7152](https://github.com/heroui-inc/heroui/pull/7152)).
+- **Tabs and ScrollShadow**: After `orientation` changed, [Tabs](/docs/components/tabs) could keep a scroll button that did nothing and covered the edge of the last tab. [ScrollShadow](/docs/components/scroll-shadow) now clears the scroll attributes of the previous orientation ([#7210](https://github.com/heroui-inc/heroui/pull/7210)).
+- **Tag**: The accessible name of a [Tag](/docs/components/tag-group) used only its first piece of text, so `<Tag>Room {count}</Tag>` was announced as "Room". It now includes every text and number child, and an explicit `textValue` still wins ([#7188](https://github.com/heroui-inc/heroui/pull/7188)).
+- **Slider**: `Slider.Output` showed the thumb value when its child was `0`. It now shows `0`, and an empty string or `false` leaves the output empty. Omit the child or pass `null` to get the default label ([#7189](https://github.com/heroui-inc/heroui/pull/7189)).
+- **Avatar**: `Avatar.Fallback` stayed hidden when `delayMs` changed from a number to `undefined` before the delay ended. It now shows immediately ([#7158](https://github.com/heroui-inc/heroui/pull/7158)).
+- **Toast**: An exiting toast keeps its slot in the stack, so when the frontmost toast was dismissed its root kept `tabIndex={0}` while `aria-hidden="true"` was set for the exit animation, which axe reports as `aria-hidden-focus`. An exiting toast now always leaves the tab order, as its inner controls already did ([#7101](https://github.com/heroui-inc/heroui/pull/7101)).
+- **Table**: The select-all checkbox in the header sits on `surface-secondary`, while the row checkboxes sit on `surface`, so the header checkbox looked sunken with a light ring in dark mode and nearly disappeared in light mode with `variant="secondary"`. `.table__column .checkbox__control` now uses a flat fill with no shadow, tinted from the header background, and a `secondary` checkbox uses the same `--fill-secondary` as the rows, so the header matches the rows in both themes with either checkbox variant. Selected, indeterminate, invalid, and focus states are unchanged. A custom `background-color` on a header checkbox control now needs a selector at least as specific as `.table__column .checkbox__control` ([#7097](https://github.com/heroui-inc/heroui/pull/7097), [#7142](https://github.com/heroui-inc/heroui/pull/7142)).
+- **SearchField**: `SearchField.Input` could not shrink below its intrinsic width, so in a narrow `SearchField.Group` it pushed `SearchField.ClearButton` outside the field. The input now shrinks to fit ([#7094](https://github.com/heroui-inc/heroui/pull/7094)).
+
+## Documentation
+
+- **Markdown for agents**: Requests to localized docs URLs such as `/en/docs/...` with `Accept: text/markdown` now return the page as Markdown in that locale, instead of HTML. HTML page views still skip the proxy, so the pages stay statically generated ([#7092](https://github.com/heroui-inc/heroui/pull/7092)).
+- **Breadcrumbs**: The `BreadcrumbList` structured data now points at the final URL of each crumb instead of a redirect, links Home to `https://heroui.com` in every locale, merges crumbs that land on the same URL, and no longer gives Native pages a crumb that leads to the React docs ([#7092](https://github.com/heroui-inc/heroui/pull/7092)).
+- **Sitemap dates**: Each sitemap `lastmod` now comes from the page's last git commit, per locale, instead of the build time ([#7092](https://github.com/heroui-inc/heroui/pull/7092)).
+- **Client-side routing**: The [Frameworks](/docs/react/getting-started/frameworks) page shows how to wrap a Next.js App Router app in `RouterProvider`, so `href` on components such as [Link](/docs/components/link) and [ListBox](/docs/components/list-box) items navigates without reloading the page ([#7121](https://github.com/heroui-inc/heroui/pull/7121)).
+- **Custom render examples**: The [Link](/docs/components/link), [Accordion](/docs/components/accordion), [Separator](/docs/components/separator), [Typography](/docs/components/typography), [ListBox](/docs/components/list-box), and [Breadcrumbs](/docs/components/breadcrumbs) examples now return the element each component expects, which keeps link and heading semantics and clears React Aria's console warning ([#7131](https://github.com/heroui-inc/heroui/pull/7131)).
+- **Alert examples**: The [Composition](/docs/react/getting-started/composition) and [Design Principles](/docs/react/getting-started/design-principles) pages used [Alert](/docs/components/alert) parts that do not exist and threw when copied. They now use `Alert.Indicator` and `CloseButton` ([#7135](https://github.com/heroui-inc/heroui/pull/7135)).
+- **Migration guides**: Fix v3 examples that crashed, failed to type-check, or used parts and props that no longer exist, including the date and time, [ListBox](/docs/react/migration/listbox), [Kbd](/docs/react/migration/kbd), [Modal](/docs/react/migration/modal), and [hooks](/docs/react/migration/hooks) guides. The [Code](/docs/react/migration/code) guide now covers `Typography.Code`, and the [Slider](/docs/react/migration/slider) guide covers `Slider.Steps` and `Slider.Marks` ([#7168](https://github.com/heroui-inc/heroui/pull/7168), [#7169](https://github.com/heroui-inc/heroui/pull/7169), [#7171](https://github.com/heroui-inc/heroui/pull/7171), [#7172](https://github.com/heroui-inc/heroui/pull/7172), [#7173](https://github.com/heroui-inc/heroui/pull/7173), [#7174](https://github.com/heroui-inc/heroui/pull/7174), [#7184](https://github.com/heroui-inc/heroui/pull/7184)).
+- **Component reference**: Prop tables, class names, and default theme values match the current source again. [ComboBox](/docs/components/combo-box) examples use `value`, `defaultValue`, and `onChange` in place of the deprecated selection props, and the [Skeleton](/docs/components/skeleton) and [RadioGroup](/docs/components/radio-group) CSS examples compile ([#7173](https://github.com/heroui-inc/heroui/pull/7173), [#7184](https://github.com/heroui-inc/heroui/pull/7184)).
+- **Copyable examples**: The custom button examples in [Styling](/docs/react/getting-started/styling) and [Composition](/docs/react/getting-started/composition) type-check and apply their custom sizes. They and the [Design Principles](/docs/react/getting-started/design-principles) example no longer pass `tv({extend: buttonVariants})` to `className`, which gave the button two conflicting sets of classes. If you copied that pattern, drop `extend` and pass `variant` and `size` to `Button`. [Kbd](/docs/components/kbd) shows `Kbd.Abbr` with `keyValue`, and the `useOverlayState` and `linkVariants` examples match the current API ([#7162](https://github.com/heroui-inc/heroui/pull/7162), [#7163](https://github.com/heroui-inc/heroui/pull/7163), [#7166](https://github.com/heroui-inc/heroui/pull/7166), [#7170](https://github.com/heroui-inc/heroui/pull/7170), [#7197](https://github.com/heroui-inc/heroui/pull/7197)).
+- **Live previews**: Scrolling a field example out of view no longer disconnects its label, which logged repeated accessibility warnings in development and slowed scrolling. The [SearchField](/docs/components/search-field) keyboard shortcut example also ignores the shortcut while you type in a field ([#7129](https://github.com/heroui-inc/heroui/pull/7129)).
+- **Introduction**: The ecosystem list links to [Cape](https://cape.so/), the HeroUI team's design canvas for Mac, in place of HeroUI Chat ([#7120](https://github.com/heroui-inc/heroui/pull/7120)).
+
+## Links
+
+- [Component Docs](/docs/react/components)
+- [GitHub Repository](https://github.com/heroui-inc/heroui)
+- [GitHub PR #7185](https://github.com/heroui-inc/heroui/pull/7185)
+
+## Contributors
+
+Thanks to everyone who contributed to this release!
+
+<PRContributors />

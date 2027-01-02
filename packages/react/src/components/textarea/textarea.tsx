@@ -7,7 +7,7 @@ import {textAreaVariants} from "@heroui/styles";
 import React, {use, useMemo} from "react";
 import {TextArea as TextAreaPrimitive} from "react-aria-components/TextArea";
 
-import {useResolvedClassName} from "../../utils";
+import {useAutoFocus, useResolvedClassName} from "../../utils";
 import {TextFieldContext} from "../textfield";
 
 /* -------------------------------------------------------------------------------------------------
@@ -16,7 +16,14 @@ import {TextFieldContext} from "../textfield";
 interface TextAreaRootProps
   extends ComponentPropsWithRef<typeof TextAreaPrimitive>, TextAreaVariants {}
 
-const TextAreaRoot = ({className, fullWidth, variant, ...rest}: TextAreaRootProps) => {
+const TextAreaRoot = ({
+  autoFocus,
+  className,
+  fullWidth,
+  ref,
+  variant,
+  ...rest
+}: TextAreaRootProps) => {
   const textFieldContext = use(TextFieldContext);
   const resolvedVariant = variant ?? textFieldContext?.variant;
   const styles = useMemo(
@@ -24,8 +31,16 @@ const TextAreaRoot = ({className, fullWidth, variant, ...rest}: TextAreaRootProp
     [fullWidth, resolvedVariant],
   );
   const resolvedClassName = useResolvedClassName(className, styles);
+  const textAreaRef = useAutoFocus(autoFocus, ref);
 
-  return <TextAreaPrimitive className={resolvedClassName} data-slot="textarea" {...rest} />;
+  return (
+    <TextAreaPrimitive
+      ref={textAreaRef}
+      className={resolvedClassName}
+      data-slot="textarea"
+      {...rest}
+    />
+  );
 };
 
 TextAreaRoot.displayName = "HeroUI.TextArea";

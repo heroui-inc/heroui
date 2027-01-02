@@ -17,7 +17,12 @@ import {
 import {DisclosureGroup} from "react-aria-components/DisclosureGroup";
 
 import {dataAttr} from "../../utils/assertion";
-import {composeSlotClassName, useResolvedClassName} from "../../utils/compose";
+import {getElementChild} from "../../utils/children";
+import {
+  composeClonedSlotClassName,
+  composeSlotClassName,
+  useResolvedClassName,
+} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronDown} from "../icons";
 import {SurfaceContext} from "../surface";
@@ -112,20 +117,19 @@ const AccordionIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">
   const {slots} = use(AccordionContext);
   const {isExpanded} = use(DisclosureStateContext)!;
 
-  if (children && React.isValidElement(children)) {
-    return React.cloneElement(
-      children as React.ReactElement<{
-        className?: string;
-        "data-slot"?: "accordion-indicator";
-        "data-expanded"?: Booleanish;
-      }>,
-      {
-        ...(props as any),
-        "data-expanded": dataAttr(isExpanded),
-        className: composeSlotClassName(slots?.indicator, className),
-        "data-slot": "accordion-indicator",
-      },
-    );
+  const element = getElementChild<{
+    className?: string;
+    "data-slot"?: "accordion-indicator";
+    "data-expanded"?: Booleanish;
+  }>(children);
+
+  if (element) {
+    return React.cloneElement(element, {
+      ...(props as any),
+      "data-expanded": dataAttr(isExpanded),
+      className: composeClonedSlotClassName(slots?.indicator, element.props.className, className),
+      "data-slot": "accordion-indicator",
+    });
   }
 
   return (

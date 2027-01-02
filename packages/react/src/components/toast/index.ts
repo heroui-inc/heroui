@@ -16,6 +16,7 @@ import {ToastQueue, toast, toastQueue} from "./toast-queue";
  * Compound Component
  * -----------------------------------------------------------------------------------------------*/
 export const Toast = Object.assign(ToastRoot, {
+  Root: ToastRoot,
   Provider: ToastProvider,
   Content: ToastContent,
   Indicator: ToastIndicator,
@@ -29,12 +30,14 @@ export const Toast = Object.assign(ToastRoot, {
 
 export type Toast = {
   Props: ComponentProps<typeof ToastRoot>;
+  RootProps: ComponentProps<typeof ToastRoot>;
   ProviderProps: ComponentProps<typeof ToastProvider>;
   ContentProps: ComponentProps<typeof ToastContent>;
   IndicatorProps: ComponentProps<typeof ToastIndicator>;
   TitleProps: ComponentProps<typeof ToastTitle>;
   DescriptionProps: ComponentProps<typeof ToastDescription>;
   ActionProps: ComponentProps<typeof ToastActionButton>;
+  ActionButtonProps: ComponentProps<typeof ToastActionButton>;
   CloseButtonProps: ComponentProps<typeof ToastCloseButton>;
 };
 
@@ -42,6 +45,7 @@ export type Toast = {
  * Named Component
  * -----------------------------------------------------------------------------------------------*/
 export {
+  ToastRoot,
   ToastProvider,
   ToastContent,
   ToastIndicator,
@@ -52,6 +56,7 @@ export {
 };
 
 export type {
+  ToastActionButtonProps,
   ToastCloseButtonProps,
   ToastProviderProps,
   ToastContentProps,

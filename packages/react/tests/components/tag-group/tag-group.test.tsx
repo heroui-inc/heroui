@@ -47,6 +47,24 @@ describe("TagGroup", () => {
     expect(screen.getByRole("row", {name: "News"})).toBeInTheDocument();
   });
 
+  it("names a Tag by all of its text, including interpolated numbers", () => {
+    const count = 3;
+
+    render(
+      <TagGroup aria-label="Categories">
+        <TagGroup.List>
+          <Tag id="year">{2026}</Tag>
+          <Tag id="room">Room {count}</Tag>
+          <Tag id="items">{count} items</Tag>
+        </TagGroup.List>
+      </TagGroup>,
+    );
+
+    expect(screen.getByRole("row", {name: "2026"})).toBeInTheDocument();
+    expect(screen.getByRole("row", {name: "Room 3"})).toBeInTheDocument();
+    expect(screen.getByRole("row", {name: "3 items"})).toBeInTheDocument();
+  });
+
   it("supports composing with a Label", () => {
     render(
       <TagGroup selectionMode="single">

@@ -36,6 +36,19 @@
     @apply pointer-events-none;
   }
 
+  /**
+   * Reduce Animation
+   * motion-reduce adds one attribute of specificity, so these selectors outrank the
+   * enter/exit rules above, including the placement-specific `animation-name`.
+   * Keep this block after them so any tie still resolves to motion-reduce.
+   */
+  &[data-exiting="true"],
+  &[data-exiting="true"][data-placement],
+  &[data-entering="true"],
+  &[data-entering="true"][data-placement] {
+    @apply motion-reduce:animate-none;
+  }
+
   /* Arrow styling */
   & [data-slot="overlay-arrow"] {
     @apply stroke-border/40;

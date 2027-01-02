@@ -76,7 +76,12 @@ interface ColorSwatchPickerItemProps extends ComponentPropsWithRef<
   typeof ColorSwatchPickerItemPrimitive
 > {}
 
-const ColorSwatchPickerItem = ({children, className, ...props}: ColorSwatchPickerItemProps) => {
+const ColorSwatchPickerItem = ({
+  children,
+  className,
+  style,
+  ...props
+}: ColorSwatchPickerItemProps) => {
   const {slots} = use(ColorSwatchPickerContext);
 
   return (
@@ -84,11 +89,14 @@ const ColorSwatchPickerItem = ({children, className, ...props}: ColorSwatchPicke
       data-slot="color-swatch-picker-item"
       {...props}
       className={useResolvedClassName(className, slots?.item())}
-      style={(renderProps) =>
-        ({
+      style={(renderProps) => {
+        const userStyle = typeof style === "function" ? style(renderProps) : style;
+
+        return {
           "--color-swatch-current": renderProps.color.toString("css"),
-        }) as CSSProperties
-      }
+          ...userStyle,
+        } as CSSProperties;
+      }}
     >
       {(renderProps) => (
         <ColorSwatchPickerItemContext value={{state: renderProps}}>
@@ -131,15 +139,17 @@ interface ColorSwatchPickerIndicatorProps<
 }
 
 /**
- * Calculate relative luminance of a color
+ * Calculate relative luminance of a color.
+ * Converts non-RGB colors to RGB first so HSL/HSB inputs do not throw.
  * Uses the formula: L = 0.2126 * R + 0.7152 * G + 0.0722 * B
- * Returns a value between 0 (black) and 1 (white)
+ * Returns a value between 0 (black) and 1 (white).
  */
 function getColorLuminance(color: ColorSwatchPickerItemRenderProps["color"]): number {
+  const rgbColor = color.toFormat("rgb");
   // Get RGB values (0-255 range)
-  const r = color.getChannelValue("red");
-  const g = color.getChannelValue("green");
-  const b = color.getChannelValue("blue");
+  const r = rgbColor.getChannelValue("red");
+  const g = rgbColor.getChannelValue("green");
+  const b = rgbColor.getChannelValue("blue");
 
   // Normalize to 0-1 and calculate luminance
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;

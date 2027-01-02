@@ -462,6 +462,43 @@ describe("Toast", () => {
     expect(visible).not.toHaveAttribute("inert");
   });
 
+  it("removes the exiting frontmost toast from the tab order during its exit animation", () => {
+    const queue = new ToastQueue();
+
+    render(<Toast.Provider queue={queue} />);
+
+    let frontmostKey = "";
+
+    act(() => {
+      queue.add({title: "First"});
+    });
+    act(() => {
+      frontmostKey = queue.add({title: "Second"});
+    });
+
+    act(() => {
+      queue.close(frontmostKey);
+    });
+
+    // The closed toast stays mounted (aria-hidden) while its exit animation plays.
+    const toasts = screen.getAllByRole("alertdialog", {hidden: true});
+    const exiting = toasts.find((t) => t.getAttribute("data-exiting") === "true");
+    const remaining = toasts.find((t) => !t.hasAttribute("data-exiting"));
+
+    expect(exiting).toHaveTextContent("Second");
+    expect(exiting).toHaveAttribute("aria-hidden", "true");
+    // aria-hidden content must not stay focusable (axe: aria-hidden-focus).
+    expect(exiting).toHaveAttribute("tabindex", "-1");
+
+    expect(remaining).toHaveTextContent("First");
+    expect(remaining).toHaveAttribute("data-frontmost", "true");
+    expect(remaining).toHaveAttribute("tabindex", "0");
+
+    advanceTimersByTime(DEFAULT_EXIT_DURATION);
+
+    expect(screen.getAllByRole("alertdialog", {hidden: true})).toHaveLength(1);
+  });
+
   it("moves keyboard focus to the remaining toast when the focused toast closes", async () => {
     const queue = new ToastQueue();
 

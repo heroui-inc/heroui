@@ -237,7 +237,8 @@ const Toast = <T extends object = ToastContentValue>({
       return;
     }
 
-    el.tabIndex = isFrontmost || (isExpanded && !isHidden && !isExiting) ? 0 : -1;
+    // An exiting toast keeps its own slot (index 0 when it was frontmost) but is aria-hidden, so it must leave the tab order too.
+    el.tabIndex = !isExiting && (isFrontmost || (isExpanded && !isHidden)) ? 0 : -1;
 
     if (isHidden || isExiting) {
       // Browsers block aria-hidden around a focused element, so focus must move out first.

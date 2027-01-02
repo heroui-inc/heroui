@@ -1,6 +1,14 @@
-import type {DateValue} from "@internationalized/date";
+import type {Calendar, DateValue} from "@internationalized/date";
 
-import {isSameDay, startOfWeek, startOfYear} from "@internationalized/date";
+import {
+  CalendarDate,
+  GregorianCalendar,
+  isSameDay,
+  startOfWeek,
+  startOfYear,
+  toCalendar,
+  toCalendarDate,
+} from "@internationalized/date";
 
 /**
  * Returns the year offset between the Gregorian calendar and the given
@@ -11,8 +19,9 @@ export function getGregorianYearOffset(identifier: string): number {
     case "buddhist":
       return 543;
     case "ethiopic":
-    case "ethioaa":
       return -8;
+    case "ethioaa":
+      return 5492;
     case "coptic":
       return -284;
     case "hebrew":
@@ -24,13 +33,36 @@ export function getGregorianYearOffset(identifier: string): number {
     case "islamic-umalqura":
       return -579;
     case "persian":
-      return -600;
-    case "roc":
-    case "japanese":
+      return -621;
     case "gregory":
     default:
       return 0;
   }
+}
+
+/**
+ * Default minValue and maxValue for a calendar system, covering about 1900 to 2099 CE in whole
+ * calendar years.
+ */
+export function getDefaultBounds(calendar: Calendar): {
+  maxValue: CalendarDate;
+  minValue: CalendarDate;
+} {
+  // These calendars have Gregorian years but number them by era, and the range spans several
+  // eras, so no single offset can express it.
+  if (calendar.identifier === "japanese" || calendar.identifier === "roc") {
+    return {
+      maxValue: toCalendar(new CalendarDate(2099, 12, 31), calendar),
+      minValue: toCalendar(new CalendarDate(1900, 1, 1), calendar),
+    };
+  }
+
+  const yearOffset = getGregorianYearOffset(calendar.identifier);
+
+  return {
+    maxValue: new CalendarDate(calendar, 2099 + yearOffset, 12, 31),
+    minValue: new CalendarDate(calendar, 1900 + yearOffset, 1, 1),
+  };
 }
 
 /**
@@ -51,6 +83,59 @@ export function getYearRange(start?: DateValue | null, end?: DateValue | null): 
   }
 
   return years;
+}
+
+/** Identifies a calendar year. Year numbers alone repeat across eras in some calendars. */
+export function getYearKey(date: DateValue): string {
+  return `${date.era}-${date.year}`;
+}
+
+/** Gregorian year on a continuous scale, where 1 BC is year 0. */
+function getContinuousGregorianYear(date: DateValue): number {
+  const {era, year} = toCalendar(date, new GregorianCalendar());
+
+  return era === "BC" ? 1 - year : year;
+}
+
+/**
+ * Returns how many years to add to `from` to reach the calendar year of `to`, counted in the
+ * calendar system of `from`. Year numbers restart with each era (e.g. Japanese), so dates in
+ * different eras are compared by their Gregorian year instead.
+ */
+export function getYearDifference(from: DateValue, to: DateValue): number {
+  const target = toCalendar(to, from.calendar);
+
+  if (from.era !== target.era) {
+    return getContinuousGregorianYear(target) - getContinuousGregorianYear(from);
+  }
+
+  const difference = target.year - from.year;
+
+  return from.calendar.isInverseEra?.(from) ? -difference : difference;
+}
+
+/**
+ * Moves `date` to the calendar year of `target`, keeping its month and day where they exist in
+ * that year, then constrains it to the bounds. Bounds can use another calendar system (usually
+ * Gregorian), so they are converted to keep the result in the calendar of `date`.
+ */
+export function moveToYearOf(
+  date: CalendarDate,
+  target: DateValue,
+  minValue?: DateValue | null,
+  maxValue?: DateValue | null,
+): CalendarDate {
+  const moved = date.add({years: getYearDifference(date, target)});
+
+  if (minValue && moved.compare(toCalendarDate(minValue)) < 0) {
+    return toCalendar(toCalendarDate(minValue), date.calendar);
+  }
+
+  if (maxValue && moved.compare(toCalendarDate(maxValue)) > 0) {
+    return toCalendar(toCalendarDate(maxValue), date.calendar);
+  }
+
+  return moved;
 }
 
 type DayOfWeek = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
