@@ -28,7 +28,7 @@ AI 助手可以协助迁移。你可以使用 [迁移 MCP 服务器](/docs/react
 
 - **Image**、**Navbar**、**Ripple**、**Snippet**、**Spacer**、**User**
 
-您无需替换它们即可完成迁移。如果您希望删除它们并使用本机 HTML 或手动实现，您可以要求您的代理帮助使用[组件迁移参考](/docs/react/migration#component-migration-reference)指南。
+您无需替换它们即可完成迁移。如果您希望删除它们并使用本机 HTML 或手动实现，您可以要求您的代理帮助使用[组件迁移参考](/docs/react/migration#组件迁移参考)指南。
 
 ## 策略选择
 
@@ -80,7 +80,7 @@ import {Button} from "@heroui-v3/react"; // v3
 2. **继续，直到所有组件均已迁移**
    - 跟踪哪些组件已迁移
    - 彻底测试每个迁移的组件
-   - 如果您想稍后删除 v2 删除的组件，请使用[组件迁移参考](/docs/react/migration#component-migration-reference)指南并要求您的代理帮助将其替换为原生 HTML 或手动实施。
+   - 如果您想稍后删除 v2 删除的组件，请使用[组件迁移参考](/docs/react/migration#组件迁移参考)指南并要求您的代理帮助将其替换为原生 HTML 或手动实施。
 
 3. **迁移所有组件后，切换到仅 v3：**
    - 删除 v2 依赖项（`@heroui/react`, `@heroui/theme`)
@@ -138,7 +138,7 @@ import {Card} from "@heroui/card"; // v2
    - 测试迁移的组件
    - 对于没有 v3 对位的 v2 组件（**Image**、**Navbar**、**Ripple**、**Snippet**、**Spacer**、**User**），请将它们保留在原处，它们在共存期间仍会继续工作。
 4. **继续，直到所有组件均已迁移**
-   - 如果您想稍后删除 v2 删除的组件，请使用[组件迁移参考](/docs/react/migration#component-migration-reference)指南并要求您的代理帮助将其替换为原生 HTML 或手动实施。
+   - 如果您想稍后删除 v2 删除的组件，请使用[组件迁移参考](/docs/react/migration#组件迁移参考)指南并要求您的代理帮助将其替换为原生 HTML 或手动实施。
 5. **删除剩余的 v2 组件包**
 6. **完成样式迁移**
 
@@ -189,7 +189,7 @@ module.exports = {
 对于您迁移的每个组件：
 
 1. **查看组件迁移指南**
-   - 使用[组件迁移参考](/docs/react/migration#component-migration-reference)表
+   - 使用[组件迁移参考](/docs/react/migration#组件迁移参考)表
    - 检查特定于组件的迁移指南
 
 2. **更新导入**
