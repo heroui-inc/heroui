@@ -79,6 +79,7 @@ const ComboBoxRoot = <T extends object = object, M extends "single" | "multiple"
     <FieldSlotsGate>
       <ComboBoxContext value={contextValue}>
         <ComboBoxPrimitive
+          data-selection-mode={props.selectionMode}
           data-slot="combo-box"
           menuTrigger={menuTrigger}
           {...props}
