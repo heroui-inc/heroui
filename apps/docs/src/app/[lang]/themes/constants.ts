@@ -123,7 +123,7 @@ export const fonts: FontConfig[] = [
     variable: "--font-public-sans",
   },
   {
-    cdnUrl: "https://fonts.googleapis.com/css2?family=Google+Sans:wght@100..900&display=swap",
+    cdnUrl: "https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap",
     id: "google-sans",
     label: "Google Sans",
     variable: "--font-google-sans",

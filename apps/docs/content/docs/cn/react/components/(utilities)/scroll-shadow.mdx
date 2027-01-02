@@ -103,7 +103,7 @@ ScrollShadow 组件使用 CSS 变量设置渐变遮罩尺寸，并为可见的�
 
 ### 滚动驱动的渐变
 
-在 `auto` 模式下，支持[滚动驱动动画](https://developer.mozilla.org/zh-CN/docs/Web/CSS/animation-timeline)的浏览器会直接在 CSS
+在 `auto` 模式下，支持[滚动驱动动画](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-timeline)的浏览器会直接在 CSS
 中根据滚动位置推导渐变。因此遮罩在首次绘制时就是正确的，无需测量，也不会在 hydration 期间出现未渐变内容的闪烁。
 不支持的浏览器会回退到上面的 `[data-*-scroll]` 属性，这些属性在 hydration 之后才写入。自定义样式时需要注意两点：
 
